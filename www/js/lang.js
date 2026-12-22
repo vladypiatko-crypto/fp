@@ -145,7 +145,7 @@ const PHRASES = [
   ['MULTI SHOT', 'MEHRFACHSCHUSS', 'МУЛЬТИВЫСТРЕЛ'], ['+1 PROJECTILE PER SHOT', '+1 PROJEKTIL PRO SCHUSS', '+1 СНАРЯД ЗА ВЫСТРЕЛ'],
   ['PIERCING', 'DURCHSCHLAG', 'ПРОБИВАНИЕ'], ['SHOTS PASS THROUGH +1 ROBOT', 'SCHÜSSE DURCHDRINGEN +1 ROBOTER', 'ВЫСТРЕЛЫ ПРОБИВАЮТ +1 РОБОТА'],
   ['EGG ORBIT', 'EIER-ORBIT', 'ЯИЧНАЯ ОРБИТА'], ['+1 EGG, MORE DAMAGE', '+1 EI, MEHR SCHADEN', '+1 ЯЙЦО, БОЛЬШЕ УРОНА'],
-  ['SPINNING EGGS GUARD YOU', 'KREISENDE EIER BESCHÜTZEN DICH', 'КРУЖАЩИЕ ЯЙЦА ЗАЩИЩАЮТ ТЕБЯ'],
+
   ['BREAD BOMB', 'BROTBOMBE', 'ХЛЕБНАЯ БОМБА'], ['BIGGER, FASTER BOOMS', 'GRÖSSER UND SCHNELLER BUMM', 'БОЛЬШЕ И ЧАЩЕ БАБАХ'],
   ['LOB EXPLODING BREAD', 'WIRF EXPLODIERENDES BROT', 'КИДАЙ ВЗРЫВНОЙ ХЛЕБ'],
   ['ZAP', 'ZAP', 'РАЗРЯД'], ['MORE CHAINS + DAMAGE', 'MEHR KETTEN + SCHADEN', 'БОЛЬШЕ ЦЕПЕЙ + УРОН'], ['CHAIN LIGHTNING', 'KETTENBLITZ', 'ЦЕПНАЯ МОЛНИЯ'],
@@ -160,44 +160,25 @@ const PHRASES = [
   ['BOLT BOT', 'BOLZEN-BOT', 'БОЛТОБОТ'], ['BOOM BOT', 'BUMM-BOT', 'БУМБОТ'], ['GOO BLOB', 'SCHLEIMI', 'СЛИЗЕНЬ'], ['MINI GOO', 'MINI-SCHLEIM', 'МИНИ-СЛИЗЬ'],
   ['TANK BOT', 'PANZER-BOT', 'ТАНКОБОТ'], ['ZAP DRONE', 'ZAP-DROHNE', 'ДРОН-РАЗРЯДНИК'], ['SAW BOT', 'SÄGE-BOT', 'ПИЛОБОТ'],
   ['CLANKY CRAB', 'KLAPPERKRABBE', 'ГРЕМУЧИЙ КРАБ'], ['THE GOO KING', 'DER SCHLEIMKÖNIG', 'КОРОЛЬ СЛИЗИ'], ['YETI-BOT 3000', 'YETI-BOT 3000', 'ЙЕТИ-БОТ 3000'],
-  ['SAW TANK', 'SÄGEPANZER', 'ПИЛОТАНК'], ['DR. HONK MEGA MECH', 'DR. HONKS MEGA-MECH', 'МЕГА-МЕХ ДР. ХОНКА'],
+  ['SAW TANK', 'SÄGEPANZER', 'ПИЛОТАНК'], 
   // worlds
   ['PUDDLE POND', 'PFÜTZENTEICH', 'ЛУЖИЧНЫЙ ПРУД'], ['WHISPER WOODS', 'FLÜSTERWALD', 'ШЕПЧУЩИЙ ЛЕС'], ['FROSTY PEAKS', 'FROSTGIPFEL', 'МОРОЗНЫЕ ПИКИ'],
   ['LAVA FACTORY', 'LAVAFABRIK', 'ЛАВОВАЯ ФАБРИКА'], ['HONK TOWER', 'HONK-TURM', 'БАШНЯ ХОНКА'],
   // story: levels
-  ['HONK HONK! MY ROBOTS WILL TURN YOUR LOVELY POND INTO A PARKING LOT!', 'HONK HONK! MEINE ROBOTER MACHEN AUS EUREM HÜBSCHEN TEICH EINEN PARKPLATZ!', 'ГА-ГА! МОИ РОБОТЫ ПРЕВРАТЯТ ВАШ МИЛЫЙ ПРУД В ПАРКОВКУ!'],
-  ['NOT ON OUR WATCH! QUACK!', 'NICHT MIT UNS! QUAK!', 'ТОЛЬКО НЕ ПРИ НАС! КРЯ!'],
-  ['*RADIO* ...HELLO? I SLIPPED HIM A BUG! HE IS TAKING ME THROUGH THE WHISPER WOODS!', '*FUNK* ...HALLO? ICH HABE IHM EINE WANZE UNTERGEJUBELT! ER BRINGT MICH DURCH DEN FLÜSTERWALD!', '*РАЦИЯ* ...АЛЛО? Я ПОДСУНУЛА ЕМУ ЖУЧОК! ОН ВЕЗЕТ МЕНЯ ЧЕРЕЗ ШЕПЧУЩИЙ ЛЕС!'],
-  ['CAREFUL, FEATHERBRAINS. MY GOO IS EXTRA STICKY TODAY. HONK!', 'VORSICHT, FEDERHIRNE. MEIN SCHLEIM IST HEUTE EXTRA KLEBRIG. HONK!', 'ОСТОРОЖНО, ПЕРНАТЫЕ МОЗГИ. МОЯ СЛИЗЬ СЕГОДНЯ ОСОБЕННО ЛИПКАЯ. ГА!'],
-  ['THE GOO KING IS JUST A BIG JELLY WITH A HAT. YOU GOT THIS!', 'DER SCHLEIMKÖNIG IST NUR EIN GROSSER WACKELPUDDING MIT HUT. IHR SCHAFFT DAS!', 'КОРОЛЬ СЛИЗИ - ПРОСТО БОЛЬШОЕ ЖЕЛЕ В ШЛЯПЕ. ВЫ СПРАВИТЕСЬ!'],
-  ['WE ARE CLIMBING... IT IS SO COLD! THE FROSTY PEAKS!', 'WIR KLETTERN... ES IST SO KALT! DIE FROSTGIPFEL!', 'МЫ ПОДНИМАЕМСЯ... ТАК ХОЛОДНО! МОРОЗНЫЕ ПИКИ!'],
-  ['MY YETI-BOT 3000 LOVES DUCKS. ON ICE! HONK HONK!', 'MEIN YETI-BOT 3000 LIEBT ENTEN. AUF EIS! HONK HONK!', 'МОЙ ЙЕТИ-БОТ 3000 ОБОЖАЕТ УТОК. НА ЛЬДУ! ГА-ГА!'],
-  ['HE FORGOT HIS SCARF. HE IS SO GRUMPY NOW.', 'ER HAT SEINEN SCHAL VERGESSEN. JETZT IST ER SO GRIMMIG.', 'ОН ЗАБЫЛ СВОЙ ШАРФ. ТЕПЕРЬ ОН ТАКОЙ СЕРДИТЫЙ.'],
-  ['I SEE SMOKE... THE LAVA FACTORY! THIS IS WHERE HE BUILDS HIS ROBOTS!', 'ICH SEHE RAUCH... DIE LAVAFABRIK! HIER BAUT ER SEINE ROBOTER!', 'Я ВИЖУ ДЫМ... ЛАВОВАЯ ФАБРИКА! ЗДЕСЬ ОН СТРОИТ СВОИХ РОБОТОВ!'],
-  ['WELCOME TO MY FACTORY! EVERY ROBOT HERE IS 100% DUCK-PROOF!', 'WILLKOMMEN IN MEINER FABRIK! JEDER ROBOTER HIER IST 100% ENTENSICHER!', 'ДОБРО ПОЖАЛОВАТЬ НА МОЮ ФАБРИКУ! КАЖДЫЙ РОБОТ ЗДЕСЬ НА 100% УТКОУСТОЙЧИВ!'],
-  ['THEY ARE NOT. GO GET THEM!', 'SIND SIE NICHT. SCHNAPPT SIE EUCH!', 'ВОВСЕ НЕТ. ВПЕРЕД, ЗА НИМИ!'],
-  ['ENOUGH! COME TO MY TOWER IF YOU DARE. I HAVE A LITTLE SURPRISE... HONK.', 'GENUG! KOMMT IN MEINEN TURM, WENN IHR EUCH TRAUT. ICH HABE EINE KLEINE ÜBERRASCHUNG... HONK.', 'ХВАТИТ! ПРИХОДИТЕ В МОЮ БАШНЮ, ЕСЛИ ОСМЕЛИТЕСЬ. У МЕНЯ ЕСТЬ МАЛЕНЬКИЙ СЮРПРИЗ... ГА.'],
-  ['BEHOLD! THE MEGA HONK MECH! POWERED BY THE PRINCESS AND HER GOLDEN QUACK!', 'SEHT HER! DER MEGA-HONK-MECH! ANGETRIEBEN VON DER PRINZESSIN UND IHREM GOLDENEN QUAK!', 'УЗРИТЕ! МЕГА-ХОНК-МЕХ! ЕГО ПИТАЕТ ПРИНЦЕССА И ЕЕ ЗОЛОТОЕ КРЯ!'],
-  ['I AM NOT DOING A SINGLE QUACK FOR YOU!', 'ICH MACHE KEINEN EINZIGEN QUAK FÜR DICH!', 'Я НЕ СКАЖУ ДЛЯ ТЕБЯ НИ ОДНОГО КРЯ!'],
-  ['HANG ON, DAISY! WE ARE COMING!', 'HALT DURCH, DAISY! WIR KOMMEN!', 'ДЕРЖИСЬ, ДЕЙЗИ! МЫ ИДЕМ!'],
+
   // story: speakers and cutscenes
   ['DR. HONK', 'DR. HONK', 'ДР. ХОНК'], ['PRINCESS DAISY', 'PRINZESSIN DAISY', 'ПРИНЦЕССА ДЕЙЗИ'], ['DUCKS', 'ENTEN', 'УТКИ'], ['HONK', 'HONK', 'ХОНК'],
   ['SKIP >', 'ÜBERSPRINGEN >', 'ПРОПУСТИТЬ >'],
-  ['PUDDLE POND. THE HAPPIEST POND IN ALL OF DUCKLAND...', 'PFÜTZENTEICH. DER FRÖHLICHSTE TEICH IN GANZ ENTENLAND...', 'ЛУЖИЧНЫЙ ПРУД. САМЫЙ СЧАСТЛИВЫЙ ПРУД ВО ВСЕЙ УТЛЯНДИИ...'],
-  ['WHAT A PERFECT DAY FOR A PICNIC! WHO WANTS CAKE?', 'WAS FÜR EIN PERFEKTER TAG FÜR EIN PICKNICK! WER WILL KUCHEN?', 'ИДЕАЛЬНЫЙ ДЕНЬ ДЛЯ ПИКНИКА! КТО ХОЧЕТ ТОРТ?'],
+
   ['...HONK.', '...HONK.', '...ГА.'],
-  ['HONK HONK! GREETINGS, FEATHERBRAINS! IT IS I, THE GENIUS DR. HONK!', 'HONK HONK! SEID GEGRÜSST, FEDERHIRNE! ICH BIN ES, DAS GENIE DR. HONK!', 'ГА-ГА! ПРИВЕТСТВУЮ, ПЕРНАТЫЕ МОЗГИ! ЭТО Я, ГЕНИАЛЬНЫЙ ДР. ХОНК!'],
-  ['I NEED THE PRINCESS AND HER LEGENDARY GOLDEN QUACK TO POWER MY MEGA MECH!', 'ICH BRAUCHE DIE PRINZESSIN UND IHREN LEGENDÄREN GOLDENEN QUAK FÜR MEINEN MEGA-MECH!', 'МНЕ НУЖНА ПРИНЦЕССА И ЕЕ ЛЕГЕНДАРНОЕ ЗОЛОТОЕ КРЯ, ЧТОБЫ ЗАПУСТИТЬ МОЙ МЕГА-МЕХ!'],
+
   ['HEEEELP! QUAAAACK!', 'HIIILFE! QUAAAAK!', 'ПОМОГИТЕ! КРЯЯЯЯ!'],
-  ['MY ROBOTS WILL TAKE GOOD CARE OF YOU. TOODLES! HONK HONK!', 'MEINE ROBOTER KÜMMERN SICH UM EUCH. TSCHÜSSI! HONK HONK!', 'МОИ РОБОТЫ ПОЗАБОТЯТСЯ О ВАС. ЧАО! ГА-ГА!'],
-  ["NOBODY QUACKS WITH OUR PRINCESS! LET'S GO!", "NIEMAND LEGT SICH MIT UNSERER PRINZESSIN AN! LOS GEHT'S!", 'НИКТО НЕ ОБИДИТ НАШУ ПРИНЦЕССУ! ВПЕРЕД!'],
+
   ['CHAPTER 1', 'KAPITEL 1', 'ГЛАВА 1'], ['SAVE PRINCESS DAISY!', 'RETTE PRINZESSIN DAISY!', 'СПАСИ ПРИНЦЕССУ ДЕЙЗИ!'],
-  ['THE MEGA HONK MECH IS NOTHING BUT SCRAP!', 'DER MEGA-HONK-MECH IST NUR NOCH SCHROTT!', 'ОТ МЕГА-ХОНК-МЕХА ОСТАЛСЯ ОДИН МЕТАЛЛОЛОМ!'],
-  ["NOOO! MY BEAUTIFUL MECH! THIS ISN'T OVER, FEATHERBRAINS!", 'NEIN! MEIN WUNDERSCHÖNER MECH! DAS IST NOCH NICHT VORBEI, FEDERHIRNE!', 'НЕЕЕТ! МОЙ ПРЕКРАСНЫЙ МЕХ! ЭТО ЕЩЕ НЕ КОНЕЦ, ПЕРНАТЫЕ МОЗГИ!'],
+
   ['HOOOOOOONK...!', 'HOOOOOOONK...!', 'ГА-А-А-А-А...!'],
-  ['YOU CAME FOR ME! QUACK QUACK HOORAY!', 'IHR SEID GEKOMMEN! QUAK QUAK HURRA!', 'ВЫ ПРИШЛИ ЗА МНОЙ! КРЯ-КРЯ, УРА!'],
-  ['AND PUDDLE POND WAS PEACEFUL AGAIN... FOR NOW.', 'UND AM PFÜTZENTEICH HERRSCHTE WIEDER FRIEDEN... VORERST.', 'И НА ЛУЖИЧНОМ ПРУДУ СНОВА НАСТАЛ МИР... ПОКА ЧТО.'],
-  ['THE END', 'ENDE', 'КОНЕЦ'], ['THANKS FOR PLAYING QUACK ATTACK!', 'DANKE FÜRS SPIELEN VON QUACK ATTACK!', 'СПАСИБО, ЧТО ИГРАЛИ В QUACK ATTACK!'],
+
+  ['THE END', 'ENDE', 'КОНЕЦ'], 
   ['+500 COINS REWARD!', '+500 MÜNZEN BELOHNUNG!', 'НАГРАДА: +500 МОНЕТ!'],
   // in game
   ['LEVEL {0}: {1}', 'LEVEL {0}: {1}', 'УРОВЕНЬ {0}: {1}'], ['SURVIVE!', 'ÜBERLEBE!', 'ВЫЖИВИ!'],
@@ -217,7 +198,7 @@ const PHRASES = [
   ['STAND NEXT TO THEIR EGG TO REVIVE', 'STELL DICH ZUM EI, UM ZU HELFEN', 'ВСТАНЬ У ЯЙЦА, ЧТОБЫ ОЖИВИТЬ'], ['REVIVED!', 'WIEDER DA!', 'ОЖИЛ!'],
   ['QUACK!', 'QUAK!', 'КРЯ!'], ['QUAAACK!', 'QUAAAK!', 'КРЯЯЯ!'], ['LEVEL UP!', 'LEVEL UP!', 'НОВЫЙ УРОВЕНЬ!'], ['+30 HP', '+30 HP', '+30 ОЗ'],
   ['MAGNET!', 'MAGNET!', 'МАГНИТ!'], ['HOT SAUCE!!', 'SCHARFE SOSSE!!', 'ОСТРЫЙ СОУС!!'], ['GOLDEN EGG!', 'GOLDENES EI!', 'ЗОЛОТОЕ ЯЙЦО!'],
-  ['HONK RAGE MODE!', 'HONK-WUTMODUS!', 'РЕЖИМ ЯРОСТИ!'], ['HE IS REALLY ANGRY NOW', 'JETZT IST ER RICHTIG SAUER', 'ТЕПЕРЬ ОН ПО-НАСТОЯЩЕМУ ЗОЛ'],
+  ['HONK RAGE MODE!', 'HONK-WUTMODUS!', 'РЕЖИМ ЯРОСТИ!'], 
   ['MINIONS! HONK!', 'HELFERLEIN! HONK!', 'ПРИСПЕШНИКИ! ГА!'], ['BZZT! REINFORCEMENTS!', 'BZZT! VERSTÄRKUNG!', 'БЗЗТ! ПОДКРЕПЛЕНИЕ!'], ['MISSILES!', 'RAKETEN!', 'РАКЕТЫ!'],
   ['GUN', 'KANONE', 'ПУШКА'], ['DUCK', 'ENTE', 'УТКА'], ['SNACK', 'SNACK', 'ПЕРЕКУС'], ['BREAD SNACK', 'BROTSNACK', 'ХЛЕБУШЕК'], ['HEAL 40 HP', 'HEILT 40 HP', 'ЛЕЧИТ 40 ОЗ'],
   ['HELP!', 'HILFE!', 'ПОМОГИ!'], ['LV{0}', 'LV{0}', 'УР{0}'], ['{0} KO', '{0} KO', '{0} KO'], ['!! WARNING !!', '!! ACHTUNG !!', '!! ВНИМАНИЕ !!'],
@@ -230,7 +211,7 @@ const PHRASES = [
   ['TAP A CARD', 'TIPPE EINE KARTE AN', 'НАЖМИ НА КАРТУ'], ['< > TO PICK, DASH TO CHOOSE', '< > WÄHLEN, SPRINT NEHMEN', '< > ВЫБОР, РЫВОК - ВЗЯТЬ'],
   ['< > TO PICK, ENTER TO CHOOSE', '< > WÄHLEN, ENTER NEHMEN', '< > ВЫБОР, ENTER - ВЗЯТЬ'],
   // title, menus
-  ["DUCKS WITH AUTO-AIM BLASTERS VS. DR. HONK'S ROBOTS", 'ENTEN MIT AUTO-ZIEL-BLASTERN GEGEN DR. HONKS ROBOTER', 'УТКИ С АВТОБЛАСТЕРАМИ ПРОТИВ РОБОТОВ ДР. ХОНКА'],
+
   ['DUCKS VS. ROBOTS', 'ENTEN GEGEN ROBOTER', 'УТКИ ПРОТИВ РОБОТОВ'],
   ['STORY', 'STORY', 'СЮЖЕТ'], ['ENDLESS', 'ENDLOS', 'БЕСКОНЕЧНО'], ['ONLINE', 'ONLINE', 'ОНЛАЙН'],
   ['BEST ENDLESS  1P {0}  2P {1}', 'BESTZEIT ENDLOS  1P {0}  2P {1}', 'РЕКОРД  1P {0}  2P {1}'],
@@ -280,8 +261,8 @@ const PHRASES = [
   ['ONLY THE ADMIN CAN GIVE THIS', 'NUR DER ADMIN KANN DAS VERSCHENKEN', 'ЭТО МОЖЕТ ПОДАРИТЬ ТОЛЬКО АДМИН'],
   ['ADMIN GIFT!', 'ADMIN-GESCHENK!', 'ПОДАРОК АДМИНА!'], ['YOU GOT:', 'DU HAST BEKOMMEN:', 'ТЫ ПОЛУЧИЛ:'], ['YOU GOT {0} COINS!', 'DU HAST {0} MÜNZEN BEKOMMEN!', 'ТЫ ПОЛУЧИЛ {0} МОНЕТ!'],
   ['A MESSAGE FROM THE ADMIN', 'EINE NACHRICHT VOM ADMIN', 'СООБЩЕНИЕ ОТ АДМИНА'], ['FROM {0}:', 'VON {0}:', 'ОТ {0}:'],
-  ['MESSAGE', 'NACHRICHT', 'СООБЩЕНИЕ'], ['MESSAGE: {0}  >', 'NACHRICHT: {0}  >', 'СООБЩЕНИЕ: {0}  >'], ['(NONE)', '(KEINE)', '(НЕТ)'],
-  ['SEND MESSAGE', 'NACHRICHT SENDEN', 'ОТПРАВИТЬ СООБЩЕНИЕ'], ['GOES WITH YOUR NEXT GIFT, OR SEND IT ALONE', 'KOMMT MIT DEM NÄCHSTEN GESCHENK ODER ALLEIN', 'УЙДЕТ С ПОДАРКОМ ИЛИ ОТДЕЛЬНО'],
+  ['MESSAGE', 'NACHRICHT', 'СООБЩЕНИЕ'], ['(NONE)', '(KEINE)', '(НЕТ)'],
+  ['SEND MESSAGE', 'NACHRICHT SENDEN', 'ОТПРАВИТЬ СООБЩЕНИЕ'], 
   ['SEND', 'SENDEN', 'ОТПРАВИТЬ'], ['THE GAME IS PAUSED FOR EVERYONE', 'DAS SPIEL IST FÜR ALLE PAUSIERT', 'ИГРА НА ПАУЗЕ ДЛЯ ВСЕХ'], ['{0} PAUSED THE GAME', '{0} HAT DAS SPIEL PAUSIERT', '{0} ПОСТАВИЛ ИГРУ НА ПАУЗУ'], ['OPEN GIFT TAB', 'GESCHENKE ÖFFNEN', 'ОТКРЫТЬ ПОДАРКИ'], ['GIFTS FOR {0}', 'GESCHENKE FÜR {0}', 'ПОДАРКИ ДЛЯ {0}'],
   ['COINS', 'MÜNZEN', 'МОНЕТЫ'], ['ALREADY HAS IT', 'HAT ES SCHON', 'УЖЕ ЕСТЬ'], ['{0} ITEMS', '{0} SACHEN', 'ПРЕДМЕТОВ: {0}'], ['{0} COINS', '{0} MÜNZEN', '{0} МОНЕТ'], ['{0} ITEMS + {1} COINS', '{0} SACHEN + {1} MÜNZEN', 'ПРЕДМЕТОВ: {0} + {1} МОНЕТ'],
   ['TAP AMOUNTS TO ADD THEM UP', 'TIPPE BETRÄGE ZUM ZUSAMMENZÄHLEN', 'НАЖИМАЙ СУММЫ, ОНИ СЛОЖАТСЯ'], ['TAP ITEMS TO PICK THEM', 'TIPPE SACHEN ZUM AUSWÄHLEN', 'НАЖИМАЙ НА ПРЕДМЕТЫ, ЧТОБЫ ВЫБРАТЬ'],
@@ -298,7 +279,7 @@ const PHRASES = [
   ['CREATING...', 'ERSTELLE...', 'СОЗДАЕМ...'], ['CREATE ACCOUNT', 'KONTO ERSTELLEN', 'СОЗДАТЬ АККАУНТ'],
   ['YOU ARE BANNED', 'DU BIST GESPERRT', 'ТЫ ЗАБАНЕН'], ['ONLY THE ADMIN CAN UNBAN YOU', 'NUR DER ADMIN KANN DICH ENTSPERREN', 'РАЗБАНИТЬ МОЖЕТ ТОЛЬКО АДМИН'],
   ['THE ADMIN RESET YOUR PROGRESS', 'DER ADMIN HAT DEINEN FORTSCHRITT ZURÜCKGESETZT', 'АДМИН СБРОСИЛ ТВОЙ ПРОГРЕСС'],
-  ['A GIFT FROM THE ADMIN!', 'EIN GESCHENK VOM ADMIN!', 'ПОДАРОК ОТ АДМИНА!'],
+
   ['ADMIN', 'ADMIN', 'АДМИН'], ['TAP TO TYPE A USERNAME', 'TIPPEN FÜR BENUTZERNAMEN', 'НАЖМИ, ЧТОБЫ ВВЕСТИ ЛОГИН'], ['SEARCH', 'SUCHEN', 'ПОИСК'],
   ['NOBODY FOUND', 'NIEMAND GEFUNDEN', 'НИКОГО НЕ НАЙДЕНО'], ['ONLY THE ADMIN CAN DO THAT', 'DAS DARF NUR DER ADMIN', 'ЭТО МОЖЕТ ТОЛЬКО АДМИН'],
   ['NEWEST PLAYERS', 'NEUESTE SPIELER', 'НОВЫЕ ИГРОКИ'], ['BANNED', 'GESPERRT', 'ЗАБАНЕН'], ['FLAGS {0}/{1}', 'MELDUNGEN {0}/{1}', 'ЖАЛОБЫ {0}/{1}'],
@@ -308,7 +289,7 @@ const PHRASES = [
   ['FLAGGED', 'GEMELDET', 'ЖАЛОБА ДОБАВЛЕНА'], ['FLAGGED 3 TIMES - BANNED!', '3 MAL GEMELDET - GESPERRT!', '3 ЖАЛОБЫ - ЗАБАНЕН!'], ['FLAG REMOVED', 'MELDUNG ENTFERNT', 'ЖАЛОБА УБРАНА'],
   ['UNBANNED', 'ENTSPERRT', 'РАЗБАНЕН'], ['RESET PROGRESS', 'FORTSCHRITT ZURÜCKSETZEN', 'СБРОСИТЬ ПРОГРЕСС'], ['SURE? TAP AGAIN TO RESET', 'SICHER? NOCHMAL TIPPEN', 'ТОЧНО? НАЖМИ ЕЩЕ РАЗ'],
   ['PROGRESS RESET', 'ZURÜCKGESETZT', 'ПРОГРЕСС СБРОШЕН'], ['GIVE COINS', 'MÜNZEN GEBEN', 'ДАТЬ МОНЕТЫ'], ['GIVE ITEM', 'ITEM GEBEN', 'ДАТЬ ПРЕДМЕТ'], ['GIVE', 'GEBEN', 'ДАТЬ'],
-  ['SENT!', 'GESENDET!', 'ОТПРАВЛЕНО!'], ['GIVE THE WIZARD HAT', 'ZAUBERHUT VERSCHENKEN', 'ПОДАРИТЬ ШЛЯПУ МАГА'],
+  ['SENT!', 'GESENDET!', 'ОТПРАВЛЕНО!'], 
   // online
   ["THIS DEVICE CAN'T PLAY ONLINE", 'DIESES GERÄT KANN NICHT ONLINE SPIELEN', 'ЭТО УСТРОЙСТВО НЕ МОЖЕТ ИГРАТЬ ОНЛАЙН'],
   ['NO INTERNET CONNECTION?', 'KEINE INTERNETVERBINDUNG?', 'НЕТ ИНТЕРНЕТА?'], ["CAN'T REACH THE MATCHMAKER", 'MATCHMAKER NICHT ERREICHBAR', 'СЕРВЕР ПОИСКА НЕДОСТУПЕН'],
@@ -329,7 +310,7 @@ const PHRASES = [
   ['TELL YOUR FRIENDS TO JOIN WITH CODE {0}', 'FREUNDE TRETEN MIT CODE {0} BEI', 'ДРУЗЬЯ ВХОДЯТ ПО КОДУ {0}'],
   ["IN {0}'S LOBBY", 'IN DER LOBBY VON {0}', 'В ЛОББИ ИГРОКА {0}'], ['YOU', 'DU', 'ТЫ'], ['HOST', 'HOST', 'ХОСТ'],
   ['READY!', 'BEREIT!', 'ГОТОВ!'], ['NOT READY', 'NICHT BEREIT', 'НЕ ГОТОВ'], ['OPEN SLOT', 'FREIER PLATZ', 'СВОБОДНО'],
-  ['STORY {0}: {1}', 'STORY {0}: {1}', 'СЮЖЕТ {0}: {1}'], ['MODE: {0}   >', 'MODUS: {0}   >', 'РЕЖИМ: {0}   >'], ['MODE: {0}', 'MODUS: {0}', 'РЕЖИМ: {0}'],
+  ['STORY {0}: {1}', 'STORY {0}: {1}', 'СЮЖЕТ {0}: {1}'], ['MODE: {0}', 'MODUS: {0}', 'РЕЖИМ: {0}'],
   ['START WHEN EVERYONE IS HERE. ALL DEVICES NEED TO STAY OPEN.', 'STARTE, WENN ALLE DA SIND. ALLE GERÄTE MÜSSEN AN BLEIBEN.', 'НАЧИНАЙ, КОГДА ВСЕ В СБОРЕ. НЕ ЗАКРЫВАЙТЕ ИГРУ.'],
   ['WAITING FOR THE HOST TO START...', 'WARTE AUF DEN HOST...', 'ЖДЕМ, ПОКА ХОСТ НАЧНЕТ...'], ['START', 'START', 'СТАРТ'], ['LEAVE', 'VERLASSEN', 'ВЫЙТИ'],
   ['CONNECTION LOST', 'VERBINDUNG VERLOREN', 'СОЕДИНЕНИЕ ПОТЕРЯНО'], ['LEFT THE GAME', 'SPIEL VERLASSEN', 'ТЫ ВЫШЕЛ ИЗ ИГРЫ'], ['BACK TO LOBBY', 'ZUR LOBBY', 'В ЛОББИ'],

@@ -147,9 +147,6 @@ function drawMothership(x, y, t, sc = 1) {
   if (s >= 1) text('HONK', x + 36 * s, y - 2 * s, '#ffd23f', s, 1, null);
 }
 
-
-
-
 // ================================================================ translations for chapter 2
 addPhrases([
   ['SUNNY BEACH', 'SONNENSTRAND', 'СОЛНЕЧНЫЙ ПЛЯЖ'], ['SPOOKY SWAMP', 'GRUSELSUMPF', 'ЖУТКОЕ БОЛОТО'], ['CLOUD KINGDOM', 'WOLKENREICH', 'ОБЛАЧНОЕ КОРОЛЕВСТВО'],
@@ -157,38 +154,15 @@ addPhrases([
   ['SHARK-BOT', 'HAI-BOT', 'АКУЛОБОТ'], ['GHOST GOOSE', 'GEISTERGANS', 'ГУСЬ-ПРИЗРАК'], ['THUNDER BALLOON', 'DONNERBALLON', 'ГРОЗОВОЙ ШАР'],
   ['ROBO-DAISY', 'ROBO-DAISY', 'РОБО-ДЕЙЗИ'], ['DR. HONK ULTRA', 'DR. HONK ULTRA', 'ДР. ХОНК УЛЬТРА'],
   ['SWAMPY', 'SUMPFIG', 'БОЛОТНЫЙ'], ['STORMY', 'STÜRMISCH', 'ГРОЗОВОЙ'], ['COSMIC', 'KOSMISCH', 'КОСМОС'], ['SUN HAT', 'SONNENHUT', 'ПАНАМА'], ['SPACE HELMET', 'RAUMHELM', 'ШЛЕМ КОСМОНАВТА'],
-  ['WELCOME TO HONK BEACH! MY SHARK-BOT IS VERY HUNGRY. FOR DUCKS!', 'WILLKOMMEN AM HONK-STRAND! MEIN HAI-BOT HAT GROSSEN HUNGER. AUF ENTEN!', 'ДОБРО ПОЖАЛОВАТЬ НА ПЛЯЖ ХОНКА! МОЙ АКУЛОБОТ ОЧЕНЬ ГОЛОДЕН. НА УТОК!'],
-  ["*CROAK* ...SHARKS DON'T EVEN EAT DUCKS! GET HIM!", '*KRÄCHZ* ...HAIE ESSEN GAR KEINE ENTEN! SCHNAPPT IHN!', '*КВАК* ...АКУЛЫ ДАЖЕ НЕ ЕДЯТ УТОК! ВПЕРЕД!'],
-  ['*CROAK* HIS SHIP DROPPED SOMETHING IN THE SWAMP... IT GLOWS!', '*KRÄCHZ* SEIN SCHIFF HAT WAS IM SUMPF VERLOREN... ES LEUCHTET!', '*КВАК* ЕГО КОРАБЛЬ ЧТО-ТО УРОНИЛ В БОЛОТО... ОНО СВЕТИТСЯ!'],
-  ['BOOO! HONK! MY GHOST GOOSE HAUNTS THIS SWAMP!', 'BUUUH! HONK! MEINE GEISTERGANS SPUKT IN DIESEM SUMPF!', 'БУУУ! ГА! МОЙ ГУСЬ-ПРИЗРАК ПУГАЕТ ВСЕХ НА БОЛОТЕ!'],
-  ["GHOSTS AREN'T REAL... RIGHT? QUACK?", 'GEISTER GIBT ES NICHT... ODER? QUAK?', 'ПРИЗРАКОВ ЖЕ НЕ БЫВАЕТ... ПРАВДА? КРЯ?'],
-  ['*CROAK* IT WAS A ROBOT WITH A BEDSHEET! THE SHIP IS UP IN THE CLOUDS!', '*KRÄCHZ* DAS WAR EIN ROBOTER MIT BETTLAKEN! DAS SCHIFF IST IN DEN WOLKEN!', '*КВАК* ЭТО БЫЛ РОБОТ В ПРОСТЫНЕ! КОРАБЛЬ В ОБЛАКАХ!'],
-  ['UP HERE THE WEATHER IS ALWAYS HONKY! THUNDER BALLOON, ZAP THEM!', 'HIER OBEN IST DAS WETTER IMMER HONKIG! DONNERBALLON, ZAPP SIE!', 'ЗДЕСЬ ВСЕГДА ГУСИНАЯ ПОГОДА! ГРОЗОВОЙ ШАР, ЖАХНИ ИХ!'],
-  ['*CROAK* POP THAT BALLOON!', '*KRÄCHZ* LASST DEN BALLON PLATZEN!', '*КВАК* ЛОПНИТЕ ЭТОТ ШАР!'],
-  ['FINE! MEET ME ON THE MOON. IF YOU CAN FLY. HONK HONK!', 'SCHÖN! WIR SEHEN UNS AUF DEM MOND. WENN IHR FLIEGEN KÖNNT. HONK HONK!', 'ЛАДНО! ЖДУ ВАС НА ЛУНЕ. ЕСЛИ УМЕЕТЕ ЛЕТАТЬ. ГА-ГА!'],
-  ['MEET ROBO-DAISY! SHE HAS A GOLDEN QUACK TOO. AND LASERS!', 'DAS IST ROBO-DAISY! SIE HAT AUCH EINEN GOLDENEN QUAK. UND LASER!', 'ЗНАКОМЬТЕСЬ, РОБО-ДЕЙЗИ! У НЕЕ ТОЖЕ ЗОЛОТОЕ КРЯ. И ЛАЗЕРЫ!'],
-  ["*CROAK* SHE DOESN'T EVEN LOOK LIKE ME!", '*KRÄCHZ* DIE SIEHT MIR GAR NICHT ÄHNLICH!', '*КВАК* ОНА ДАЖЕ НЕ ПОХОЖА НА МЕНЯ!'],
-  ['*CROAK* NO QUACK INSIDE HER! IT MUST BE ON HIS MOTHERSHIP!', '*KRÄCHZ* KEIN QUAK IN IHR! ER MUSS AUF SEINEM MUTTERSCHIFF SEIN!', '*КВАК* В НЕЙ НЕТ КРЯ! ОНО НА ЕГО КОРАБЛЕ-МАТКЕ!'],
-  ['THE GOLDEN QUACK POWERS MY ULTRA SUIT! NOTHING CAN STOP ME NOW!', 'DER GOLDENE QUAK TREIBT MEINEN ULTRA-ANZUG AN! NICHTS HÄLT MICH AUF!', 'ЗОЛОТОЕ КРЯ ПИТАЕТ МОЙ УЛЬТРА-КОСТЮМ! МЕНЯ НЕ ОСТАНОВИТЬ!'],
-  ['GIVE IT BACK, HONK! QUAAACK!', 'GIB IHN ZURÜCK, HONK! QUAAAK!', 'ОТДАВАЙ, ХОНК! КРЯЯЯ!'],
-  ['ONE WEEK LATER, PUDDLE POND THROWS A BIG PARTY...', 'EINE WOCHE SPÄTER FEIERT DER PFÜTZENTEICH EIN GROSSES FEST...', 'ЧЕРЕЗ НЕДЕЛЮ НА ЛУЖИЧНОМ ПРУДУ БОЛЬШОЙ ПРАЗДНИК...'],
-  ['THANK YOU, HEROES! THIS GOLDEN QUACK IS FOR YOU!', 'DANKE, IHR HELDEN! DIESER GOLDENE QUAK IST FÜR EUCH!', 'СПАСИБО, ГЕРОИ! ЭТО ЗОЛОТОЕ КРЯ ДЛЯ ВАС!'],
+
   ['...WHOOOMP.', '...WUMMS.', '...БАБАХ.'],
-  ["HONK HONK! SURPRISE! I DON'T NEED THE PRINCESS THIS TIME... ONLY HER VOICE!", 'HONK HONK! ÜBERRASCHUNG! DIESMAL BRAUCHE ICH NICHT DIE PRINZESSIN... NUR IHRE STIMME!', 'ГА-ГА! СЮРПРИЗ! В ЭТОТ РАЗ МНЕ НУЖНА НЕ ПРИНЦЕССА... А ТОЛЬКО ЕЕ ГОЛОС!'],
-  ['QUA... *CROAK*?! MY QUACK!', 'QUA... *KRÄCHZ*?! MEIN QUAK!', 'КР... *КВАК*?! МОЕ КРЯ!'],
-  ['WITH THE GOLDEN QUACK, MY MOTHERSHIP WILL BE UNSTOPPABLE! TOODLES! HONK HONK!', 'MIT DEM GOLDENEN QUAK IST MEIN MUTTERSCHIFF UNAUFHALTSAM! TSCHÜSSI! HONK HONK!', 'С ЗОЛОТЫМ КРЯ МОЙ КОРАБЛЬ НЕ ОСТАНОВИТЬ! ЧАО! ГА-ГА!'],
-  ["WE'LL GET YOUR QUACK BACK, DAISY! AFTER THAT SHIP!", 'WIR HOLEN DEINEN QUAK ZURÜCK, DAISY! HINTER DEM SCHIFF HER!', 'МЫ ВЕРНЕМ ТВОЕ КРЯ, ДЕЙЗИ! ЗА ЭТИМ КОРАБЛЕМ!'],
+
   ['*CROAK*', '*KRÄCHZ*', '*КВАК*'], ['CHAPTER 2', 'KAPITEL 2', 'ГЛАВА 2'], ['GET THE GOLDEN QUACK BACK!', 'HOL DEN GOLDENEN QUAK ZURÜCK!', 'ВЕРНИ ЗОЛОТОЕ КРЯ!'],
-  ["DR. HONK'S ULTRA SUIT FALLS TO PIECES!", 'DR. HONKS ULTRA-ANZUG FÄLLT AUSEINANDER!', 'УЛЬТРА-КОСТЮМ ДР. ХОНКА РАЗВАЛИВАЕТСЯ!'],
-  ['THE GOLDEN QUACK IS FREE!', 'DER GOLDENE QUAK IST FREI!', 'ЗОЛОТОЕ КРЯ НА СВОБОДЕ!'],
-  ['LA LA LAAA... QUAAACK! MY VOICE IS BACK!', 'LA LA LAAA... QUAAAK! MEINE STIMME IST ZURÜCK!', 'ЛЯ-ЛЯ-ЛЯЯЯ... КРЯЯЯ! МОЙ ГОЛОС ВЕРНУЛСЯ!'],
-  ['HONK... I JUST WANTED SOMEONE TO SING FOR ME...', 'HONK... ICH WOLLTE DOCH NUR, DASS JEMAND FÜR MICH SINGT...', 'ГА... Я ПРОСТО ХОТЕЛ, ЧТОБЫ КТО-ТО ПЕЛ ДЛЯ МЕНЯ...'],
-  ['THEN COME TO OUR PARTY, SILLY GOOSE. EVERYONE IS INVITED!', 'DANN KOMM ZU UNSEREM FEST, DU DUMME GANS. ALLE SIND EINGELADEN!', 'ТОГДА ПРИХОДИ НА НАШ ПРАЗДНИК, ГЛУПЫЙ ГУСЬ. ПРИГЛАШЕНЫ ВСЕ!'],
-  ['AND SO, EVEN DR. HONK LEARNED TO QUACK ALONG.', 'UND SO LERNTE SOGAR DR. HONK MITZUQUAKEN.', 'И ТАК ДАЖЕ ДР. ХОНК НАУЧИЛСЯ КРЯКАТЬ ВМЕСТЕ СО ВСЕМИ.'],
+
   ['+1000 COINS REWARD!', '+1000 MÜNZEN BELOHNUNG!', 'НАГРАДА: +1000 МОНЕТ!'],
   ['CHAPTER 2 - GET THE GOLDEN QUACK BACK!', 'KAPITEL 2 - HOL DEN GOLDENEN QUAK ZURÜCK!', 'ГЛАВА 2 - ВЕРНИ ЗОЛОТОЕ КРЯ!'],
-  ['CHAPTER 1 CLEAR!', 'KAPITEL 1 GESCHAFFT!', 'ГЛАВА 1 ПРОЙДЕНА!'], ['CHAPTER 2 IS UNLOCKED!', 'KAPITEL 2 IST FREI!', 'ГЛАВА 2 ОТКРЫТА!'],
-  ['BEAT CHAPTER 1 FIRST', 'SCHAFFE ZUERST KAPITEL 1', 'СНАЧАЛА ПРОЙДИ ГЛАВУ 1'], ['CHAPTER {0}', 'KAPITEL {0}', 'ГЛАВА {0}'],
+  ['CHAPTER 1 CLEAR!', 'KAPITEL 1 GESCHAFFT!', 'ГЛАВА 1 ПРОЙДЕНА!'], 
+  ['CHAPTER {0}', 'KAPITEL {0}', 'ГЛАВА {0}'],
   ['BEAT STORY LEVEL {0} TO GET IT', 'SCHAFFE STORY-LEVEL {0}, UM ES ZU BEKOMMEN', 'ПРОЙДИ УРОВЕНЬ {0}, ЧТОБЫ ПОЛУЧИТЬ'],
   ['NEW ITEM: {0}!', 'NEUES ITEM: {0}!', 'НОВЫЙ ПРЕДМЕТ: {0}!'],
 ]);

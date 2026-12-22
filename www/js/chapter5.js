@@ -182,39 +182,16 @@ Object.assign(SONGS, {
   },
 });
 
-
-
-
 // ================================================================ translations for chapter 5
 addPhrases([
   ['CORAL REEF', 'KORALLENRIFF', 'КОРАЛЛОВЫЙ РИФ'], ['SUNKEN SHIP', 'GESUNKENES SCHIFF', 'ЗАТОНУВШИЙ КОРАБЛЬ'], ['KELP FOREST', 'TANGWALD', 'ЛЕС ВОДОРОСЛЕЙ'], ['THE ABYSS', 'DIE TIEFSEE', 'БЕЗДНА'], ['ATLANTIS', 'ATLANTIS', 'АТЛАНТИДА'],
   ['PUFFER-BOT', 'KUGELFISCH-BOT', 'ФУГУ-БОТ'], ['ANCHOR-BOT', 'ANKER-BOT', 'ЯКОРЬ-БОТ'], ['EEL-TRON', 'AAL-TRON', 'УГОРЬ-ТРОН'], ['ANGLER-BOT', 'ANGLER-BOT', 'УДИЛЬЩИК-БОТ'], ['KRAKEN-BOT', 'KRAKEN-BOT', 'КРАКЕН-БОТ'],
   ['MERMAID', 'MEERJUNGFRAU', 'РУСАЛКА'], ['DEEP SEA', 'TIEFSEE', 'ГЛУБИНА'], ['SNORKEL', 'SCHNORCHEL', 'ТРУБКА'], ['GLOW FISH', 'LEUCHTFISCHE', 'СВЕТЯЩИЕСЯ РЫБКИ'],
-  ['THE KRAKEN IS FURIOUS!', 'DER KRAKE IST WÜTEND!', 'КРАКЕН В ЯРОСТИ!'], ['GLUB GLUB! ATTACK!', 'BLUBB BLUBB! ANGRIFF!', 'БУЛЬ-БУЛЬ! В АТАКУ!'],
-  ['GLUB GLUB! WHO DARES TO SWIM IN MY SEA? PUFFER-BOT, POP THEM!', 'BLUBB BLUBB! WER WAGT ES, IN MEINEM MEER ZU SCHWIMMEN? KUGELFISCH-BOT, MACH SIE PLATT!', 'БУЛЬ-БУЛЬ! КТО ПОСМЕЛ ПЛАВАТЬ В МОЁМ МОРЕ? ФУГУ-БОТ, ЛОПНИ ИХ!'],
-  ["BLUB... I MEAN, QUACK! LET'S GO!", "BLUBB... ICH MEINE, QUAK! LOS GEHT'S!", 'БУЛЬ... ТО ЕСТЬ, КРЯ! ВПЕРЁД!'],
-  ['THE WATER PIPES GO DEEPER... TO THAT OLD SHIPWRECK!', 'DIE WASSERROHRE FÜHREN TIEFER... ZU DEM ALTEN SCHIFFSWRACK!', 'ТРУБЫ ИДУТ ГЛУБЖЕ... К СТАРОМУ ЗАТОНУВШЕМУ КОРАБЛЮ!'],
-  ['MY ANCHOR-BOT WILL DROP ON YOUR HEADS! GLUB!', 'MEIN ANKER-BOT FÄLLT EUCH AUF DEN KOPF! BLUBB!', 'МОЙ ЯКОРЬ-БОТ УПАДЁТ ВАМ НА ГОЛОВЫ! БУЛЬ!'],
-  ['HONK! (THROUGH THE SNORKEL RADIO) THERE IS A HARPOON GUN ON THAT SHIP!', 'HONK! (ÜBER DAS SCHNORCHELFUNKGERÄT) AUF DEM SCHIFF IST EINE HARPUNE!', 'ГА! (ПО РАДИО В ТРУБКЕ) НА ЭТОМ КОРАБЛЕ ЕСТЬ ГАРПУН!'],
-  ['HONK! THE PUMPS ARE HIDDEN IN THE KELP FOREST! FOLLOW THE BUBBLES!', 'HONK! DIE PUMPEN SIND IM TANGWALD VERSTECKT! FOLGT DEN BLASEN!', 'ГА! НАСОСЫ СПРЯТАНЫ В ЛЕСУ ВОДОРОСЛЕЙ! ПЛЫВИТЕ ЗА ПУЗЫРЯМИ!'],
-  ['EEL-TRON IS FULL OF ELECTRICITY! ZZZT, GLUB!', 'AAL-TRON STECKT VOLLER STROM! ZZZT, BLUBB!', 'УГОРЬ-ТРОН ПОЛОН ЭЛЕКТРИЧЕСТВА! ЖЖЖ, БУЛЬ!'],
-  ["DON'T TOUCH THE WIGGLY ONE!", 'FASST DEN WACKELIGEN NICHT AN!', 'НЕ ТРОГАЙТЕ ЭТОГО ИЗВИВАЮЩЕГОСЯ!'],
-  ["IT'S GETTING DARK DOWN HERE... I SEE A LITTLE LIGHT!", 'HIER UNTEN WIRD ES DUNKEL... ICH SEHE EIN KLEINES LICHT!', 'ЗДЕСЬ СТАНОВИТСЯ ТЕМНО... Я ВИЖУ ОГОНЁК!'],
-  ['A FRIENDLY LITTLE LIGHT! HELLO, LIGHT!', 'EIN FREUNDLICHES KLEINES LICHT! HALLO, LICHT!', 'ДРУЖЕЛЮБНЫЙ ОГОНЁК! ПРИВЕТ, ОГОНЁК!'],
-  ['GLUB HA HA! THAT IS ANGLER-BOT! IT LOVES DUCKS... FOR DINNER!', 'BLUBB HA HA! DAS IST ANGLER-BOT! ER LIEBT ENTEN... ZUM ABENDESSEN!', 'БУЛЬ-ХА-ХА! ЭТО УДИЛЬЩИК-БОТ! ОН ОБОЖАЕТ УТОК... НА УЖИН!'],
-  ['ENOUGH! COME DOWN TO ATLANTIS AND FACE THE KRAKEN-BOT! GLUB!', 'GENUG! KOMMT NACH ATLANTIS UND STELLT EUCH DEM KRAKEN-BOT! BLUBB!', 'ХВАТИТ! СПУСКАЙТЕСЬ В АТЛАНТИДУ И СРАЗИТЕСЬ С КРАКЕН-БОТОМ! БУЛЬ!'],
-  ["ALL THE WATER IN DUCKLAND RUNS MY FACTORY! YOU CAN'T STOP THE TIDE!", 'ALLES WASSER IN ENTENLAND TREIBT MEINE FABRIK AN! IHR KÖNNT DIE FLUT NICHT AUFHALTEN!', 'ВСЯ ВОДА УТИНОЙ СТРАНЫ КРУТИТ МОЮ ФАБРИКУ! ПРИЛИВ НЕ ОСТАНОВИТЬ!'],
-  ['WATCH US! GIVE US BACK OUR POND!', 'PASS AUF! GIB UNS UNSEREN TEICH ZURÜCK!', 'СМОТРИ! ВЕРНИ НАШ ПРУД!'], ['QUAAACK! DIVE IN!', 'QUAAAK! RUNTER!', 'КРЯЯЯ! НЫРЯЕМ!'],
-  ['PUDDLE POND, ONE SUNNY MORNING... WAIT. WHERE DID ALL THE WATER GO?!', 'PFÜTZENTEICH, AN EINEM SONNIGEN MORGEN... MOMENT. WO IST DAS GANZE WASSER?!', 'ЛУЖИЧНЫЙ ПРУД, СОЛНЕЧНОЕ УТРО... СТОП. КУДА ДЕЛАСЬ ВСЯ ВОДА?!'],
-  ['OUR POND IS EMPTY! SOMETHING IS SUCKING IT AWAY!', 'UNSER TEICH IST LEER! IRGENDWAS SAUGT IHN WEG!', 'НАШ ПРУД ПУСТ! ЧТО-ТО ВЫСАСЫВАЕТ ВОДУ!'],
-  ['GLUB GLUB! I AM THE KRAKEN-BOT! I NEED ALL THE WATER IN DUCKLAND FOR MY UNDERSEA FACTORY!', 'BLUBB BLUBB! ICH BIN DER KRAKEN-BOT! ICH BRAUCHE ALLES WASSER IN ENTENLAND FÜR MEINE UNTERWASSERFABRIK!', 'БУЛЬ-БУЛЬ! Я КРАКЕН-БОТ! МНЕ НУЖНА ВСЯ ВОДА УТИНОЙ СТРАНЫ ДЛЯ МОЕЙ ПОДВОДНОЙ ФАБРИКИ!'],
-  ['AND WITH A HUGE GLUB, IT DIVES DOWN A HOLE IN THE POND...', 'UND MIT EINEM RIESIGEN BLUBB TAUCHT ER IN EIN LOCH IM TEICH...', 'И С ОГРОМНЫМ БУЛЬ ОН НЫРЯЕТ В ДЫРУ В ПРУДУ...'],
-  ['HONK! I MADE SNORKELS FOR EVERYONE! GO DOWN THAT HOLE AND BRING OUR POND BACK!', 'HONK! ICH HABE FÜR ALLE SCHNORCHEL GEBAUT! RUNTER IN DAS LOCH UND HOLT UNSEREN TEICH ZURÜCK!', 'ГА! Я СДЕЛАЛ ВСЕМ ТРУБКИ! НЫРЯЙТЕ В ДЫРУ И ВЕРНИТЕ НАШ ПРУД!'],
-  ['DUCKS LOVE WATER! DIVE, DIVE, DIVE! QUACK!', 'ENTEN LIEBEN WASSER! TAUCHEN, TAUCHEN, TAUCHEN! QUAK!', 'УТКИ ЛЮБЯТ ВОДУ! НЫРЯЕМ, НЫРЯЕМ! КРЯ!'],
+  ['GLUB GLUB! ATTACK!', 'BLUBB BLUBB! ANGRIFF!', 'БУЛЬ-БУЛЬ! В АТАКУ!'],
+
+  ['QUAAACK! DIVE IN!', 'QUAAAK! RUNTER!', 'КРЯЯЯ! НЫРЯЕМ!'],
+
   ['CHAPTER 5', 'KAPITEL 5', 'ГЛАВА 5'], ['SAVE THE POND!', 'RETTE DEN TEICH!', 'СПАСИ ПРУД!'], ['CHAPTER 5 - SAVE THE POND!', 'KAPITEL 5 - RETTE DEN TEICH!', 'ГЛАВА 5 - СПАСИ ПРУД!'],
-  ["THE KRAKEN-BOT'S PUMPS BREAK WITH ONE ENORMOUS GLUB!", 'DIE PUMPEN DES KRAKEN-BOTS PLATZEN MIT EINEM RIESIGEN BLUBB!', 'НАСОСЫ КРАКЕН-БОТА ЛОМАЮТСЯ С ОГРОМНЫМ БУЛЬ!'],
-  ['GLUB... I ONLY WANTED A BIGGER BATHTUB...', 'BLUBB... ICH WOLLTE DOCH NUR EINE GRÖSSERE BADEWANNE...', 'БУЛЬ... Я ПРОСТО ХОТЕЛ ВАННУ ПОБОЛЬШЕ...'],
-  ['ALL THE WATER RUSHES BACK UP TO PUDDLE POND!', 'DAS GANZE WASSER RAUSCHT ZURÜCK IN DEN PFÜTZENTEICH!', 'ВСЯ ВОДА МЧИТСЯ ОБРАТНО В ЛУЖИЧНЫЙ ПРУД!'],
-  ['OUR POND IS BACK! AND LOOK... NOW IT EVEN HAS A FOUNTAIN!', 'UNSER TEICH IST ZURÜCK! UND SCHAUT... JETZT HAT ER SOGAR EINEN SPRINGBRUNNEN!', 'НАШ ПРУД ВЕРНУЛСЯ! И СМОТРИТЕ... ТЕПЕРЬ У НЕГО ЕСТЬ ФОНТАН!'],
-  ['+2500 COINS REWARD!', '+2500 MÜNZEN BELOHNUNG!', 'НАГРАДА: +2500 МОНЕТ!'], ['CHAPTER 4 CLEAR!', 'KAPITEL 4 GESCHAFFT!', 'ГЛАВА 4 ПРОЙДЕНА!'], ['CHAPTER 5 IS UNLOCKED!', 'KAPITEL 5 IST FREI!', 'ГЛАВА 5 ОТКРЫТА!'],
+
+  ['+2500 COINS REWARD!', '+2500 MÜNZEN BELOHNUNG!', 'НАГРАДА: +2500 МОНЕТ!'], ['CHAPTER 4 CLEAR!', 'KAPITEL 4 GESCHAFFT!', 'ГЛАВА 4 ПРОЙДЕНА!'], 
 ]);

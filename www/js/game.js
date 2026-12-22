@@ -235,7 +235,7 @@ class GameScene {
     const cam = bossCam();
     for (const v of this.views) {
       const p = this.players[v.pid];
-      if (cam) { v.camX = lerp(v.camX, cam.x - v.w / 2, Math.min(1, dt * 7)); v.camY = lerp(v.camY, cam.y - 10 - v.h / 2, Math.min(1, dt * 7)); v.shake = Math.max(0, v.shake - dt * 14); continue; }
+      if (cam) { v.camX = lerp(v.camX, cam.x - v.w / 2, Math.min(1, dt * 7)); v.camY = lerp(v.camY, cam.y + 6 - v.h / 2, Math.min(1, dt * 7)); v.shake = Math.max(0, v.shake - dt * 14); continue; }
       const lx = p.moving ? p.mvx * 14 : 0, ly = p.moving ? p.mvy * 10 : 0;
       v.camX = lerp(v.camX, p.x + lx - v.w / 2, Math.min(1, dt * 6));
       v.camY = lerp(v.camY, p.y + ly - v.h / 2, Math.min(1, dt * 6));
@@ -1873,6 +1873,7 @@ function drawEnemy(e) {
     return;
   }
   if (e.spawnT > 0) { // teleport beam
+    if (inCine()) return; // not while a boss is making its entrance
     const k = 1 - e.spawnT / 0.45;
     ctx.globalAlpha = 0.7;
     ctx.fillStyle = '#5ec8ff'; ctx.fillRect(Math.round(e.x - 1 - (1 - k) * 3), Math.round(e.y - 40), Math.round(2 + (1 - k) * 6), 40 + e.r);

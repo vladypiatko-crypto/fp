@@ -155,45 +155,19 @@ ENDING_PAY.ending4 = 2000;
 // ================================================================ Tick-Tock in dialog boxes
 PORTRAITS.ticktock = (x, y, t, bob) => drawSprX(enemySprite('ticktock', Math.floor(t * 2) % 2, null), x + 15, y + 36 - bob, { sc: 2, ay: 1 });
 
-
-
-
 // ================================================================ translations for chapter 4
 addPhrases([
   ['DINO JUNGLE', 'DINO-DSCHUNGEL', 'ДИНО-ДЖУНГЛИ'], ['PIRATE COVE', 'PIRATENBUCHT', 'ПИРАТСКАЯ БУХТА'], ["KNIGHT'S KEEP", 'RITTERBURG', 'РЫЦАРСКИЙ ЗАМОК'], ['WILD WEST', 'WILDER WESTEN', 'ДИКИЙ ЗАПАД'],
   ['NEON CITY 3000', 'NEONSTADT 3000', 'НЕОН-СИТИ 3000'],
   ['REX-BOT', 'REX-BOT', 'РЕКС-БОТ'], ['CAPTAIN CLAW', 'KAPITÄN KRALLE', 'КАПИТАН КЛЕШНЯ'], ['DRAGON-BOT', 'DRACHEN-BOT', 'ДРАКОН-БОТ'], ['SHERIFF BOT', 'SHERIFF-BOT', 'ШЕРИФ-БОТ'], ['TICK-TOCK', 'TICK-TACK', 'ТИК-ТАК'],
   ['DINO', 'DINO', 'ДИНО'], ['TIME TRAVELER', 'ZEITREISENDER', 'ПУТЕШЕСТВЕННИК'], ['CAPTAIN HAT', 'KAPITÄNSHUT', 'КАПИТАНСКАЯ ШЛЯПА'], ['KNIGHT HELM', 'RITTERHELM', 'РЫЦАРСКИЙ ШЛЕМ'], ['SHERIFF HAT', 'SHERIFFHUT', 'ШЛЯПА ШЕРИФА'],
-  ['TIME IS RUNNING OUT!', 'DIE ZEIT LÄUFT AB!', 'ВРЕМЯ НА ИСХОДЕ!'], ['TICK TOCK! GET THEM!', 'TICK TACK! SCHNAPPT SIE!', 'ТИК-ТАК! ВЗЯТЬ ИХ!'],
-  ['ARR! ALL HANDS ON DECK!', 'ARR! ALLE MANN AN DECK!', 'АРР! СВИСТАТЬ ВСЕХ НАВЕРХ!'], ['DEPUTIES! GET THEM!', 'HILFSSHERIFFS! SCHNAPPT SIE!', 'ПОМОЩНИКИ! ВЗЯТЬ ИХ!'], ['FWOOOSH!', 'FUUUSCH!', 'ФШШШУХ!'],
-  ["WHERE ARE WE? WHY IS EVERYTHING SO BIG?!", 'WO SIND WIR? WARUM IST ALLES SO RIESIG?!', 'ГДЕ МЫ? ПОЧЕМУ ВСЁ ТАКОЕ ОГРОМНОЕ?!'],
-  ['TICK TOCK! WELCOME TO 65 MILLION YEARS AGO! SAY HELLO TO REX-BOT!', 'TICK TACK! WILLKOMMEN VOR 65 MILLIONEN JAHREN! SAGT HALLO ZU REX-BOT!', 'ТИК-ТАК! ДОБРО ПОЖАЛОВАТЬ НА 65 МИЛЛИОНОВ ЛЕТ НАЗАД! ПОЗНАКОМЬТЕСЬ С РЕКС-БОТОМ!'],
-  ['A GLOWING PORTAL! QUICK, JUMP IN!', 'EIN LEUCHTENDES PORTAL! SCHNELL, SPRINGT REIN!', 'СВЕТЯЩИЙСЯ ПОРТАЛ! БЫСТРЕЕ, ПРЫГАЕМ!'],
-  ['TICK TOCK! THE YEAR 1700. CAPTAIN CLAW WILL MAKE YOU WALK THE PLANK!', 'TICK TACK! DAS JAHR 1700. KAPITÄN KRALLE LÄSST EUCH ÜBER DIE PLANKE GEHEN!', 'ТИК-ТАК! 1700 ГОД. КАПИТАН КЛЕШНЯ ОТПРАВИТ ВАС ЗА БОРТ!'],
-  ['DUCKS CAN SWIM, YOU KNOW! QUACK!', 'ENTEN KÖNNEN SCHWIMMEN, WEISST DU! QUAK!', 'УТКИ УМЕЮТ ПЛАВАТЬ, ЗНАЕШЬ ЛИ! КРЯ!'],
-  ['HONK! CAN YOU HEAR ME?! THE PORTALS LEAD TO HIS CITY! KEEP GOING!', 'HONK! HÖRT IHR MICH?! DIE PORTALE FÜHREN ZU SEINER STADT! WEITER!', 'ГА! ВЫ МЕНЯ СЛЫШИТЕ?! ПОРТАЛЫ ВЕДУТ В ЕГО ГОРОД! ВПЕРЁД!'],
-  ['TICK TOCK! THE MIDDLE AGES! EVERY CASTLE NEEDS A DRAGON!', 'TICK TACK! DAS MITTELALTER! JEDE BURG BRAUCHT EINEN DRACHEN!', 'ТИК-ТАК! СРЕДНЕВЕКОВЬЕ! КАЖДОМУ ЗАМКУ НУЖЕН ДРАКОН!'],
-  ['A ROBOT DRAGON? THAT IS NOT HOW HISTORY WENT!', 'EIN ROBOTER-DRACHE? SO WAR DIE GESCHICHTE NICHT!', 'РОБОТ-ДРАКОН? В ИСТОРИИ ТАКОГО НЕ БЫЛО!'],
-  ['ONE MORE PORTAL! I CAN SMELL... CACTUS?', 'NOCH EIN PORTAL! ICH RIECHE... KAKTUS?', 'ЕЩЁ ОДИН ПОРТАЛ! ПАХНЕТ... КАКТУСОМ?'],
-  ["TICK TOCK! THIS TOWN AIN'T BIG ENOUGH FOR THE SHERIFF BOT AND YOU!", 'TICK TACK! DIESE STADT IST ZU KLEIN FÜR DEN SHERIFF-BOT UND EUCH!', 'ТИК-ТАК! ЭТОТ ГОРОДОК СЛИШКОМ МАЛ ДЛЯ ШЕРИФ-БОТА И ВАС!'],
-  ['HOWDY, ROBOT. DRAW! QUACK!', 'HOWDY, ROBOTER. ZIEH! QUAK!', 'ПРИВЕТ, РОБОТ. ДОСТАВАЙ! КРЯ!'],
-  ['ENOUGH! COME TO MY CITY, IF YOU DARE. THE FUTURE IS MINE!', 'GENUG! KOMMT IN MEINE STADT, WENN IHR EUCH TRAUT. DIE ZUKUNFT GEHÖRT MIR!', 'ХВАТИТ! ПРИХОДИТЕ В МОЙ ГОРОД, ЕСЛИ ОСМЕЛИТЕСЬ. БУДУЩЕЕ - МОЁ!'],
-  ['TICK TOCK! THE YEAR 3000! HERE I CONTROL EVERY SECOND!', 'TICK TACK! DAS JAHR 3000! HIER BEHERRSCHE ICH JEDE SEKUNDE!', 'ТИК-ТАК! 3000 ГОД! ЗДЕСЬ Я УПРАВЛЯЮ КАЖДОЙ СЕКУНДОЙ!'],
-  ['THEN LET US SEE HOW YOU HANDLE THE NEXT FEW MINUTES!', 'DANN SCHAUEN WIR MAL, WIE DU MIT DEN NÄCHSTEN MINUTEN KLARKOMMST!', 'ТОГДА ПОСМОТРИМ, КАК ТЫ СПРАВИШЬСЯ С БЛИЖАЙШИМИ МИНУТАМИ!'],
-  ['QUAAACK! TIME TO GO HOME!', 'QUAAAK! ZEIT, NACH HAUSE ZU GEHEN!', 'КРЯЯЯ! ПОРА ДОМОЙ!'],
-  ['BACK AT THE BAKERY, DR. HONK HAS A NEW INVENTION...', 'ZURÜCK IN DER BÄCKEREI HAT DR. HONK EINE NEUE ERFINDUNG...', 'В ПЕКАРНЕ У ДР. ХОНКА НОВОЕ ИЗОБРЕТЕНИЕ...'],
-  ['BEHOLD: THE TIME TOASTER! IT TOASTS BREAD... IN THE FUTURE! HONK!', 'SEHT HER: DER ZEIT-TOASTER! ER TOASTET BROT... IN DER ZUKUNFT! HONK!', 'УЗРИТЕ: ТОСТЕР ВРЕМЕНИ! ОН ЖАРИТ ХЛЕБ... В БУДУЩЕМ! ГА!'],
+
+  ['DEPUTIES! GET THEM!', 'HILFSSHERIFFS! SCHNAPPT SIE!', 'ПОМОЩНИКИ! ВЗЯТЬ ИХ!'], ['FWOOOSH!', 'FUUUSCH!', 'ФШШШУХ!'],
+
   ['...DING!', '...DING!', '...ДЗЫНЬ!'],
-  ['TICK TOCK! THANK YOU FOR OPENING THE DOOR, SILLY GOOSE. NOW ALL OF TIME IS MINE!', 'TICK TACK! DANKE, DASS DU DIE TÜR GEÖFFNET HAST, DUMME GANS. JETZT GEHÖRT MIR DIE GANZE ZEIT!', 'ТИК-ТАК! СПАСИБО, ЧТО ОТКРЫЛ ДВЕРЬ, ГЛУПЫЙ ГУСЬ. ТЕПЕРЬ ВСЁ ВРЕМЯ - МОЁ!'],
-  ['WHAT IS THAT? A FLYING CLOCK?!', 'WAS IST DAS? EINE FLIEGENDE UHR?!', 'ЧТО ЭТО? ЛЕТАЮЩИЕ ЧАСЫ?!'],
-  ['I WILL SCATTER YOU THROUGH HISTORY! GOODBYE, DUCKS! TICK TOCK!', 'ICH VERSTREUE EUCH DURCH DIE GESCHICHTE! TSCHÜSS, ENTEN! TICK TACK!', 'Я РАЗБРОСАЮ ВАС ПО ИСТОРИИ! ПРОЩАЙТЕ, УТКИ! ТИК-ТАК!'],
-  ['OOF! ...WHERE ARE WE? IS THAT A DINOSAUR?!', 'UFF! ...WO SIND WIR? IST DAS EIN DINOSAURIER?!', 'УФ! ...ГДЕ МЫ? ЭТО ЧТО, ДИНОЗАВР?!'],
+
   ['CHAPTER 4', 'KAPITEL 4', 'ГЛАВА 4'], ['LOST IN TIME!', 'VERLOREN IN DER ZEIT!', 'ПОТЕРЯННЫЕ ВО ВРЕМЕНИ!'], ['CHAPTER 4 - LOST IN TIME!', 'KAPITEL 4 - VERLOREN IN DER ZEIT!', 'ГЛАВА 4 - ПОТЕРЯННЫЕ ВО ВРЕМЕНИ!'],
-  ["TICK-TOCK'S GEARS SPIN OUT OF CONTROL!", 'TICK-TACKS ZAHNRÄDER DREHEN DURCH!', 'ШЕСТЕРЁНКИ ТИК-ТАКА ВЫШЛИ ИЗ-ПОД КОНТРОЛЯ!'],
-  ['NO! MY TIME IS UP?! ...WAIT. WHAT TIME IS IT ANYWAY?', 'NEIN! MEINE ZEIT IST UM?! ...MOMENT. WIE SPÄT IST ES ÜBERHAUPT?', 'НЕТ! МОЁ ВРЕМЯ ВЫШЛО?! ...СТОП. А КОТОРЫЙ ЧАС?'],
-  ['THE PORTAL OPENS ONE LAST TIME... BACK TO PUDDLE POND!', 'DAS PORTAL ÖFFNET SICH EIN LETZTES MAL... ZURÜCK ZUM PFÜTZENTEICH!', 'ПОРТАЛ ОТКРЫВАЕТСЯ В ПОСЛЕДНИЙ РАЗ... ОБРАТНО НА ЛУЖИЧНЫЙ ПРУД!'],
-  ["HONK! YOU'RE BACK! I PROMISE... NO MORE TOASTERS.", 'HONK! IHR SEID ZURÜCK! ICH VERSPRECHE... KEINE TOASTER MEHR.', 'ГА! ВЫ ВЕРНУЛИСЬ! ОБЕЩАЮ... БОЛЬШЕ НИКАКИХ ТОСТЕРОВ.'],
-  ['AND THE LITTLE CLOCK CAME TOO! HE CAN BE OUR NEW KITCHEN TIMER!', 'UND DIE KLEINE UHR IST AUCH MITGEKOMMEN! SIE WIRD UNSER NEUER KÜCHENWECKER!', 'И МАЛЕНЬКИЕ ЧАСЫ ТОЖЕ С НАМИ! ОНИ БУДУТ НАШИМ КУХОННЫМ ТАЙМЕРОМ!'],
+
   ['+2000 COINS REWARD!', '+2000 MÜNZEN BELOHNUNG!', 'НАГРАДА: +2000 МОНЕТ!'], ['DING!', 'DING!', 'ДЗЫНЬ!'],
-  ['CHAPTER 3 CLEAR!', 'KAPITEL 3 GESCHAFFT!', 'ГЛАВА 3 ПРОЙДЕНА!'], ['CHAPTER 4 IS UNLOCKED!', 'KAPITEL 4 IST FREI!', 'ГЛАВА 4 ОТКРЫТА!'],
+  ['CHAPTER 3 CLEAR!', 'KAPITEL 3 GESCHAFFT!', 'ГЛАВА 3 ПРОЙДЕНА!'], 
 ]);

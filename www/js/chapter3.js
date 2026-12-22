@@ -198,9 +198,6 @@ ENDING_PAY.ending3 = 1500;
 // ================================================================ King Clank in dialog boxes
 PORTRAITS.clank = (x, y, t, bob) => drawSprX(enemySprite('clank', 0, null), x + 16, y + 38 - bob, { sc: 2, ay: 1 });
 
-
-
-
 // ================================================================ translations for chapter 3
 addPhrases([
   ['LAVA FIELDS', 'LAVAFELDER', 'ЛАВОВЫЕ ПОЛЯ'], ['DUSTY DUNES', 'STAUBIGE DÜNEN', 'ПЫЛЬНЫЕ ДЮНЫ'], ['CANDY FACTORY', 'SÜSSIGKEITENFABRIK', 'КОНФЕТНАЯ ФАБРИКА'],
@@ -209,36 +206,14 @@ addPhrases([
   ['CRYSTAL QUEEN', 'KRISTALLKÖNIGIN', 'ХРУСТАЛЬНАЯ КОРОЛЕВА'], ['KING CLANK', 'KÖNIG KLANK', 'КОРОЛЬ КЛАНК'],
   ['TURRET BOT', 'GESCHÜTZ-BOT', 'БОТ-ТУРЕЛЬ'], ['SPIDER BOT', 'SPINNEN-BOT', 'БОТ-ПАУК'],
   ['GUMMY', 'GUMMI', 'МАРМЕЛАД'], ['CLANKY', 'KLANKIG', 'ЖЕЛЕЗНЫЙ'], ['FIRE HELMET', 'FEUERHELM', 'ПОЖАРНЫЙ ШЛЕМ'], ['CRYSTAL CROWN', 'KRISTALLKRONE', 'ХРУСТАЛЬНАЯ КОРОНА'],
-  ['KING CLANK GOES BERSERK!', 'KÖNIG KLANK DREHT DURCH!', 'КОРОЛЬ КЛАНК В ЯРОСТИ!'], ['CLANK! ROBOTS, ATTACK!', 'KLANK! ROBOTER, ANGRIFF!', 'КЛАНК! РОБОТЫ, В АТАКУ!'],
-  ['MY LAVA GOLEM GUARDS THE VOLCANO! TURN BACK, LITTLE DUCKS!', 'MEIN LAVAGOLEM BEWACHT DEN VULKAN! KEHRT UM, KLEINE ENTEN!', 'МОЙ ЛАВОВЫЙ ГОЛЕМ ОХРАНЯЕТ ВУЛКАН! ПОВОРАЧИВАЙТЕ, УТЯТА!'],
-  ['LA LA! WE ARE NOT SCARED OF A HOT ROCK!', 'LA LA! WIR HABEN KEINE ANGST VOR EINEM HEISSEN STEIN!', 'ЛЯ-ЛЯ! МЫ НЕ БОИМСЯ ГОРЯЧЕГО КАМНЯ!'],
-  ['HONK! HELP! THEY ARE CARRYING ME INTO THE DESERT!', 'HONK! HILFE! SIE TRAGEN MICH IN DIE WÜSTE!', 'ГА! ПОМОГИТЕ! МЕНЯ НЕСУТ В ПУСТЫНЮ!'],
-  ['THE DUNE DRILLER LIVES UNDER THE SAND. YOU WILL NEVER SEE IT COMING!', 'DER DÜNENBOHRER LEBT UNTER DEM SAND. IHR SEHT IHN NIE KOMMEN!', 'БУР ДЮН ЖИВЕТ ПОД ПЕСКОМ. ВЫ ЕГО НЕ УВИДИТЕ!'],
-  ['WATCH THE SAND... IF IT MOVES, SHOOT IT! QUACK!', 'BEOBACHTET DEN SAND... WENN ER SICH BEWEGT, SCHIESST! QUAK!', 'СЛЕДИТЕ ЗА ПЕСКОМ... ЕСЛИ ДВИГАЕТСЯ - СТРЕЛЯЙТЕ! КРЯ!'],
-  ['LOOK, BREAD CRUMBS! HONK LEFT US A TRAIL!', 'SCHAUT, BROTKRÜMEL! HONK HAT UNS EINE SPUR GELEGT!', 'СМОТРИТЕ, КРОШКИ! ХОНК ОСТАВИЛ НАМ СЛЕД!'],
-  ['I TURNED THE SWEET SHOP INTO A FACTORY! THE GUMMY KING IS MY BEST WORKER!', 'ICH HABE DEN SÜSSWARENLADEN ZUR FABRIK GEMACHT! DER GUMMIKÖNIG IST MEIN BESTER ARBEITER!', 'Я ПРЕВРАТИЛ КОНФЕТНУЮ ЛАВКУ В ФАБРИКУ! МАРМЕЛАДНЫЙ КОРОЛЬ - МОЙ ЛУЧШИЙ РАБОЧИЙ!'],
-  ['MMM, CANDY... NO! FOCUS! QUACK!', 'MMM, SÜSSES... NEIN! KONZENTRATION! QUAK!', 'М-М, КОНФЕТЫ... НЕТ! СОБРАЛИСЬ! КРЯ!'],
-  ['HONK! I CAN HEAR YOU! THEY PUT ME IN THE CRYSTAL CAVES! HURRY!', 'HONK! ICH HÖRE EUCH! SIE HABEN MICH IN DIE KRISTALLHÖHLEN GESTECKT! BEEILT EUCH!', 'ГА! Я ВАС СЛЫШУ! МЕНЯ ДЕРЖАТ В ХРУСТАЛЬНЫХ ПЕЩЕРАХ! СКОРЕЕ!'],
-  ['MY CRYSTAL QUEEN SPINS WEBS OF LASERS. NOBODY ESCAPES!', 'MEINE KRISTALLKÖNIGIN SPINNT NETZE AUS LASERN. NIEMAND ENTKOMMT!', 'МОЯ ХРУСТАЛЬНАЯ КОРОЛЕВА ПЛЕТЕТ СЕТИ ИЗ ЛАЗЕРОВ. НИКТО НЕ СБЕЖИТ!'],
-  ['THEN WE WILL JUST CUT THROUGH THEM!', 'DANN SCHNEIDEN WIR UNS EINFACH DURCH!', 'ТОГДА МЫ ПРОСТО ИХ РАЗРЕЖЕМ!'],
-  ['ENOUGH! COME TO MY CASTLE AND FACE THE KING! CLANK!', 'GENUG! KOMMT IN MEINE BURG UND STELLT EUCH DEM KÖNIG! KLANK!', 'ХВАТИТ! ПРИХОДИТЕ В МОЙ ЗАМОК И СРАЗИТЕСЬ С КОРОЛЕМ! КЛАНК!'],
-  ['I AM BUILT FROM EVERY ROBOT YOU EVER BEAT! I AM UNBEATABLE!', 'ICH BIN AUS JEDEM ROBOTER GEBAUT, DEN IHR BESIEGT HABT! ICH BIN UNBESIEGBAR!', 'Я СОБРАН ИЗ ВСЕХ РОБОТОВ, КОТОРЫХ ВЫ ПОБЕДИЛИ! МЕНЯ НЕ ПОБЕДИТЬ!'],
-  ['HONK! HIT HIM IN THE GEARS!', 'HONK! TREFFT IHN IN DIE ZAHNRÄDER!', 'ГА! БЕЙТЕ ПО ШЕСТЕРЕНКАМ!'], ['QUAAACK! FOR THE BAKERY!', 'QUAAAK! FÜR DIE BÄCKEREI!', 'КРЯЯЯ! ЗА ПЕКАРНЮ!'],
-  ['A MONTH LATER, DR. HONK OPENED A BAKERY AT PUDDLE POND...', 'EINEN MONAT SPÄTER ERÖFFNETE DR. HONK EINE BÄCKEREI AM PFÜTZENTEICH...', 'ЧЕРЕЗ МЕСЯЦ ДР. ХОНК ОТКРЫЛ ПЕКАРНЮ НА ЛУЖИЧНОМ ПРУДУ...'],
-  ['HONK! FRESH BREAD FOR EVERYONE! NO ROBOTS, JUST BUNS!', 'HONK! FRISCHES BROT FÜR ALLE! KEINE ROBOTER, NUR BRÖTCHEN!', 'ГА! СВЕЖИЙ ХЛЕБ ДЛЯ ВСЕХ! НИКАКИХ РОБОТОВ, ТОЛЬКО БУЛОЧКИ!'],
+  ['CLANK! ROBOTS, ATTACK!', 'KLANK! ROBOTER, ANGRIFF!', 'КЛАНК! РОБОТЫ, В АТАКУ!'],
+
   ['...CLANK. CLANK. CLANK.', '...KLANK. KLANK. KLANK.', '...КЛАНК. КЛАНК. КЛАНК.'],
-  ['THE OLD BOSS WENT SOFT. NOW I, KING CLANK, RULE THE ROBOTS!', 'DER ALTE BOSS IST WEICH GEWORDEN. JETZT HERRSCHE ICH, KÖNIG KLANK, ÜBER DIE ROBOTER!', 'СТАРЫЙ БОСС РАЗМЯК. ТЕПЕРЬ Я, КОРОЛЬ КЛАНК, ПРАВЛЮ РОБОТАМИ!'],
-  ['HONK?! HE IS BUILT FROM ALL MY OLD SCRAP!', 'HONK?! DER IST AUS MEINEM GANZEN ALTEN SCHROTT GEBAUT!', 'ГА?! ОН СОБРАН ИЗ ВСЕГО МОЕГО СТАРОГО ХЛАМА!'],
-  ['NO MORE BREAD! THE WHOLE WORLD WILL BE ONE BIG FACTORY! AND YOU COME WITH ME, HONK!', 'SCHLUSS MIT BROT! DIE GANZE WELT WIRD EINE GROSSE FABRIK! UND DU KOMMST MIT, HONK!', 'ХВАТИТ ХЛЕБА! ВЕСЬ МИР СТАНЕТ ОДНОЙ БОЛЬШОЙ ФАБРИКОЙ! А ТЫ ИДЕШЬ СО МНОЙ, ХОНК!'],
-  ['THEY TOOK OUR BAKER! DUCKS, AFTER THEM!', 'SIE HABEN UNSEREN BÄCKER! ENTEN, HINTERHER!', 'ОНИ ЗАБРАЛИ НАШЕГО ПЕКАРЯ! УТКИ, ЗА НИМИ!'],
+
   ['CHAPTER 3', 'KAPITEL 3', 'ГЛАВА 3'], ['SAVE DR. HONK!', 'RETTE DR. HONK!', 'СПАСИ ДР. ХОНКА!'],
   ['CHAPTER 3 - SAVE DR. HONK!', 'KAPITEL 3 - RETTE DR. HONK!', 'ГЛАВА 3 - СПАСИ ДР. ХОНКА!'],
-  ['KING CLANK CRASHES DOWN IN A HEAP OF BOLTS!', 'KÖNIG KLANK ZERFÄLLT IN EINEN HAUFEN SCHRAUBEN!', 'КОРОЛЬ КЛАНК РАССЫПАЕТСЯ НА КУЧУ БОЛТОВ!'],
-  ['OUT POP DOZENS OF TINY BOLT BOTS...', 'HERAUS HÜPFEN DUTZENDE WINZIGE SCHRAUBEN-BOTS...', 'ИЗ НЕГО ВЫСКАКИВАЮТ ДЕСЯТКИ КРОШЕЧНЫХ БОТОВ...'],
-  ['...BEEP? WE JUST WANTED SOMEBODY TO TELL US WHAT TO DO.', '...PIEP? WIR WOLLTEN NUR, DASS UNS JEMAND SAGT, WAS WIR TUN SOLLEN.', '...БИП? МЫ ПРОСТО ХОТЕЛИ, ЧТОБЫ НАМ КТО-ТО ГОВОРИЛ, ЧТО ДЕЛАТЬ.'],
-  ['HONK! THEN COME HELP AT MY BAKERY! I NEED LOTS OF HANDS... OR CLAWS!', 'HONK! DANN HELFT IN MEINER BÄCKEREI! ICH BRAUCHE VIELE HÄNDE... ODER KRALLEN!', 'ГА! ТОГДА ПОМОГАЙТЕ В МОЕЙ ПЕКАРНЕ! МНЕ НУЖНО МНОГО РУК... ИЛИ КЛЕШНЕЙ!'],
-  ['AND SO THE ROBOTS LEARNED TO BAKE BREAD. THE BEST BREAD IN DUCKLAND.', 'UND SO LERNTEN DIE ROBOTER, BROT ZU BACKEN. DAS BESTE BROT IN ENTENLAND.', 'И ТАК РОБОТЫ НАУЧИЛИСЬ ПЕЧЬ ХЛЕБ. ЛУЧШИЙ ХЛЕБ В УТИНОЙ СТРАНЕ.'],
+
   ['+1500 COINS REWARD!', '+1500 MÜNZEN BELOHNUNG!', 'НАГРАДА: +1500 МОНЕТ!'], ['BAKERY', 'BÄCKEREI', 'ПЕКАРНЯ'],
   ['BEAT CHAPTER {0} FIRST', 'SCHAFFE ZUERST KAPITEL {0}', 'СНАЧАЛА ПРОЙДИ ГЛАВУ {0}'], ['CHAPTER 2 CLEAR!', 'KAPITEL 2 GESCHAFFT!', 'ГЛАВА 2 ПРОЙДЕНА!'],
-  ['CHAPTER 3 IS UNLOCKED!', 'KAPITEL 3 IST FREI!', 'ГЛАВА 3 ОТКРЫТА!'],
+
 ]);

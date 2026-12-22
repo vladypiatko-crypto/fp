@@ -165,8 +165,6 @@ Object.assign(SONGS, {
 
 const drawMecha = (x, y, T, sc = 2, o = {}) => drawSprX(enemySprite('mecha', Math.floor(T * 3) % 2, null), x, y, Object.assign({ sc, ay: 1 }, o));
 
-
-
 // ================================================================ translations for chapter 6
 addPhrases([
   ['THE SCRAPYARD', 'DER SCHROTTPLATZ', 'СВАЛКА'], ['ROBO CIRCUS', 'ROBO-ZIRKUS', 'РОБО-ЦИРК'], ['GLOWSHROOM FOREST', 'LEUCHTPILZWALD', 'ЛЕС СВЕТЯЩИХСЯ ГРИБОВ'], ['CYBER SPACE', 'CYBERSPACE', 'КИБЕРПРОСТРАНСТВО'],
@@ -175,29 +173,8 @@ addPhrases([
   ['HONK HONK! SHOWTIME!', 'TRÖT TRÖT! SHOWTIME!', 'БИ-БИП! ШОУ НАЧИНАЕТСЯ!'],
   ['SCRAP LAUNCHER', 'SCHROTTWERFER', 'МЕТАТЕЛЬ ЛОМА'], ['TWO SPINNING SCRAPS AT ONCE', 'ZWEI WIRBELNDE SCHROTTTEILE AUF EINMAL', 'ДВА КРУТЯЩИХСЯ ОБЛОМКА СРАЗУ'], ['CLOWN HAT', 'CLOWNHUT', 'КЛОУНСКИЙ КОЛПАК'],
   ['SHROOMY', 'PILZIG', 'ГРИБОК'], ['MECHA DUCK', 'MECHA-ENTE', 'МЕХА-УТКА'], ['BINARY HALO', 'BINÄR-HEILIGENSCHEIN', 'ДВОИЧНЫЙ НИМБ'],
-  ['I AM MECHA-QUACK. BUILT FROM EVERY ROBOT YOU EVER BROKE. MAGNA-BOT, PULL THEM APART!', 'ICH BIN MECHA-QUAK. GEBAUT AUS JEDEM ROBOTER, DEN IHR KAPUTT GEMACHT HABT. MAGNA-BOT, ZIEH SIE AUSEINANDER!', 'Я МЕХА-КРЯ. СОБРАН ИЗ ВСЕХ РОБОТОВ, КОТОРЫХ ВЫ СЛОМАЛИ. МАГНА-БОТ, РАЗБЕРИ ИХ!'],
-  ['A ROBOT DUCK?! THAT IS SO NOT COOL! QUACK!', 'EINE ROBOTER-ENTE?! DAS IST ÜBERHAUPT NICHT COOL! QUAK!', 'РОБОТ-УТКА?! ЭТО СОВСЕМ НЕ КРУТО! КРЯ!'],
-  ['HONK! IT RAN OFF TO THE OLD CIRCUS! I SAW A BIG TENT OVER THERE!', 'HONK! ES IST ZUM ALTEN ZIRKUS GERANNT! ICH HAB DA DRÜBEN EIN GROSSES ZELT GESEHEN!', 'ГА! ОН УБЕЖАЛ В СТАРЫЙ ЦИРК! Я ВИДЕЛ ТАМ БОЛЬШОЙ ШАТЁР!'],
-  ['LADIES AND ROBOTS! TONIGHT: CLOWN-BOT JUGGLES DUCKS!', 'MEINE DAMEN UND ROBOTER! HEUTE ABEND: CLOWN-BOT JONGLIERT MIT ENTEN!', 'ДАМЫ И РОБОТЫ! СЕГОДНЯ: КЛОУН-БОТ ЖОНГЛИРУЕТ УТКАМИ!'],
-  ['I DO NOT LIKE THIS CIRCUS AT ALL!', 'ICH MAG DIESEN ZIRKUS ÜBERHAUPT NICHT!', 'МНЕ СОВСЕМ НЕ НРАВИТСЯ ЭТОТ ЦИРК!'],
-  ['IT FLEW INTO THAT GLOWING FOREST! THE MUSHROOMS ARE AS BIG AS HOUSES!', 'ES IST IN DEN LEUCHTENDEN WALD GEFLOGEN! DIE PILZE SIND SO GROSS WIE HÄUSER!', 'ОН УЛЕТЕЛ В СВЕТЯЩИЙСЯ ЛЕС! ГРИБЫ ТАМ РАЗМЕРОМ С ДОМ!'],
-  ['SPORE-BOT WILL MAKE YOU SNEEZE UNTIL YOU GIVE UP. ACHOO.EXE.', 'SPOREN-BOT LÄSST EUCH NIESEN, BIS IHR AUFGEBT. HATSCHI.EXE.', 'СПОРО-БОТ ЗАСТАВИТ ВАС ЧИХАТЬ, ПОКА НЕ СДАДИТЕСЬ. АПЧХИ.EXE.'],
-  ["DON'T BREATHE THE PURPLE STUFF! QUACK!", 'ATMET DAS LILA ZEUG NICHT EIN! QUAK!', 'НЕ ДЫШИТЕ ФИОЛЕТОВОЙ ШТУКОЙ! КРЯ!'],
-  ['HONK! IT UPLOADED ITSELF INTO A COMPUTER! I CAN BEAM YOU IN AFTER IT!', 'HONK! ES HAT SICH IN EINEN COMPUTER GELADEN! ICH KANN EUCH HINTERHERBEAMEN!', 'ГА! ОН ЗАГРУЗИЛСЯ В КОМПЬЮТЕР! Я МОГУ ОТПРАВИТЬ ВАС ЗА НИМ!'],
-  ['WHOA... EVERYTHING IS MADE OF LITTLE GREEN NUMBERS!', 'WOW... ALLES BESTEHT AUS KLEINEN GRÜNEN ZAHLEN!', 'ОГО... ВСЁ СДЕЛАНО ИЗ МАЛЕНЬКИХ ЗЕЛЁНЫХ ЦИФР!'],
-  ['VIRUS.EXE, DELETE THESE DUCKS. DELETE. DELETE.', 'VIRUS.EXE, LÖSCH DIESE ENTEN. LÖSCHEN. LÖSCHEN.', 'ВИРУС.EXE, УДАЛИ ЭТИХ УТОК. УДАЛИТЬ. УДАЛИТЬ.'],
-  ['FINE. COME TO MY FORTRESS. ONLY ONE DUCK LEAVES. THE BETTER DUCK.', 'GUT. KOMMT ZU MEINER FESTUNG. NUR EINE ENTE KOMMT RAUS. DIE BESSERE ENTE.', 'ЛАДНО. ПРИХОДИТЕ В МОЮ КРЕПОСТЬ. УЙДЁТ ТОЛЬКО ОДНА УТКА. ЛУЧШАЯ УТКА.'],
-  ['I AM FASTER. I AM STRONGER. I NEVER NEED A NAP. I AM THE BETTER DUCK.', 'ICH BIN SCHNELLER. ICH BIN STÄRKER. ICH BRAUCHE NIE EIN NICKERCHEN. ICH BIN DIE BESSERE ENTE.', 'Я БЫСТРЕЕ. Я СИЛЬНЕЕ. МНЕ НЕ НУЖЕН СОН. Я ЛУЧШАЯ УТКА.'],
-  ["BUT YOU DON'T HAVE FRIENDS!", 'ABER DU HAST KEINE FREUNDE!', 'НО У ТЕБЯ НЕТ ДРУЗЕЙ!'], ['AND FRIENDS ARE THE BEST POWER-UP! QUAAACK!', 'UND FREUNDE SIND DAS BESTE POWER-UP! QUAAAK!', 'А ДРУЗЬЯ - ЛУЧШЕЕ УСИЛЕНИЕ! КРЯЯЯ!'],
-  ['PUDDLE POND IS FULL OF WATER AND FRIENDS AGAIN. EVERYBODY IS HAPPY...', 'DER PFÜTZENTEICH IST WIEDER VOLLER WASSER UND FREUNDE. ALLE SIND GLÜCKLICH...', 'ЛУЖИЧНЫЙ ПРУД СНОВА ПОЛОН ВОДЫ И ДРУЗЕЙ. ВСЕ СЧАСТЛИВЫ...'],
-  ['...BUT IN THE OLD SCRAPYARD, ALL THE BROKEN ROBOTS START TO RATTLE.', '...ABER AUF DEM ALTEN SCHROTTPLATZ FANGEN ALLE KAPUTTEN ROBOTER AN ZU RASSELN.', '...НО НА СТАРОЙ СВАЛКЕ ВСЕ СЛОМАННЫЕ РОБОТЫ НАЧИНАЮТ ГРЕМЕТЬ.'],
-  ['I AM MECHA-QUACK. BUILT FROM EVERY ROBOT YOU EVER BEAT. I AM THE BETTER DUCK.', 'ICH BIN MECHA-QUAK. GEBAUT AUS JEDEM ROBOTER, DEN IHR BESIEGT HABT. ICH BIN DIE BESSERE ENTE.', 'Я МЕХА-КРЯ. СОБРАН ИЗ ВСЕХ РОБОТОВ, КОТОРЫХ ВЫ ПОБЕДИЛИ. Я ЛУЧШАЯ УТКА.'],
-  ['HONK! THAT IS NOT MY ROBOT! IT BUILT ITSELF! AND IT LOOKS LIKE YOU!', 'HONK! DAS IST NICHT MEIN ROBOTER! ER HAT SICH SELBST GEBAUT! UND ER SIEHT AUS WIE DU!', 'ГА! ЭТО НЕ МОЙ РОБОТ! ОН СОБРАЛ СЕБЯ САМ! И ОН ПОХОЖ НА ТЕБЯ!'],
-  ['THERE IS ONLY ONE REAL DUCK HERE! AFTER IT! QUACK!', 'ES GIBT HIER NUR EINE ECHTE ENTE! HINTERHER! QUAK!', 'ЗДЕСЬ ТОЛЬКО ОДНА НАСТОЯЩАЯ УТКА! ЗА НИМ! КРЯ!'],
+
   ['CHAPTER 6', 'KAPITEL 6', 'ГЛАВА 6'], ['CHAPTER 6 - MECHA-QUACK', 'KAPITEL 6 - MECHA-QUAK', 'ГЛАВА 6 - МЕХА-КРЯ'],
-  ['MECHA-QUACK SPARKS... WOBBLES... AND SITS DOWN WITH A CLANK.', 'MECHA-QUAK SPRÜHT FUNKEN... WACKELT... UND SETZT SICH MIT EINEM KLONK HIN.', 'МЕХА-КРЯ ИСКРИТ... ШАТАЕТСЯ... И С ЛЯЗГОМ САДИТСЯ.'],
-  ['ERROR. ERROR. WHY DO YOU ALWAYS WIN? I AM FASTER. I AM STRONGER.', 'FEHLER. FEHLER. WARUM GEWINNT IHR IMMER? ICH BIN SCHNELLER. ICH BIN STÄRKER.', 'ОШИБКА. ОШИБКА. ПОЧЕМУ ВЫ ВСЕГДА ПОБЕЖДАЕТЕ? Я БЫСТРЕЕ. Я СИЛЬНЕЕ.'],
-  ['BECAUSE WE ARE A TEAM! DO YOU WANT TO JOIN US?', 'WEIL WIR EIN TEAM SIND! WILLST DU MITMACHEN?', 'ПОТОМУ ЧТО МЫ КОМАНДА! ХОЧЕШЬ К НАМ?'],
-  ['JOIN... TEAM... QUACK? ...QUACK! QUACK.EXE IS HAPPY!', 'MITMACHEN... TEAM... QUAK? ...QUAK! QUAK.EXE IST GLÜCKLICH!', 'В КОМАНДУ... КРЯ? ...КРЯ! КРЯ.EXE СЧАСТЛИВ!'],
-  ['+3000 COINS REWARD!', '+3000 MÜNZEN BELOHNUNG!', 'НАГРАДА: +3000 МОНЕТ!'], ['CHAPTER 5 CLEAR!', 'KAPITEL 5 GESCHAFFT!', 'ГЛАВА 5 ПРОЙДЕНА!'], ['CHAPTER 6 IS UNLOCKED!', 'KAPITEL 6 IST FREI!', 'ГЛАВА 6 ОТКРЫТА!'],
+
+  ['+3000 COINS REWARD!', '+3000 MÜNZEN BELOHNUNG!', 'НАГРАДА: +3000 МОНЕТ!'], ['CHAPTER 5 CLEAR!', 'KAPITEL 5 GESCHAFFT!', 'ГЛАВА 5 ПРОЙДЕНА!'], 
 ]);

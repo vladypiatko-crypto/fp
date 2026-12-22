@@ -87,9 +87,9 @@ Object.assign(ENEMY_ART, {
     ['......aaaaaa......', '.....aAAAAAAa.....', '.....AkkkkkkA.....', '.....AkekkekA.....', '.....AAkkkkAA.....', '..SSSSAAAAAASSSS..', '.SIIIISAAAASIIIIS.', '.SIiiISAggASIiiIS.', '.SIiiISAggASIiiIS.', '.SIiiISAAAASIiiIS.', '.SIIIISAAAASIIIIS.', '..SIIS.AAAA.SIIS..', '...SS.AA..AA.SS...', '......AA..AA......', '.....MMM..MMM.....'],
     ['......aaaaaa......', '.....aAAAAAAa.....', '.....AkkkkkkA.....', '.....AkekkekA.....', '..SSSSAkkkkASSSS..', '.SIIIISAAAASIIIIS.', '.SIiiISAAAASIiiIS.', '.SIiiISAggASIiiIS.', '.SIiiISAggASIiiIS.', '.SIIIISAAAASIIIIS.', '..SIIS.AAAA.SIIS..', '...SS..AAAA..SS...', '......AA...AA.....', '.....MMM...AA.....', '..........MMM.....'],
   ],
-  choir: [
-    ['..kkkk....kkkk..', '.kWWWWk..kWWWWk.', '.kWeeWk..kWeeWk.', '.kWWWWkkkkWWWWk.', '..kWok.kk.kWok..', '...kkkWWWWkkk...', '..k.kWWWWWWk.k..', '.kk.kWeWWeWk.kk.', 'k.k.kWWWWWWk.k.k', '..k.kWWooWWk.k..', '..kk.kWooWk.kk..', '...kkkkkkkkkk...', '...rrkkkkkkrr...', '..rr.kk..kk.rr..', '.r...k....k...r.'],
-    ['................', '..kkkk....kkkk..', '.kWWWWk..kWWWWk.', '.kWeeWkkkkWeeWk.', '.kWWok.kk.kWoWk.', '..kkkkWWWWkkkk..', '..k.kWWWWWWk.k..', 'k.k.kWeWWeWk.k.k', '.kk.kWWWWWWk.kk.', '..k.kWWWWWWk.k..', '..kk.kWooWk.kk..', '...kkkkkkkkkk...', '..rr.kkkkkk.rr..', '.rr..k.kk.k..rr.', 'r....k....k....r'],
+  choir: [ // one robe, seven masks, every one of them singing
+    ['.......kkkkkk.......', '......kWWWWWWk......', '.kkkk.kWWWWWWk.kkkk.', 'kWWWWkkWeWWeWkkWWWWk', 'kWeeWkkWeWWeWkkWeeWk', 'kWWWWkkWWWWWWkkWWWWk', 'kWooWkkWWooWWkkWooWk', '.kWWk.kWWooWWk.kWWk.', '..kkcckkWWWWkkcckk..', '.kkccccckkkkccccckk.', 'kWWkcckWWkkWWkcckWWk', 'kewkcckewkkwekcckwek', 'kooWcckookkookccWook', '.kkkcccccccccccckkk.', '...kcccccccccccck...', '..kcccrccccccrccck..', '..kccrccccccccrcck..', '.kccrccckcckcccrcck.', '.kkk.kk.kkkk.kk.kkk.'],
+    ['....................', '.......kkkkkk.......', '......kWWWWWWk......', '......kWWWWWWk......', '.kkkk.kWeWWeWk.kkkk.', 'kWWWWkkWeWWeWkkWWWWk', 'kWeeWkkWWWWWWkkWeeWk', 'kWWWWkkWWooWWkkWWWWk', 'kWWWWkkWooooWkkWWWWk', '.kooccckWooWkcccook.', 'kWWkcckWWkkWWkcckWWk', 'kewkcckewkkwekcckwek', 'kWWkcckookkookcckWWk', '.kookcccccccccckook.', '...kcccccccccccck...', '..kccrccccccccrcck..', '..kcccrccccccrccck..', '.kcccrcckcckccrccck.', '.kkk..kkkkkkkk..kkk.'],
   ],
   engine: [
     ['..pp............pp..', '..pP............Pp..', '..pP..bbbbbbbb..Pp..', '..pP.bBBBBBBBBb.Pp..', '..ppbBBeeBBeeBBbpp..', '...bBBBeeBBeeBBBb...', '..bbBBBBBBBBBBBBbb..', '.bBBBkkkkkkkkkkBBBb.', 'bBBBkkfyffyffyfkBBBb', 'bBBkkfyYyfyYyffkkBBb', 'bBBkkfyYYyYYyffkkBBb', 'bBBBkkffyyffyfkkBBBb', '.bBBBkkkkkkkkkkBBBb.', '..bbBBBBBBBBBBBBbb..', '....bbb......bbb....', '...MMMM......MMMM...'],
@@ -104,7 +104,7 @@ Object.assign(ENEMY_PAL, {
   husk: { i: '#7fb0dc', I: '#b8d8f2', k: '#22304c', e: '#7ff0ff', m: '#5f82b0', M: '#3a4a6c' }, wisp: { g: '#8a6a34', y: '#ffc85a', Y: '#fff8dc' },
   wolf: { W: '#c9d6ee', s: '#8fa4cc', S: '#6f86b4', a: '#8fa4cc', e: '#ff3b2a', w: '#3d3a52', k: '#22283c', t: '#ffffff', m: '#5a6f9c', M: '#2c3854' },
   gatekeeper: { a: '#d9c07a', A: '#56607e', k: '#10131f', e: '#7ff0ff', S: '#2c3450', I: '#8fc8f0', i: '#dcf2ff', g: '#ffe2a0', M: '#22283c' },
-  choir: { k: '#2a2438', W: '#e8e0d0', e: '#c8321e', o: '#1a1424', r: '#8f2a34' },
+  choir: { k: '#15101f', c: '#3a2c58', W: '#efe8d8', w: '#cfc4b8', e: '#2a1838', o: '#0d0814', r: '#6a4f9c' },
   engine: { p: '#4a3a38', P: '#7a625a', b: '#3a2826', B: '#6f4f46', e: '#ffd98a', k: '#160c0c', f: '#e0541e', y: '#ffb03a', Y: '#fff3c4', M: '#22181a' },
   keeper: { g: '#e0ac4a', c: '#1f2744', C: '#445480', k: '#0c0f1c', y: '#ffcf70', Y: '#fffbe0', I: '#7fb8e4', i: '#cfeaff', w: '#e8dcc0' },
 });
@@ -112,13 +112,13 @@ ENDLESS_POOL_STEPS.push([230, 'husk', 2], [250, 'wisp', 2]);
 
 // ================================================================ bosses (their attacks LANCE, FISSURE, WALL and CAGE are in game.js, updateBoss)
 Object.assign(PROJ_ART, {
-  icicle: spr(['.i.', 'iIi', 'iIi', '.i.'], { i: '#8fd0f8', I: '#ffffff' }), rune: spr(['b.b', '.B.', 'b.b'], { b: '#7ff0ff', B: '#ffffff' }), scream: spr(['.r.', 'rRr', '.r.'], { r: '#e8485a', R: '#ffe0e0' }),
+  icicle: spr(['.i.', 'iIi', 'iIi', '.i.'], { i: '#8fd0f8', I: '#ffffff' }), rune: spr(['b.b', '.B.', 'b.b'], { b: '#7ff0ff', B: '#ffffff' }), scream: spr(['.r.', 'rRr', '.r.'], { r: '#a07aff', R: '#f4ecff' }),
   coal: spr(['.o.', 'oyo', '.o.'], { o: '#e0541e', y: '#fff0b0' }), star7: spr(['..g..', '.gYg.', 'gYYYg', '.gYg.', '..g..'], { g: '#e0ac4a', Y: '#fffbe0' }), lightbolt: spr(['.y..', 'yYYy', '.y..'], { y: '#ffd23f', Y: '#ffffff' }),
 });
 Object.assign(BOSSES, {
   wolf: { name: 'FROSTFANG', hp: 4600, spd: 44, dmg: 32, r: 15, sc: 2, attacks: ['charge', 'charge', 'volley', 'fissure', 'summon'], summon: ['husk', 'spiderling', 'spiderling'], col: '#9fd0ff', bullet: 'icicle' },
   gatekeeper: { name: 'THE GATEKEEPER', hp: 5200, spd: 24, dmg: 34, r: 16, sc: 2, attacks: ['wall', 'fissure', 'jump', 'ring', 'summon'], summon: ['husk', 'turret', 'husk'], col: '#7ff0ff', bullet: 'rune', heavy: 0.02 },
-  choir: { name: 'THE CHOIR', hp: 5200, spd: 32, dmg: 34, r: 15, sc: 2, attacks: ['spiral', 'cage', 'warp', 'lance', 'summon'], summon: ['wisp', 'wisp', 'drone'], col: '#e8485a', bullet: 'scream' },
+  choir: { name: 'THE CHOIR', hp: 5200, spd: 32, dmg: 34, r: 15, sc: 2, attacks: ['spiral', 'cage', 'warp', 'lance', 'summon'], summon: ['wisp', 'wisp', 'drone'], col: '#b89aff', bullet: 'scream' },
   engine: { name: 'THE FIRST ENGINE', hp: 6200, spd: 22, dmg: 36, r: 18, sc: 2, attacks: ['breath', 'missiles', 'fissure', 'summon', 'ring', 'lance'], summon: ['bolt', 'boom', 'tank', 'saw'], col: '#ff8a2a', bullet: 'coal', heavy: 0.02 },
   keeper: { name: 'THE KEEPER', hp: 9500, spd: 28, dmg: 38, r: 20, sc: 2, attacks: ['lance', 'wall', 'spiral', 'cage', 'fissure', 'warp', 'ring', 'summon'], summon: ['husk', 'wisp', 'bolt', 'husk'], col: '#ffd98a', bullet: 'star7', final: true, last: true, heavy: 0.01 },
 });
