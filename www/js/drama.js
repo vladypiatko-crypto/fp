@@ -105,7 +105,7 @@ class WhatsNewScene {
     this.ui.begin(); fadeTo('#05040a', 0.8 * clamp(this.T / 0.3, 0, 1));
     const k = Ease.outCubic(clamp(this.T / 0.5, 0, 1)), pw = Math.min(W - 14, 330), rows = NEWS_ROWS, rh = H > W ? 24 : 18, ph = 52 + rows.length * rh, px0 = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 24);
     panel(px0, py, pw, ph, '#120e1c', '#c8923a', '#2a2140');
-    spaced('THE LAST SIGNAL', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text('THE BIG UPDATE IS HERE', W / 2, py + 22, '#a89fc0', 1, 1);
+    spaced('THE LAST SIGNAL', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text(fmt('UPDATE {0} IS HERE', '4.0'), W / 2, py + 22, '#a89fc0', 1, 1);
     rows.forEach(([icon, title, sub], i) => {
       const a = clamp((this.T - 0.4 - i * 0.12) / 0.3, 0, 1), y = py + 33 + i * rh; if (a <= 0) return; ctx.globalAlpha = a;
       icon(px0 + 17, y + 6, this.T); text(title, px0 + 32, y, '#fff3dc', 1, 0); wrapText(sub, pw - 40).slice(0, 2).forEach((l, j) => text(l, px0 + 32, y + 8 + j * 7, '#8f88a6', 1, 0, null)); ctx.globalAlpha = 1;
@@ -130,7 +130,7 @@ function showWhatsNew() { // once, on the title screen, for players who have bee
 }
 addPhrases([
   ['NORMAL', 'NORMAL', 'НОРМА'], ['HARD', 'SCHWER', 'СЛОЖНО'], ['NIGHTMARE', 'ALBTRAUM', 'КОШМАР'], ['NEW SKIN: NIGHTFALL', 'NEUER SKIN: NACHTFALL', 'НОВЫЙ СКИН: СУМРАК'], ['FINISH THE STORY ON NIGHTMARE TO GET IT', 'BEENDE DIE GESCHICHTE AUF ALBTRAUM', 'ПРОЙДИ ИСТОРИЮ НА КОШМАРЕ'],
-  ['EVENT', 'EVENT', 'ИВЕНТ'], ['SURVIVE', 'ÜBERLEBE', 'ВЫЖИВИ'], ['THE BIG UPDATE IS HERE', 'DAS GROSSE UPDATE IST DA', 'БОЛЬШОЕ ОБНОВЛЕНИЕ УЖЕ ЗДЕСЬ'], ["LET'S GO", "LOS GEHT'S", 'ВПЕРЁД'], ['WATCH THE INTRO', 'INTRO ANSEHEN', 'СМОТРЕТЬ ИНТРО'],
+  ['EVENT', 'EVENT', 'ИВЕНТ'], ['SURVIVE', 'ÜBERLEBE', 'ВЫЖИВИ'], ['UPDATE {0} IS HERE', 'UPDATE {0} IST DA', 'ОБНОВЛЕНИЕ {0} УЖЕ ЗДЕСЬ'], ["LET'S GO", "LOS GEHT'S", 'ВПЕРЁД'], ['WATCH THE INTRO', 'INTRO ANSEHEN', 'СМОТРЕТЬ ИНТРО'],
   ['A NEW STORY', 'EINE NEUE GESCHICHTE', 'НОВАЯ ИСТОРИЯ'], ['EVERY LEVEL AND CUTSCENE REWRITTEN, AND CHAPTER 7 TO END IT ALL', 'JEDES LEVEL UND JEDE SZENE NEU GESCHRIEBEN, DAZU KAPITEL 7 ALS FINALE', 'ВСЕ УРОВНИ И СЦЕНЫ ПЕРЕПИСАНЫ, А ГЛАВА 7 СТАВИТ ТОЧКУ'],
   ['LIGHT AND WEATHER', 'LICHT UND WETTER', 'СВЕТ И ПОГОДА'], ['EVERY WORLD HAS ITS OWN LIGHT, FOG, RAIN, SNOW OR FIRE', 'JEDE WELT HAT EIGENES LICHT, NEBEL, REGEN, SCHNEE ODER FEUER', 'В КАЖДОМ МИРЕ СВОЙ СВЕТ, ТУМАН, ДОЖДЬ, СНЕГ ИЛИ ОГОНЬ'],
   ['BOSSES THAT MEAN IT', 'BOSSE, DIE ES ERNST MEINEN', 'БОССЫ ВСЕРЬЁЗ'], ['NEW ENTRANCES, NEW ATTACKS, A LAST PHASE', 'NEUE AUFTRITTE, NEUE ANGRIFFE, EINE LETZTE PHASE', 'НОВЫЕ ПОЯВЛЕНИЯ, НОВЫЕ АТАКИ, ПОСЛЕДНЯЯ ФАЗА'],

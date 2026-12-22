@@ -29,7 +29,7 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       - name: Stamp the build number into the game
-        run: echo "const GAME_BUILD = ${{ github.run_number }};" > www/js/version.js
+        run: sed -i 's/^const GAME_BUILD = .*/const GAME_BUILD = ${{ github.run_number }};/' www/js/version.js && grep GAME_ www/js/version.js
       - name: Copy web game into the Android project
         run: npx cap sync android
       - name: Build APK
@@ -61,7 +61,7 @@ jobs:
         run: npm ci
       - name: Stamp the build number into the game
         shell: bash
-        run: echo "const GAME_BUILD = ${{ github.run_number }};" > www/js/version.js
+        run: sed -i 's/^const GAME_BUILD = .*/const GAME_BUILD = ${{ github.run_number }};/' www/js/version.js && grep GAME_ www/js/version.js
       - name: Build portable EXE
         run: npm run build:win
       - name: Build single-file HTML
@@ -78,6 +78,12 @@ jobs:
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - name: Read the update's name (4.0)
+        id: v
+        run: |
+          V=$(sed -n "s/^const GAME_VERSION = '\([0-9.]*\)';.*/\1/p" www/js/version.js)
+          test -n "$V" && echo "name=$V" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: out
@@ -86,7 +92,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Quack Attack - Update ${{ github.run_number }}
+          name: Quack Attack - Update ${{ steps.v.outputs.name }}
           make_latest: true
           body: |
             **Quack Attack!** — pixel survival shooter for 1–2 players.
@@ -98,11 +104,11 @@ jobs:
             out/QuackAttack-Windows.exe
             out/QuackAttack-Android.apk
             out/QuackAttack.html
-      # a tiny file with the newest build number, which the game reads if GitHub's API won't answer (www/js/update.js)
+      # a tiny file with the newest build number and name, which the game reads if GitHub's API won't answer (www/js/update.js)
       - name: Publish the newest build number (update-info branch)
         run: |
           mkdir info && cd info
-          echo '{"build": ${{ github.run_number }}}' > latest.json
+          echo '{"build": ${{ github.run_number }}, "version": "${{ steps.v.outputs.name }}"}' > latest.json
           git init -q -b update-info
           git add latest.json
           git -c user.name=quack-builds -c user.email=quack-builds@users.noreply.github.com commit -q -m "build ${{ github.run_number }}"

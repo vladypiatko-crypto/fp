@@ -2,6 +2,8 @@ apply plugin: 'com.android.application'
 
 // the CI build number, so every new APK counts as newer than the one before
 def quackBuild = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+// the name players see (4.0), from www/js/version.js
+def quackVersion = (file('../../www/js/version.js').text =~ /GAME_VERSION = '([^']+)'/)[0][1]
 
 android {
     namespace = "com.quackattack.game"
@@ -11,7 +13,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 100 + quackBuild
-        versionName "build " + quackBuild
+        versionName quackVersion + " (" + quackBuild + ")"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

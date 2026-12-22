@@ -8,44 +8,48 @@
  *   QUIT    leaves the game (in a browser tab that's impossible, so there is no such button).
  * A run is never cut off: the screen waits for the next menu or the results. Without internet you can still play.
  * After an update the first start plays a short cutscene (UpdatedScene): the lamps of the pond come back on.
- * Tests: ?update=99 pretends build 99 is out, ?updated=1 pretends this is the first start after an update. */
+ * Tests: ?update=4.1 pretends update 4.1 is out, ?updated=1 pretends this is the first start after an update. */
 
 const UPDATE_REPO = 'vladypiatko-crypto/fp';
-const Update = { latest: 0, apk: null, exe: null, page: 'https://github.com/' + UPDATE_REPO + '/releases/latest', checkedAt: 0 };
+const Update = { latest: 0, name: '', apk: null, exe: null, page: 'https://github.com/' + UPDATE_REPO + '/releases/latest', checkedAt: 0 };
 const NATIVE_ANDROID = !!(window.Capacitor && window.Capacitor.nativePromise);
 const DESKTOP = !!window.quackDesktop; // the Windows app (preload.js)
 const updater = (method, opts = {}) => window.Capacitor.nativePromise('QuackUpdater', method, opts);
 
-// the newest build number: first the little file every build publishes (build-apps.yml) - quick, and there's no
+// the newest build's number and name: first the little file every build publishes (build-apps.yml) - quick, and there's no
 // limit on how often it can be asked; if that doesn't answer, GitHub's release list (60 questions an hour per address)
 async function newestBuild() {
   try {
     const r = await withTimeout(fetch('https://raw.githubusercontent.com/' + UPDATE_REPO + '/update-info/latest.json?t=' + Date.now(), { cache: 'no-store' }), 6000);
-    if (r.ok) { const n = parseInt((await r.json()).build, 10); if (n > 0) return n; }
+    if (r.ok) { const j = await r.json(), n = parseInt(j.build, 10); if (n > 0) return { n, name: verName(j.version) }; }
   } catch (e) { /* try the other way */ }
   const r = await withTimeout(fetch('https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest', { cache: 'no-store' }), 8000);
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  return parseInt(String((await r.json()).tag_name || '').replace('build-', ''), 10) || 0;
+  const j = await r.json();
+  return { n: parseInt(String(j.tag_name || '').replace('build-', ''), 10) || 0, name: verName((/Update ([\d.]+)/.exec(j.name) || [])[1]) };
 }
+const verName = v => (/^\d+(\.\d+)*$/.test(v || '') ? String(v).slice(0, 12) : ''); // '4.0', or nothing if it isn't one
+// what's out: a new update, or small fixes for the one you have (same name)
+const outNow = () => (!Update.name ? 'A NEW UPDATE IS OUT!' : Update.name === GAME_VERSION ? fmt('NEW FIXES FOR UPDATE {0} ARE OUT!', Update.name) : null);
 // 'newer' | 'newest' | 'failed' (offline...) | 'local' (a copy without a build number)
 async function checkForUpdate() {
   const q = new URLSearchParams(location.search);
-  if (q.get('update')) { Update.latest = +q.get('update'); return 'newer'; } // tests: ?update=99 pretends build 99 is out
+  if (q.get('update')) { Update.latest = 99999; Update.name = verName(q.get('update')); return 'newer'; } // tests: ?update=4.1 pretends that 4.1 is out
   if (!GAME_BUILD) return 'local'; // a local copy, not a published build
   Update.checkedAt = Date.now();
-  let n;
-  try { n = await newestBuild(); } catch (e) { return 'failed'; }
+  let n, name;
+  try { ({ n, name } = await newestBuild()); } catch (e) { return 'failed'; }
   Update.newest = n;
   if (!(n > GAME_BUILD)) return 'newest';
   const dl = 'https://github.com/' + UPDATE_REPO + '/releases/download/build-' + n + '/';
   Update.apk = dl + 'QuackAttack-Android.apk'; Update.exe = dl + 'QuackAttack-Windows.exe';
   Update.page = 'https://github.com/' + UPDATE_REPO + '/releases/tag/build-' + n;
-  Update.latest = n;
+  Update.latest = n; Update.name = name;
   return 'newer';
 }
 // Settings -> CHECK FOR UPDATES: check right now and say what happened
 function checkNow(done) {
-  checkForUpdate().then(r => done(r === 'newer' ? fmt('UPDATE {0} IS OUT!', Update.latest) : r === 'newest' ? fmt('YOU HAVE THE NEWEST UPDATE ({0})', GAME_BUILD)
+  checkForUpdate().then(r => done(r === 'newer' ? outNow() || fmt('UPDATE {0} IS OUT!', Update.name) : r === 'newest' ? fmt('YOU HAVE THE NEWEST UPDATE ({0})', GAME_VERSION)
     : r === 'local' ? 'THIS COPY HAS NO UPDATE NUMBER' : "COULDN'T CHECK - NO INTERNET?"));
 }
 // phones keep the game running in the background, so it's rarely really "started": check again whenever you come
@@ -102,7 +106,7 @@ class UpdateScene {
     const y = port ? Math.round(H * 0.24) : 50;
     spaced('UPDATE REQUIRED', W / 2, y, k, '#ffd98a', port ? 1 : 2, 3); ctx.fillStyle = '#e0a04a'; const l = Math.round(W * 0.2 * Ease.outCubic(k)); ctx.fillRect(Math.round(W / 2 - l), y + (port ? 9 : 14), l * 2, 1);
     wrapText('YOU HAVE TO UPDATE TO KEEP PLAYING', W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 15 : 20) + i * 8, '#fff6e6', 1, 1));
-    wrapText(fmt('UPDATE {0} IS OUT! YOU HAVE UPDATE {1}', Update.latest, GAME_BUILD), W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 33 : 30) + i * 8, '#a89fc0', 1, 1));
+    wrapText(outNow() || fmt('UPDATE {0} IS OUT! YOU HAVE UPDATE {1}', Update.name, GAME_VERSION), W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 33 : 30) + i * 8, '#a89fc0', 1, 1));
     const ui = this.ui; ui.begin();
     const by = H - (port ? 34 : 21), bw = Math.min(110, Math.floor((W - 30) / 2)), x2 = Math.floor(W / 2), ty = H - (port ? 58 : 34);
     const two = (id, label) => { drawButton(ui, id, CAN_QUIT ? x2 - bw - 4 : x2 - Math.floor(bw / 2), by, bw, 16, label, { col: '#8a4a1c', def: true, on: () => this.go() }); if (CAN_QUIT) drawButton(ui, 'close', x2 + 4, by, bw, 16, 'QUIT', { col: '#2a2140', on: () => this.close() }); };
@@ -136,7 +140,7 @@ class UpdatedScene {
     if (this.shake && Save.data.settings.shake) ctx.translate(Math.round(rand(-this.shake, this.shake)), Math.round(rand(-this.shake, this.shake) * 0.6));
     drawUpdatePond(this.T + 9, clamp((t - 0.6) / 0.5, 0, 5), lerp(0.1, 0.5, Ease.inOutSine(clamp(t / 3.3, 0, 1))), t < 3.3); ctx.restore(); letterbox(1, port ? 74 : 30);
     if (a > 0) {
-      const y = Math.round(H * (port ? 0.26 : 0.24)), big = fmt('UPDATE {0}', GAME_BUILD || Update.latest || 40), sc = Math.max(2, Math.min(4, Math.floor(W / 80)));
+      const y = Math.round(H * (port ? 0.26 : 0.24)), big = fmt('UPDATE {0}', GAME_VERSION), sc = Math.max(2, Math.min(4, Math.floor(W / 80)));
       ctx.globalAlpha = 0.5 * a; ctx.fillStyle = '#05040a'; ctx.fillRect(0, y - 14, W, sc * 5 + 36); ctx.globalAlpha = 1;
       spaced('WELCOME BACK', W / 2, y - 7, clamp((t - 3.6) / 0.6, 0, 1), '#e0a04a', 1, 4); spaced(big, W / 2, y + 5, 1, '#fff6e0', sc, sc); spaced('THE LAMPS ARE LIT AGAIN', W / 2, y + sc * 5 + 11, clamp((t - 4.3) / 0.8, 0, 1), '#c9c2dc', 1, 2);
       fadeTo('#ffffff', 0.7 * (1 - clamp((t - 3.5) / 0.35, 0, 1)));
@@ -153,6 +157,7 @@ addPhrases([
   ['DOWNLOAD FAILED - CHECK YOUR INTERNET', 'DOWNLOAD FEHLGESCHLAGEN - PRÜFE DEIN INTERNET', 'ОШИБКА ЗАГРУЗКИ - ПРОВЕРЬ ИНТЕРНЕТ'], ['TRY AGAIN', 'NOCHMAL', 'ЕЩЁ РАЗ'],
   ['DOWNLOADING... {0}%', 'LÄDT HERUNTER... {0}%', 'ЗАГРУЗКА... {0}%'], ['TAP INSTALL, THEN OPEN', 'TIPPE AUF INSTALLIEREN, DANN ÖFFNEN', 'НАЖМИ УСТАНОВИТЬ, ПОТОМ ОТКРЫТЬ'],
   ['INSTALL AGAIN', 'NOCHMAL INSTALLIEREN', 'УСТАНОВИТЬ СНОВА'], ['CHECK FOR UPDATES', 'NACH UPDATES SUCHEN', 'ПРОВЕРИТЬ ОБНОВЛЕНИЯ'], ['CHECKING...', 'PRÜFE...', 'ПРОВЕРЯЮ...'],
+  ['A NEW UPDATE IS OUT!', 'EIN NEUES UPDATE IST DA!', 'ВЫШЛО НОВОЕ ОБНОВЛЕНИЕ!'], ['NEW FIXES FOR UPDATE {0} ARE OUT!', 'NEUE VERBESSERUNGEN FÜR UPDATE {0} SIND DA!', 'ВЫШЛИ ИСПРАВЛЕНИЯ ДЛЯ ОБНОВЛЕНИЯ {0}!'],
   ['UPDATE {0} IS OUT!', 'UPDATE {0} IST DA!', 'ВЫШЛО ОБНОВЛЕНИЕ {0}!'], ['YOU HAVE THE NEWEST UPDATE ({0})', 'DU HAST DAS NEUESTE UPDATE ({0})', 'У ТЕБЯ САМОЕ НОВОЕ ОБНОВЛЕНИЕ ({0})'],
   ['THIS COPY HAS NO UPDATE NUMBER', 'DIESE KOPIE HAT KEINE UPDATE-NUMMER', 'У ЭТОЙ КОПИИ НЕТ НОМЕРА ОБНОВЛЕНИЯ'], ["COULDN'T CHECK - NO INTERNET?", 'PRÜFEN FEHLGESCHLAGEN - KEIN INTERNET?', 'НЕ УДАЛОСЬ ПРОВЕРИТЬ - НЕТ ИНТЕРНЕТА?'], ['RESTARTING WITH THE NEW VERSION...', 'STARTE MIT DER NEUEN VERSION NEU...', 'ПЕРЕЗАПУСК С НОВОЙ ВЕРСИЕЙ...'],
 ]);
