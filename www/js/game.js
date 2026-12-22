@@ -244,7 +244,7 @@ class GameScene {
       const e = this.enemies.find(q => !q.dead && q.spawnT <= 0);
       if (e && Math.random() < 0.5) killEnemy(e, null, true);
     }
-    if (Math.random() < 0.3) { const p = pick(this.players); burst(p.x + rand(-60, 60), p.y + rand(-50, 20), RAINBOW, 10, 70, 0.8); }
+    if (Math.random() < 0.3) { const p = pick(this.players); burst(p.x + rand(-60, 60), p.y + rand(-50, 20), ['#ffd98a', '#ff8c1a', '#fff3c4'], 6, 60, 0.9, 1, -30); }
     if (this.stateT > 3.2) {
       const outro = this.level && this.level.outro && !this.online;
       if (outro && outro.length && !this.outroDone) { this.outroDone = true; this.state = 'dialog'; this.dialog = new Dialog(outro, () => this.finish(true)); Music.play('calm'); }
@@ -561,7 +561,7 @@ function director(dt) {
     const alive = alivePlayers();
     if (alive.length) {
       const p = pick(alive), kind = R.eventN++ % 3;
-      const types = ['bolt', 'boom', 'minigoo'], names = ['BOLT BOT STAMPEDE!', 'BOOM BOT BLITZ!', 'GOO FLOOD!'];
+      const types = ['bolt', 'boom', 'minigoo'], names = ['THEY HAVE FOUND YOU', 'BOMBERS INCOMING', 'THE ROT IS RISING'];
       const n = Math.floor(14 + t / 9) + (kind === 2 ? 10 : 0);
       banner(names[kind], C.pink, 2.2);
       sfx.warn();
@@ -1373,8 +1373,10 @@ function updateEnemies(dt) {
 // bosses pick from a set of telegraphed attacks
 function updateBoss(e, tgt, dx, dy, dist, dt) {
   const B = e.d;
-  if (e.phase === 1 && B.final && e.hp < e.maxHp * 0.5) { e.phase = 2; banner(B.rage || 'HONK RAGE MODE!', C.red, 2.4, 'HE IS REALLY ANGRY NOW'); if (B.rage) sfx.clank(); else sfx.honk(0.7); impactAt('big', e.x, e.y); e.bt = 0.6; }
-  const fast = e.phase === 2 ? 0.65 : 1;
+  const turn = (ph, line) => { e.phase = ph; banner(line, C.red, 2.6, B.name); sfx.roar(ph === 3 ? 0.55 : 0.75); sfx.slam(); impactAt('huge', e.x, e.y); shakeAt(e.x, e.y, 8); e.bs = 'walk'; e.bt = 0.7; e.z = 0; R.fx.push({ k: 'ring', x: e.x, y: e.y, r: 90, t: 0, dur: 0.6, col: B.col }); for (const b of R.eshots) b.life = 0; };
+  if (e.phase === 1 && B.final && e.hp < e.maxHp * 0.5) turn(2, B.rage || 'IT IS NOT FINISHED');
+  else if (e.phase === 2 && B.last && e.hp < e.maxHp * 0.2) turn(3, 'I CANNOT LOSE YOU TOO');
+  const fast = e.phase === 3 ? 0.45 : e.phase === 2 ? 0.65 : 1;
   e.bt -= dt;
   e.flip = tgt.x < e.x;
   let mx = 0, my = 0;
@@ -1401,14 +1403,14 @@ function updateBoss(e, tgt, dx, dy, dist, dt) {
       if (e.bt <= 0) { e.bs = 'walk'; e.bt = 2.6 * fast; }
       break;
     case 'summon': {
-      const n = 6 + (e.phase === 2 ? 4 : 0);
+      const n = 6 + (e.phase >= 2 ? 4 : 0);
       for (let i = 0; i < n; i++) { const a = i / n * TAU; spawnEnemy(pick(B.summon), { x: e.x + Math.cos(a) * 30, y: e.y + Math.sin(a) * 30 }); }
-      floatText(e.x, e.y - 36, B.summonText || (B.final ? 'MINIONS! HONK!' : 'BZZT! REINFORCEMENTS!'), C.gold, 1.2);
+      floatText(e.x, e.y - 36, B.summonText || 'THE FLOCK ANSWERS', C.gold, 1.2);
       e.bs = 'walk'; e.bt = 3 * fast;
       break;
     }
     case 'ring': {
-      const n = 16 + (e.phase === 2 ? 8 : 0), off = rand(0, TAU);
+      const n = 16 + (e.phase >= 2 ? 8 : 0), off = rand(0, TAU);
       for (let w = 0; w < 2; w++) for (let i = 0; i < n; i++) shoot(off + (i + w * 0.5) / n * TAU, 70, bullet, w * 0.35);
       shakeAt(e.x, e.y, 2);
       e.bs = 'walk'; e.bt = 2.8 * fast;
@@ -1424,9 +1426,8 @@ function updateBoss(e, tgt, dx, dy, dist, dt) {
       break;
     case 'missiles': {
       const targets = alivePlayers();
-      for (const p of targets) for (let i = 0; i < 4 + (e.phase === 2 ? 2 : 0); i++)
+      for (const p of targets) for (let i = 0; i < 4 + (e.phase >= 2 ? 2 : 0); i++)
         R.marks.push({ x: p.x + rand(-40, 40) + (i === 0 ? 0 : 0), y: p.y + rand(-30, 30), r: 18, t: -i * 0.15, dur: 1.1, dmg: e.dmg * 0.8 });
-      floatText(e.x, e.y - 36, 'MISSILES!', C.red, 1);
       e.bs = 'walk'; e.bt = 3.2 * fast;
       break;
     }
@@ -1434,14 +1435,14 @@ function updateBoss(e, tgt, dx, dy, dist, dt) {
       e.flash = 0;
       if (e.bt <= 0) {
         e.sa = (e.sa || 0) + 0.38;
-        const arms = e.phase === 2 ? 3 : 2;
+        const arms = e.phase >= 2 ? 3 : 2;
         for (let i = 0; i < arms; i++) shoot(e.sa + i / arms * TAU, 82, bullet);
         e.step++; e.bt = 0.09;
         if (e.step >= 30) { e.bs = 'walk'; e.bt = 2.6 * fast; }
       }
       break;
     case 'breath': { // stands and breathes a cone of fire that slowly follows you
-      if (e.step === 0) { e.step = 1; e.bt = 1.5; e.ba = Math.atan2(tgt.y - e.y, tgt.x - e.x); e.tick = 0; floatText(e.x, e.y - 36, 'FWOOOSH!', C.orange, 0.9); }
+      if (e.step === 0) { e.step = 1; e.bt = 1.5; e.ba = Math.atan2(tgt.y - e.y, tgt.x - e.x); e.tick = 0; sfx.roar(1.1); }
       let da = Math.atan2(tgt.y - e.y, tgt.x - e.x) - e.ba; da = Math.atan2(Math.sin(da), Math.cos(da));
       e.ba += clamp(da, -dt * 0.9, dt * 0.9);
       e.tick -= dt;
@@ -1473,6 +1474,40 @@ function updateBoss(e, tgt, dx, dy, dist, dt) {
       }
       break;
     }
+    case 'lance': { // aims, holds still, then a beam as wide as a duck cuts across the field (later phases: a fan of them)
+      if (e.step === 0) {
+        e.step = 1; e.bt = 1.35; e.lances = []; sfx.charge();
+        const a0 = Math.atan2(tgt.y - e.y, tgt.x - e.x), n = e.phase >= 2 ? 3 : 1;
+        for (let i = 0; i < n; i++) { const a = a0 + (i - (n - 1) / 2) * 0.42, f = { k: 'lance', x: Math.round(e.x), y: Math.round(e.y - 8), x1: Math.round(e.x + Math.cos(a) * 420), y1: Math.round(e.y - 8 + Math.sin(a) * 420), t: 0, dur: 1.2, hit: 0.8, col: hexCol(B.col) }; R.fx.push(f); e.lances.push(f); }
+      }
+      for (const f of e.lances) {
+        if (f.t < f.hit || f.t > f.hit + 0.28) continue;
+        if (!f.fired) { f.fired = 1; sfx.lance(); shakeAt(e.x, e.y, 5); }
+        const dx1 = f.x1 - f.x, dy1 = f.y1 - f.y, L = Math.hypot(dx1, dy1);
+        for (const p of alivePlayers()) { const px = p.x - f.x, py = p.y - 5 - f.y, along = (px * dx1 + py * dy1) / L; if (along > 0 && along < L && Math.abs(px * dy1 - py * dx1) / L < 9) hurtPlayer(p, e.dmg); }
+      }
+      if (e.bt <= 0) { e.bs = 'walk'; e.bt = 2.2 * fast; }
+      break;
+    }
+    case 'fissure': { // the ground breaks open in lines running towards you
+      const a0 = Math.atan2(tgt.y - e.y, tgt.x - e.x), n = e.phase >= 2 ? 3 : 2; shakeAt(e.x, e.y, 5); sfx.boom();
+      for (let i = 0; i < n; i++) { const a = a0 + (n === 2 ? (i - 0.5) * 0.5 : (i - 1) * 0.5); for (let j = 1; j <= 9; j++) R.marks.push({ x: clamp(e.x + Math.cos(a) * j * 24 + rand(-4, 4), 10, WORLD_SIZE - 10), y: clamp(e.y + Math.sin(a) * j * 24 + rand(-4, 4), 10, WORLD_SIZE - 10), r: 14, t: -j * 0.09, dur: 0.75, dmg: e.dmg * 0.8, quake: true }); }
+      e.bs = 'walk'; e.bt = 2.8 * fast;
+      break;
+    }
+    case 'wall': { // a wall of bullets sweeps across the field; there is one gap
+      const side = rint(0, 3), horiz = side < 2, dir = side % 2 ? 1 : -1, gap = rand(-60, 60), sp = 88;
+      for (let w = 0; w < (e.phase >= 2 ? 2 : 1); w++) for (let o = -170; o <= 170; o += 13) {
+        if (Math.abs(o - (w ? -gap : gap)) < 26) continue;
+        const d = 215 + w * 62; R.eshots.push({ x: tgt.x + (horiz ? -dir * d : o), y: tgt.y + (horiz ? o : -dir * d), vx: horiz ? dir * sp : 0, vy: horiz ? 0 : dir * sp, life: 5.2, dmg: e.dmg * 0.6, s: bullet, sk: bk, r: 2, wait: 0 });
+      }
+      sfx.whoosh(0.8); e.bs = 'walk'; e.bt = 3.2 * fast;
+      break;
+    }
+    case 'cage': // a ring closes around you, then the middle goes: get out
+      for (const p of alivePlayers()) { const n = 11, off = rand(0, TAU); for (let i = 0; i < n; i++) if (i % 4 !== 3) R.marks.push({ x: p.x + Math.cos(off + i / n * TAU) * 46, y: p.y + Math.sin(off + i / n * TAU) * 38, r: 13, t: 0, dur: 0.95, dmg: e.dmg * 0.7, quake: true }); R.marks.push({ x: p.x, y: p.y, r: 27, t: -0.75, dur: 0.85, dmg: e.dmg * 0.9, quake: true }); }
+      sfx.charge(); e.bs = 'walk'; e.bt = 2.8 * fast;
+      break;
     case 'jumpUp':
       e.z = Ease.outCubic(1 - Math.max(0, e.bt) / 0.45) * 60;
       if (e.bt <= 0) { e.bs = 'jumpAir'; e.bt = 0.6; }
@@ -1625,6 +1660,7 @@ function drawView(v) {
     if (m.t < 0 || !inV(m.x, m.y)) continue;
     const k = m.t / m.dur;
     if (m.friendly) { pring(m.x, m.y, m.r * (1.2 - k * 0.2), '#ff8c1a', 1, m.r * 0.6); continue; }
+    if (m.quake) { drawQuake(m, k); continue; }
     pring(m.x, m.y, m.r, (m.t * 10 | 0) % 2 ? '#e8343b' : '#ffd23f', 1, m.r * 0.6);
     pellipse(m.x, m.y, m.r * k, m.r * 0.6 * k, 'rgba(232,52,59,0.3)');
     const mz = (1 - k) * 120;
@@ -1762,7 +1798,8 @@ function drawView(v) {
       }
     } else if (f.k === 'hammer') { // the ban hammer comes down
       drawSprX(GUN_ART.banhammer, f.x - 4, f.y - 14, { sc: 2, rot: -Math.PI / 2 + Math.min(1, k * 2) * Math.PI / 2 * 0.9, ax: 0.1, ay: 0.5, alpha: 1 - Math.max(0, k - 0.6) * 2.5 });
-    } else if (f.k === 'beam') {
+    } else if (f.k === 'lance') drawLance(f);
+    else if (f.k === 'beam') {
       const th = k < 0.5 ? 3 : 2;
       pline(f.x0, f.y0, f.x1, f.y1, f.col, th + 1); pline(f.x0, f.y0, f.x1, f.y1, '#ffffff', 1);
     }

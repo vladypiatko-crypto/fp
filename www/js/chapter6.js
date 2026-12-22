@@ -89,12 +89,12 @@ Object.assign(PROJ_ART, {
   scrapbit: spr(['mm.', 'mMm', '.mm'], { m: '#8b8aa0', M: '#d5dbe6' }),
 });
 Object.assign(BOSSES, {
-  magnet: { name: 'MAGNA-BOT', hp: 3700, spd: 28, dmg: 28, r: 15, sc: 2, attacks: ['charge', 'ring', 'summon', 'volley', 'jump'], summon: ['bolt', 'tank', 'saw'], col: '#e8343b', bullet: 'nut' },
-  clown: { name: 'CLOWN-BOT', hp: 3800, spd: 32, dmg: 28, r: 15, sc: 2, attacks: ['jump', 'spiral', 'summon', 'jump', 'ring'], summon: ['bolt', 'boom', 'goo'], col: '#ff6fae', bullet: 'cball', summonText: 'HONK HONK! SHOWTIME!' },
-  sporebot: { name: 'SPORE-BOT', hp: 3900, spd: 26, dmg: 28, r: 15, sc: 2, attacks: ['breath', 'summon', 'ring', 'burrow', 'spiral'], summon: ['goo', 'minigoo', 'spiderling'], col: '#9d5cff', bullet: 'spore', fx: 'goo' },
-  virus: { name: 'VIRUS.EXE', hp: 4100, spd: 34, dmg: 30, r: 15, sc: 2, attacks: ['warp', 'spiral', 'volley', 'warp', 'summon', 'ring'], summon: ['drone', 'bolt', 'spiderling'], col: '#51cf66', bullet: 'bit' },
+  magnet: { name: 'MAGNUS', hp: 3700, spd: 28, dmg: 28, r: 15, sc: 2, attacks: ['charge', 'ring', 'summon', 'volley', 'jump'], summon: ['bolt', 'tank', 'saw'], col: '#e8343b', bullet: 'nut' },
+  clown: { name: 'THE LAST LAUGH', hp: 3800, spd: 32, dmg: 28, r: 15, sc: 2, attacks: ['jump', 'spiral', 'summon', 'jump', 'ring'], summon: ['bolt', 'boom', 'goo'], col: '#ff6fae', bullet: 'cball' },
+  sporebot: { name: 'MOTHER SPORE', hp: 3900, spd: 26, dmg: 28, r: 15, sc: 2, attacks: ['breath', 'summon', 'ring', 'burrow', 'spiral'], summon: ['goo', 'minigoo', 'spiderling'], col: '#9d5cff', bullet: 'spore', fx: 'goo' },
+  virus: { name: 'THE CORRUPTION', hp: 4100, spd: 34, dmg: 30, r: 15, sc: 2, attacks: ['warp', 'spiral', 'volley', 'warp', 'summon', 'ring'], summon: ['drone', 'bolt', 'spiderling'], col: '#51cf66', bullet: 'bit' },
   mecha: { name: 'MECHA-QUACK', hp: 5600, spd: 30, dmg: 32, r: 17, sc: 2, attacks: ['charge', 'missiles', 'spiral', 'warp', 'breath', 'ring', 'summon', 'jump'],
-    summon: ['bolt', 'boom', 'tank', 'saw', 'drone'], col: '#c3c2d4', bullet: 'mbolt', final: true, rage: 'MECHA-QUACK IS OVERHEATING!', summonText: 'QUACK.EXE! ATTACK!' },
+    summon: ['bolt', 'boom', 'tank', 'saw', 'drone'], col: '#c3c2d4', bullet: 'mbolt', final: true },
 });
 BOSS_ORDER.push('magnet', 'clown', 'sporebot', 'virus', 'mecha');
 
@@ -130,33 +130,21 @@ COSMETICS.halo.push({ id: 'binary', name: 'BINARY HALO', rarity: 'legendary', st
 
 // ================================================================ levels 26-30
 LEVELS.push(
-  { n: 26, name: 'THE SCRAPYARD', world: 'junkyard', time: 150, diff: 7.6, boss: 'magnet', reward: 'scrapgun',
-    pool: { bolt: 8, tank: 3, saw: 3, boom: 3, drone: 2 },
-    intro: [['mecha', 'I AM MECHA-QUACK. BUILT FROM EVERY ROBOT YOU EVER BROKE. MAGNA-BOT, PULL THEM APART!'], ['duck', 'A ROBOT DUCK?! THAT IS SO NOT COOL! QUACK!']],
-    outro: [['honk', 'HONK! IT RAN OFF TO THE OLD CIRCUS! I SAW A BIG TENT OVER THERE!']] },
-  { n: 27, name: 'ROBO CIRCUS', world: 'circus', time: 150, diff: 7.7, boss: 'clown', reward: 'clownhat', rewardCat: 'hat',
-    pool: { bolt: 8, boom: 4, goo: 3, drone: 2, saw: 2 },
-    intro: [['mecha', 'LADIES AND ROBOTS! TONIGHT: CLOWN-BOT JUGGLES DUCKS!'], ['daisy', 'I DO NOT LIKE THIS CIRCUS AT ALL!']],
-    outro: [['daisy', 'IT FLEW INTO THAT GLOWING FOREST! THE MUSHROOMS ARE AS BIG AS HOUSES!']] },
-  { n: 28, name: 'GLOWSHROOM FOREST', world: 'shroom', time: 150, diff: 7.8, boss: 'sporebot', reward: 'shroomy', rewardCat: 'skin',
-    pool: { bolt: 7, goo: 4, spiderling: 3, drone: 2, saw: 2 },
-    intro: [['mecha', 'SPORE-BOT WILL MAKE YOU SNEEZE UNTIL YOU GIVE UP. ACHOO.EXE.'], ['duck', "DON'T BREATHE THE PURPLE STUFF! QUACK!"]],
-    outro: [['honk', 'HONK! IT UPLOADED ITSELF INTO A COMPUTER! I CAN BEAM YOU IN AFTER IT!']] },
-  { n: 29, name: 'CYBER SPACE', world: 'cyber', time: 155, diff: 7.9, boss: 'virus', reward: 'binary', rewardCat: 'halo',
-    pool: { bolt: 7, drone: 4, saw: 3, spiderling: 3, tank: 2 },
-    intro: [['duck', 'WHOA... EVERYTHING IS MADE OF LITTLE GREEN NUMBERS!'], ['mecha', 'VIRUS.EXE, DELETE THESE DUCKS. DELETE. DELETE.']],
-    outro: [['mecha', 'FINE. COME TO MY FORTRESS. ONLY ONE DUCK LEAVES. THE BETTER DUCK.']] },
-  { n: 30, name: 'MECHA FORTRESS', world: 'fortress', time: 160, diff: 8, boss: 'mecha', reward: 'mechaduck', rewardCat: 'skin',
-    pool: { bolt: 7, boom: 3, tank: 3, saw: 3, drone: 3 },
-    intro: [['mecha', 'I AM FASTER. I AM STRONGER. I NEVER NEED A NAP. I AM THE BETTER DUCK.'], ['daisy', 'BUT YOU DON\'T HAVE FRIENDS!'], ['duck', 'AND FRIENDS ARE THE BEST POWER-UP! QUAAACK!']],
-    outro: [] },
+  { n: 26, name: 'THE IRON GRAVES', world: 'junkyard', time: 150, diff: 7.6, boss: 'magnet', reward: 'scrapgun',
+    pool: { bolt: 8, tank: 3, saw: 3, boom: 3, drone: 2 } },
+  { n: 27, name: 'THE EMPTY CIRCUS', world: 'circus', time: 150, diff: 7.7, boss: 'clown', reward: 'clownhat', rewardCat: 'hat',
+    pool: { bolt: 8, boom: 4, goo: 3, drone: 2, saw: 2 } },
+  { n: 28, name: 'THE GLOWING ROT', world: 'shroom', time: 150, diff: 7.8, boss: 'sporebot', reward: 'shroomy', rewardCat: 'skin',
+    pool: { bolt: 7, goo: 4, spiderling: 3, drone: 2, saw: 2 } },
+  { n: 29, name: 'INSIDE THE SIGNAL', world: 'cyber', time: 155, diff: 7.9, boss: 'virus', reward: 'binary', rewardCat: 'halo',
+    pool: { bolt: 7, drone: 4, saw: 3, spiderling: 3, tank: 2 } },
+  { n: 30, name: 'THE MIRROR FORTRESS', world: 'fortress', time: 160, diff: 8, boss: 'mecha', reward: 'mechaduck', rewardCat: 'skin',
+    pool: { bolt: 7, boom: 3, tank: 3, saw: 3, drone: 3 } },
 );
 CHAPTERS.push({ n: 6, from: 26, to: 30, title: 'CHAPTER 6 - MECHA-QUACK', sea: 'junkyard', isle: ['#5a4a3c', '#7d6b5a'], intro: 'intro6', ending: 'ending6' });
 ENDING_PAY.ending6 = 3000;
 
 // ================================================================ Mecha-Quack in dialog boxes
-SPEAKERS.mecha = { name: 'MECHA-QUACK', col: '#c3c2d4' };
-VOICES.mecha = 70;
 PORTRAITS.mecha = (x, y, t, bob) => drawSprX(enemySprite('mecha', Math.floor(t * 3) % 2, null), x + 15, y + 34 - bob, { sc: 2, ay: 1 });
 
 // ================================================================ music
@@ -175,127 +163,9 @@ Object.assign(SONGS, {
   },
 });
 
-// ================================================================ cutscene props
-// a heap of broken robots; shake > 0 makes it rattle
-function drawScrapHeap(x, y, T, shake = 0) {
-  const sx = shake ? Math.round(Math.sin(T * 40) * shake) : 0;
-  pellipse(x + sx, y, 46, 12, OUT); pellipse(x + sx, y - 1, 45, 11, '#5a4a3c');
-  for (let i = 0; i < 9; i++) drawSprX(DECO_ART.scrap, x + sx - 36 + i * 9, y - 4 - (i % 3) * 4, { ay: 1 });
-  drawSprX(enemySprite('crab', 0, null), x + sx - 18, y - 10, { ay: 1, sc: 0.75 });
-  drawSprX(enemySprite('kraken', 0, null), x + sx + 16, y - 12, { ay: 1, sc: 0.6 });
-}
-function drawJunkyardScene(T) {
-  drawSky('#c9a87a', '#f2d7a6', T);
-  const gy = Math.floor(H * 0.6);
-  if (!junkPat) junkPat = ctx.createPattern(groundTile('junkyard'), 'repeat');
-  ctx.fillStyle = junkPat; ctx.fillRect(0, gy, W, H - gy);
-  drawSpr(DECO_ART.scrap, W * 0.06, gy + 4); drawSpr(DECO_ART.crate, W * 0.94, gy + 6); drawSpr(DECO_ART.barrel, W * 0.9, gy + 14);
-  return gy;
-}
-let junkPat = null;
 const drawMecha = (x, y, T, sc = 2, o = {}) => drawSprX(enemySprite('mecha', Math.floor(T * 3) % 2, null), x, y, Object.assign({ sc, ay: 1 }, o));
 
-// ---------------------------------------------------------------- chapter 6 intro: the scrap wakes up
-const INTRO6_BEATS = [
-  { dur: 3, say: ['narr', 'PUDDLE POND IS FULL OF WATER AND FRIENDS AGAIN. EVERYBODY IS HAPPY...'],
-    enter() { Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right');
-      drawDaisy(W * 0.5, gy + 36, { t: T });
-      drawHonk(W * 0.66, gy + 40, true, 2, T);
-    } },
-  { dur: 3, say: ['narr', '...BUT IN THE OLD SCRAPYARD, ALL THE BROKEN ROBOTS START TO RATTLE.'],
-    enter(cs) { Music.play('junk'); cs.shake = 2; },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawScrapHeap(W * 0.6, gy + 34, T, 1 + t);
-      if (Math.random() < 0.3) cs.burst(W * 0.6 + rand(-30, 30), gy + 20, ['#c3c2d4', '#ffd23f'], 2, 50, 0.4);
-    } },
-  { dur: 3.4, say: ['mecha', 'I AM MECHA-QUACK. BUILT FROM EVERY ROBOT YOU EVER BEAT. I AM THE BETTER DUCK.'],
-    enter(cs) { Music.play('boss'); sfx.bossIntro(); cs.shake = 5; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      ctx.fillStyle = 'rgba(20,10,30,0.3)'; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.8));
-      drawMecha(W * 0.62, gy + 40, T, 2 * k);
-      if ((T * 4 | 0) % 2) pcirc(W * 0.62 - 2, gy + 40 - 30 * k, 3, 'rgba(232,52,59,0.5)');
-    } },
-  { dur: 3, say: ['honk', 'HONK! THAT IS NOT MY ROBOT! IT BUILT ITSELF! AND IT LOOKS LIKE YOU!'],
-    enter() { sfx.honk(1.2); },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawMecha(W * 0.7, gy + 40, T, 1.6);
-      drawHonk(W * 0.42, gy + 40 - Math.abs(Math.sin(T * 10)) * 3, false, 2, T);
-      drawHeroes(cs, W * 0.26, gy + 38, T, false, 'right', '!!', true);
-    } },
-  { dur: 2.8, say: ['duck', 'THERE IS ONLY ONE REAL DUCK HERE! AFTER IT! QUACK!'],
-    enter(cs) { sfx.quack(); cs.burst(W * 0.3, H * 0.7, ['#ffd23f', '#fff8e7'], 16, 60); },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawMecha(W * 0.7 + t * 40, gy + 40 - t * 20, T, 1.6, { alpha: Math.max(0, 1 - t / 2.4) });
-      drawHeroes(cs, W * 0.3 + t * 10, gy + 38, T, true, 'right', '', false, true);
-      drawDaisy(W * 0.46 + t * 10, gy + 36, { t: T });
-    } },
-  { dur: 2.4,
-    enter(cs) { sfx.title(); cs.shake = 4; },
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.5));
-      drawZoomText('CHAPTER 6', W / 2, H * 0.38, lerp(9, 3, k), C.gold);
-      if (t > 0.5) text('MECHA-QUACK', W / 2, H * 0.58, C.white, 1, 1);
-      drawHeroes(cs, W / 2 - 6, H * 0.85, T, true, 'right', '', false, true);
-    } },
-];
 
-// ---------------------------------------------------------------- chapter 6 ending: a new friend
-const ENDING6_BEATS = [
-  { dur: 2.8, say: ['narr', 'MECHA-QUACK SPARKS... WOBBLES... AND SITS DOWN WITH A CLANK.'],
-    enter(cs) { cs.shake = 6; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawMecha(W * 0.64, gy + 40, T, 2, { white: (T * 6 | 0) % 2 === 0 && t < 1 });
-      if (Math.random() < 0.4) cs.burst(W * 0.64 + rand(-14, 14), gy + 10, ['#ffd23f', '#ff8c1a'], 2, 40, 0.5);
-      drawHeroes(cs, W * 0.26, gy + 38, T, false, 'right');
-    } },
-  { dur: 3, say: ['mecha', 'ERROR. ERROR. WHY DO YOU ALWAYS WIN? I AM FASTER. I AM STRONGER.'],
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawMecha(W * 0.64, gy + 40, T, 1.6);
-      drawHeroes(cs, W * 0.26, gy + 38, T, false, 'right', '?');
-      drawDaisy(W * 0.42, gy + 36, { t: T, facing: 'right' });
-    } },
-  { dur: 3.2, say: ['daisy', 'BECAUSE WE ARE A TEAM! DO YOU WANT TO JOIN US?'],
-    enter() { sfx.quack(1.3); },
-    draw(cs, t, T) {
-      const gy = drawJunkyardScene(T);
-      drawMecha(W * 0.64, gy + 40, T, 1.6);
-      drawHeroes(cs, W * 0.26, gy + 38, T, false, 'right');
-      drawDaisy(W * 0.46, gy + 36 - Math.abs(Math.sin(T * 6)) * 2, { t: T, facing: 'right' });
-    } },
-  { dur: 3, say: ['mecha', 'JOIN... TEAM... QUACK? ...QUACK! QUACK.EXE IS HAPPY!'],
-    enter(cs) { sfx.win(); Music.play('title'); cs.burst(W * 0.64, H * 0.5, RAINBOW, 30, 90); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawMecha(W * 0.7, gy + 40 - Math.abs(Math.sin(T * 7)) * 3, T, 1.4);
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.48, gy + 36 - Math.abs(Math.sin(T * 7)) * 3, { t: T, frame: Math.floor(T * 7) % 2 });
-    } },
-  { dur: 4,
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.1) cs.burst(rand(0, W), rand(0, H * 0.5), RAINBOW, 20, 50, 1.2, 30);
-      const k = Ease.outBack(Math.min(1, t / 0.6));
-      drawZoomText('THE END', W / 2, H * 0.3, lerp(10, 4, k), C.gold);
-      if (t > 0.6) text('THANKS FOR PLAYING QUACK ATTACK!', W / 2, H * 0.5, C.white, 1, 1);
-      if (t > 1.0 && cs.paid) { const lw = textW('+3000 COINS REWARD!'); coinIcon(Math.floor(W / 2 - lw / 2 - 6), Math.floor(H * 0.6), T); text('+3000 COINS REWARD!', W / 2 + 4, H * 0.6 + 1, C.gold, 1, 1); }
-      drawHeroes(cs, W / 2 - 40, H * 0.88, T, true, 'down');
-      drawDaisy(W / 2 + 4, H * 0.88 - Math.abs(Math.sin(T * 7)) * 3, { t: T });
-      drawHonk(W / 2 + 34, H * 0.88 + 2 - Math.abs(Math.sin(T * 7 + 1)) * 3, false, 2, T);
-      drawMecha(W / 2 + 62, H * 0.88 - Math.abs(Math.sin(T * 7 + 2)) * 3, T, 0.8);
-    } },
-];
-Object.assign(CUTSCENES, { intro6: INTRO6_BEATS, ending6: ENDING6_BEATS });
 
 // ================================================================ translations for chapter 6
 addPhrases([

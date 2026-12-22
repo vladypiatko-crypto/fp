@@ -222,35 +222,25 @@ const ENEMIES = {
   saw: { name: 'SAW BOT', hp: 28, spd: 30, dmg: 14, r: 5, xp: 3, ai: 'charger', fx: 'metal' },
 };
 const BOSSES = {
-  crab: { name: 'CLANKY CRAB', hp: 1100, spd: 30, dmg: 18, r: 15, sc: 2, attacks: ['charge', 'summon', 'ring'], summon: ['bolt', 'boom'], col: '#e8343b' },
-  gooking: { name: 'THE GOO KING', hp: 1500, spd: 22, dmg: 18, r: 15, sc: 2, attacks: ['jump', 'summon', 'ring'], summon: ['goo', 'minigoo'], col: '#7ee04a', fx: 'goo' },
-  yeti: { name: 'YETI-BOT 3000', hp: 1900, spd: 26, dmg: 20, r: 14, sc: 2, attacks: ['volley', 'ring', 'charge'], summon: ['bolt', 'saw'], col: '#bde6ff' },
-  sawtank: { name: 'SAW TANK', hp: 2400, spd: 20, dmg: 22, r: 16, sc: 2, attacks: ['missiles', 'charge', 'summon', 'volley'], summon: ['tank', 'boom'], col: '#c97b4a' },
-  honk: { name: 'DR. HONK MEGA MECH', hp: 3400, spd: 24, dmg: 24, r: 17, sc: 2, attacks: ['ring', 'missiles', 'charge', 'summon', 'volley', 'jump'], summon: ['bolt', 'drone', 'saw', 'boom'], col: '#a07ad6', final: true },
+  crab: { name: 'THE BREAKER', hp: 1100, spd: 30, dmg: 18, r: 15, sc: 2, attacks: ['charge', 'summon', 'ring'], summon: ['bolt', 'boom'], col: '#e8343b' },
+  gooking: { name: 'THE ROT KING', hp: 1500, spd: 22, dmg: 18, r: 15, sc: 2, attacks: ['jump', 'summon', 'ring'], summon: ['goo', 'minigoo'], col: '#7ee04a', fx: 'goo' },
+  yeti: { name: 'THE PALE BEAST', hp: 1900, spd: 26, dmg: 20, r: 14, sc: 2, attacks: ['volley', 'ring', 'charge'], summon: ['bolt', 'saw'], col: '#bde6ff' },
+  sawtank: { name: 'THE GRINDER', hp: 2400, spd: 20, dmg: 22, r: 16, sc: 2, attacks: ['missiles', 'charge', 'summon', 'volley'], summon: ['tank', 'boom'], col: '#c97b4a' },
+  honk: { name: "HONK'S COLOSSUS", hp: 3400, spd: 24, dmg: 24, r: 17, sc: 2, attacks: ['ring', 'missiles', 'charge', 'summon', 'volley', 'jump'], summon: ['bolt', 'drone', 'saw', 'boom'], col: '#a07ad6', final: true },
 };
 
 // ================================================================ story levels
 const LEVELS = [
   { n: 1, name: 'PUDDLE POND', world: 'pond', time: 85, boss: 'crab', reward: 'shotgun',
-    pool: { bolt: 10, boom: 3, goo: 2 },
-    intro: [['honk', 'HONK HONK! MY ROBOTS WILL TURN YOUR LOVELY POND INTO A PARKING LOT!'], ['duck', 'NOT ON OUR WATCH! QUACK!']],
-    outro: [['daisy', '*RADIO* ...HELLO? I SLIPPED HIM A BUG! HE IS TAKING ME THROUGH THE WHISPER WOODS!']] },
+    pool: { bolt: 10, boom: 3, goo: 2 } },
   { n: 2, name: 'WHISPER WOODS', world: 'woods', time: 95, boss: 'gooking', reward: 'bubble',
-    pool: { bolt: 7, goo: 5, drone: 3, boom: 3 },
-    intro: [['honk', 'CAREFUL, FEATHERBRAINS. MY GOO IS EXTRA STICKY TODAY. HONK!'], ['daisy', 'THE GOO KING IS JUST A BIG JELLY WITH A HAT. YOU GOT THIS!']],
-    outro: [['daisy', 'WE ARE CLIMBING... IT IS SO COLD! THE FROSTY PEAKS!']] },
-  { n: 3, name: 'FROSTY PEAKS', world: 'peaks', time: 105, boss: 'yeti', reward: 'rang',
-    pool: { bolt: 7, saw: 4, drone: 3, tank: 2, boom: 2 },
-    intro: [['honk', 'MY YETI-BOT 3000 LOVES DUCKS. ON ICE! HONK HONK!'], ['daisy', 'HE FORGOT HIS SCARF. HE IS SO GRUMPY NOW.']],
-    outro: [['daisy', 'I SEE SMOKE... THE LAVA FACTORY! THIS IS WHERE HE BUILDS HIS ROBOTS!']] },
-  { n: 4, name: 'LAVA FACTORY', world: 'factory', time: 115, boss: 'sawtank', reward: 'laser',
-    pool: { bolt: 6, boom: 5, tank: 4, saw: 4, drone: 3 },
-    intro: [['honk', 'WELCOME TO MY FACTORY! EVERY ROBOT HERE IS 100% DUCK-PROOF!'], ['daisy', 'THEY ARE NOT. GO GET THEM!']],
-    outro: [['honk', 'ENOUGH! COME TO MY TOWER IF YOU DARE. I HAVE A LITTLE SURPRISE... HONK.']] },
-  { n: 5, name: 'HONK TOWER', world: 'tower', time: 125, boss: 'honk', reward: 'minigun',
-    pool: { bolt: 6, boom: 4, goo: 3, tank: 3, saw: 4, drone: 4 },
-    intro: [['honk', 'BEHOLD! THE MEGA HONK MECH! POWERED BY THE PRINCESS AND HER GOLDEN QUACK!'], ['daisy', 'I AM NOT DOING A SINGLE QUACK FOR YOU!'], ['duck', 'HANG ON, DAISY! WE ARE COMING!']],
-    outro: [] },
+    pool: { bolt: 7, goo: 5, drone: 3, boom: 3 } },
+  { n: 3, name: 'THE WHITE PASS', world: 'peaks', time: 105, boss: 'yeti', reward: 'rang',
+    pool: { bolt: 7, saw: 4, drone: 3, tank: 2, boom: 2 } },
+  { n: 4, name: 'THE FOUNDRY', world: 'factory', time: 115, boss: 'sawtank', reward: 'laser',
+    pool: { bolt: 6, boom: 5, tank: 4, saw: 4, drone: 3 } },
+  { n: 5, name: 'THE IRON TOWER', world: 'tower', time: 125, boss: 'honk', reward: 'minigun',
+    pool: { bolt: 6, boom: 4, goo: 3, tank: 3, saw: 4, drone: 4 } },
 ];
 const ENDLESS_POOL_STEPS = [[0, 'bolt', 10], [25, 'boom', 4], [55, 'goo', 3], [85, 'drone', 2.5], [110, 'tank', 2.5], [140, 'saw', 2.5]];
 const BOSS_ORDER = ['crab', 'gooking', 'yeti', 'sawtank', 'honk'];

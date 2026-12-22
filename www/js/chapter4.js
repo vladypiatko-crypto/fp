@@ -111,14 +111,12 @@ Object.assign(PROJ_ART, {
   tick: spr(['.m.', 'mwm', '.m.'], { m: '#5ec8ff', w: '#ffffff' }),
 });
 Object.assign(BOSSES, {
-  rex: { name: 'REX-BOT', hp: 3300, spd: 32, dmg: 26, r: 16, sc: 2, attacks: ['charge', 'jump', 'summon', 'volley'], summon: ['bolt', 'spiderling', 'saw'], col: '#5a9f4a', bullet: 'bone' },
-  captain: { name: 'CAPTAIN CLAW', hp: 3400, spd: 28, dmg: 26, r: 15, sc: 2, attacks: ['missiles', 'ring', 'summon', 'volley', 'charge'], summon: ['bolt', 'boom', 'drone'], col: '#e8343b', bullet: 'cannonball',
-    summonText: 'ARR! ALL HANDS ON DECK!' },
-  dragon: { name: 'DRAGON-BOT', hp: 3600, spd: 28, dmg: 28, r: 16, sc: 2, attacks: ['breath', 'jump', 'spiral', 'summon', 'breath'], summon: ['drone', 'spiderling'], col: '#9d5cff', bullet: 'ember' },
-  sheriff: { name: 'SHERIFF BOT', hp: 3600, spd: 34, dmg: 28, r: 15, sc: 2, attacks: ['volley', 'charge', 'ring', 'missiles', 'summon', 'volley'], summon: ['bolt', 'turret', 'saw'], col: '#ffd23f', bullet: 'slug',
-    summonText: 'DEPUTIES! GET THEM!' },
-  ticktock: { name: 'TICK-TOCK', hp: 4600, spd: 30, dmg: 30, r: 16, sc: 2, attacks: ['warp', 'spiral', 'ring', 'missiles', 'warp', 'summon', 'breath'],
-    summon: ['bolt', 'drone', 'saw', 'spiderling', 'tank'], col: '#5ec8ff', bullet: 'tick', final: true, rage: 'TIME IS RUNNING OUT!', summonText: 'TICK TOCK! GET THEM!' },
+  rex: { name: 'THE TYRANT', hp: 3300, spd: 32, dmg: 26, r: 16, sc: 2, attacks: ['charge', 'jump', 'summon', 'volley'], summon: ['bolt', 'spiderling', 'saw'], col: '#5a9f4a', bullet: 'bone' },
+  captain: { name: 'THE DEAD CAPTAIN', hp: 3400, spd: 28, dmg: 26, r: 15, sc: 2, attacks: ['missiles', 'ring', 'summon', 'volley', 'charge'], summon: ['bolt', 'boom', 'drone'], col: '#e8343b', bullet: 'cannonball' },
+  dragon: { name: 'ASHWING', hp: 3600, spd: 28, dmg: 28, r: 16, sc: 2, attacks: ['breath', 'jump', 'spiral', 'summon', 'breath'], summon: ['drone', 'spiderling'], col: '#9d5cff', bullet: 'ember' },
+  sheriff: { name: 'THE LAST SHERIFF', hp: 3600, spd: 34, dmg: 28, r: 15, sc: 2, attacks: ['volley', 'charge', 'ring', 'missiles', 'summon', 'volley'], summon: ['bolt', 'turret', 'saw'], col: '#ffd23f', bullet: 'slug' },
+  ticktock: { name: 'TICK-TOCK, THE WARDEN', hp: 4600, spd: 30, dmg: 30, r: 16, sc: 2, attacks: ['warp', 'spiral', 'ring', 'missiles', 'warp', 'summon', 'breath'],
+    summon: ['bolt', 'drone', 'saw', 'spiderling', 'tank'], col: '#5ec8ff', bullet: 'tick', final: true },
 });
 BOSS_ORDER.push('rex', 'captain', 'dragon', 'sheriff', 'ticktock');
 
@@ -140,225 +138,25 @@ COSMETICS.hat.push({ id: 'captain', name: 'CAPTAIN HAT', rarity: 'rare', story: 
 
 // ================================================================ levels 16-20
 LEVELS.push(
-  { n: 16, name: 'DINO JUNGLE', world: 'jungle', time: 140, diff: 6.9, boss: 'rex', reward: 'dino', rewardCat: 'skin',
-    pool: { bolt: 7, spiderling: 4, saw: 3, goo: 3, tank: 2 },
-    intro: [['duck', "WHERE ARE WE? WHY IS EVERYTHING SO BIG?!"], ['ticktock', 'TICK TOCK! WELCOME TO 65 MILLION YEARS AGO! SAY HELLO TO REX-BOT!']],
-    outro: [['daisy', 'A GLOWING PORTAL! QUICK, JUMP IN!']] },
-  { n: 17, name: 'PIRATE COVE', world: 'pirate', time: 140, diff: 7.1, boss: 'captain', reward: 'captain', rewardCat: 'hat',
-    pool: { bolt: 7, boom: 4, drone: 3, saw: 3, goo: 2 },
-    intro: [['ticktock', 'TICK TOCK! THE YEAR 1700. CAPTAIN CLAW WILL MAKE YOU WALK THE PLANK!'], ['duck', 'DUCKS CAN SWIM, YOU KNOW! QUACK!']],
-    outro: [['honk', 'HONK! CAN YOU HEAR ME?! THE PORTALS LEAD TO HIS CITY! KEEP GOING!']] },
-  { n: 18, name: "KNIGHT'S KEEP", world: 'knight', time: 145, diff: 7.2, boss: 'dragon', reward: 'knight', rewardCat: 'hat',
-    pool: { bolt: 6, tank: 3, saw: 3, drone: 3, spiderling: 3 },
-    intro: [['ticktock', 'TICK TOCK! THE MIDDLE AGES! EVERY CASTLE NEEDS A DRAGON!'], ['daisy', 'A ROBOT DRAGON? THAT IS NOT HOW HISTORY WENT!']],
-    outro: [['daisy', 'ONE MORE PORTAL! I CAN SMELL... CACTUS?']] },
-  { n: 19, name: 'WILD WEST', world: 'west', time: 145, diff: 7.1, boss: 'sheriff', reward: 'sheriff', rewardCat: 'hat',
-    pool: { bolt: 9, turret: 1, boom: 3, saw: 3, drone: 2 },
-    intro: [['ticktock', 'TICK TOCK! THIS TOWN AIN\'T BIG ENOUGH FOR THE SHERIFF BOT AND YOU!'], ['duck', 'HOWDY, ROBOT. DRAW! QUACK!']],
-    outro: [['ticktock', 'ENOUGH! COME TO MY CITY, IF YOU DARE. THE FUTURE IS MINE!']] },
-  { n: 20, name: 'NEON CITY 3000', world: 'neon', time: 150, diff: 7.4, boss: 'ticktock', reward: 'chrono', rewardCat: 'skin',
-    pool: { bolt: 9, drone: 3, saw: 3, tank: 2, spiderling: 3, turret: 1 },
-    intro: [['ticktock', 'TICK TOCK! THE YEAR 3000! HERE I CONTROL EVERY SECOND!'], ['daisy', 'THEN LET US SEE HOW YOU HANDLE THE NEXT FEW MINUTES!'], ['duck', 'QUAAACK! TIME TO GO HOME!']],
-    outro: [] },
+  { n: 16, name: 'THE FIRST AGE', world: 'jungle', time: 140, diff: 6.9, boss: 'rex', reward: 'dino', rewardCat: 'skin',
+    pool: { bolt: 7, spiderling: 4, saw: 3, goo: 3, tank: 2 } },
+  { n: 17, name: 'DEADWATER COVE', world: 'pirate', time: 140, diff: 7.1, boss: 'captain', reward: 'captain', rewardCat: 'hat',
+    pool: { bolt: 7, boom: 4, drone: 3, saw: 3, goo: 2 } },
+  { n: 18, name: 'THE SIEGE', world: 'knight', time: 145, diff: 7.2, boss: 'dragon', reward: 'knight', rewardCat: 'hat',
+    pool: { bolt: 6, tank: 3, saw: 3, drone: 3, spiderling: 3 } },
+  { n: 19, name: 'HIGH NOON', world: 'west', time: 145, diff: 7.1, boss: 'sheriff', reward: 'sheriff', rewardCat: 'hat',
+    pool: { bolt: 9, turret: 1, boom: 3, saw: 3, drone: 2 } },
+  { n: 20, name: 'THE YEAR 3000', world: 'neon', time: 150, diff: 7.4, boss: 'ticktock', reward: 'chrono', rewardCat: 'skin',
+    pool: { bolt: 9, drone: 3, saw: 3, tank: 2, spiderling: 3, turret: 1 } },
 );
 CHAPTERS.push({ n: 4, from: 16, to: 20, title: 'CHAPTER 4 - LOST IN TIME!', sea: 'pirate', isle: ['#8f6a3a', '#e0bf7a'], intro: 'intro4', ending: 'ending4' });
 ENDING_PAY.ending4 = 2000;
 
 // ================================================================ Tick-Tock in dialog boxes
-SPEAKERS.ticktock = { name: 'TICK-TOCK', col: '#5ec8ff' };
-VOICES.ticktock = 1300;
 PORTRAITS.ticktock = (x, y, t, bob) => drawSprX(enemySprite('ticktock', Math.floor(t * 2) % 2, null), x + 15, y + 36 - bob, { sc: 2, ay: 1 });
 
-// ================================================================ cutscene props
-function drawTicktock(x, y, t, sc = 2, alpha = 1) {
-  drawSprX(enemySprite('ticktock', Math.floor(t * 2) % 2, null), x, y - Math.sin(t * 3) * 3, { sc, ay: 1, alpha });
-}
-function drawToaster(x, y, T, glow = 0) {
-  panel(x - 10, y - 10, 20, 11, '#c3c2d4', OUT, '#e3e7f0', false);
-  ctx.fillStyle = OUT; ctx.fillRect(x - 6, y - 10, 4, 2); ctx.fillRect(x + 2, y - 10, 4, 2);
-  pcirc(x, y - 4, 3, '#fff3dc'); pline(x, y - 4, x + Math.cos(T * 6) * 2, y - 4 + Math.sin(T * 6) * 2, '#e8343b');
-  if (glow > 0) { ctx.globalAlpha = glow; pcirc(x, y - 6, 10 + Math.sin(T * 20) * 2, '#5ec8ff'); ctx.globalAlpha = 1; }
-}
-// a swirling hole in time
-function drawPortal(x, y, r, T) {
-  for (let i = 4; i >= 0; i--) {
-    const rr = r * (0.3 + i * 0.17);
-    pellipse(x, y, rr, rr * 0.75, i % 2 ? '#2f1a5c' : '#5ec8ff');
-  }
-  for (let i = 0; i < 8; i++) { const a = T * 4 + i / 8 * TAU, rr = r * (0.4 + ((T * 0.8 + i * 0.13) % 0.6)); ctx.fillStyle = i % 2 ? '#ff5ce1' : '#ffffff'; ctx.fillRect(Math.round(x + Math.cos(a) * rr), Math.round(y + Math.sin(a) * rr * 0.75), 2, 2); }
-}
-let neonPat = null;
-function drawNeonScene(T) {
-  ctx.fillStyle = '#0c0a1a'; ctx.fillRect(0, 0, W, H);
-  const gy = Math.floor(H * 0.58);
-  for (let i = 0; i < 12; i++) { // skyline with blinking windows
-    const bw = W / 12, h = 30 + (i * 37) % 50, x = i * bw;
-    ctx.fillStyle = i % 2 ? '#1b1330' : '#24193f'; ctx.fillRect(x, gy - h, bw - 2, h);
-    for (let k = 0; k < 4; k++) { ctx.fillStyle = (Math.floor(T * 2) + i + k) % 3 ? '#ff5ce1' : '#5ec8ff'; ctx.fillRect(Math.round(x + 4 + (k % 2) * 6), Math.round(gy - h + 6 + Math.floor(k / 2) * 9), 2, 2); }
-  }
-  if (!neonPat) neonPat = ctx.createPattern(groundTile('neon'), 'repeat');
-  ctx.fillStyle = neonPat; ctx.fillRect(0, gy, W, H - gy);
-  return gy;
-}
-function drawJungleScene(T) {
-  drawSky('#3f8f5a', '#bfe8a8', T, true);
-  const gy = Math.floor(H * 0.6);
-  if (!drawJungleScene.pat) drawJungleScene.pat = ctx.createPattern(groundTile('jungle'), 'repeat');
-  ctx.fillStyle = drawJungleScene.pat; ctx.fillRect(0, gy, W, H - gy);
-  drawSpr(DECO_ART.jungletree, W * 0.1, gy - 4); drawSpr(DECO_ART.jungletree, W * 0.9, gy); drawSpr(DECO_ART.bigleaf, W * 0.4, gy + 30);
-  return gy;
-}
 
-// ---------------------------------------------------------------- chapter 4 intro: the time toaster
-const INTRO4_BEATS = [
-  { dur: 3, say: ['narr', 'BACK AT THE BAKERY, DR. HONK HAS A NEW INVENTION...'],
-    enter() { Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T); drawToaster(W * 0.6 + 12, gy + 8, T);
-      drawHonk(W * 0.6 - 8, gy + 10, false, 1, T);
-      const k = Ease.outCubic(Math.min(1, t / 2.6));
-      drawHeroes(cs, lerp(-30, W * 0.3, k), gy + 38, T, k < 1, 'right');
-      drawDaisy(lerp(-10, W * 0.44, k), gy + 36, { t: T });
-    } },
-  { dur: 3, say: ['honk', 'BEHOLD: THE TIME TOASTER! IT TOASTS BREAD... IN THE FUTURE! HONK!'],
-    enter() { sfx.honk(1.3); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T); drawToaster(W * 0.6 + 12, gy + 8, T, Math.min(0.5, t * 0.2));
-      drawHonk(W * 0.6 - 8, gy + 10 - Math.abs(Math.sin(T * 8)) * 2, false, 1, T);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right');
-      drawDaisy(W * 0.44, gy + 36, { t: T });
-    } },
-  { dur: 2.2, say: ['narr', '...DING!'],
-    enter(cs) { cs.shake = 4; sfx.warn(); sfx.warp(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, Math.min(0.5, t * 0.4));
-      drawBakery(W * 0.6, gy, T); drawToaster(W * 0.6 + 12, gy + 8, T, 0.8);
-      if (Math.random() < 0.5) cs.burst(W * 0.6 + 12, gy, ['#5ec8ff', '#ffffff', '#ff5ce1'], 3, 60, 0.6, 0);
-      drawHonk(W * 0.6 - 8, gy + 10, false, 1, 0);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!');
-      drawDaisy(W * 0.44, gy + 36, { t: T });
-    } },
-  { dur: 3.2, say: ['ticktock', 'TICK TOCK! THANK YOU FOR OPENING THE DOOR, SILLY GOOSE. NOW ALL OF TIME IS MINE!'],
-    enter() { Music.play('boss'); sfx.bossIntro(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.5);
-      drawPortal(W * 0.78, gy - 20, 26 * Math.min(1, t * 1.5), T);
-      drawBakery(W * 0.6, gy, T); drawToaster(W * 0.6 + 12, gy + 8, T, 0.5);
-      if (t > 0.5) drawTicktock(W * 0.78, gy - 2 - Math.min(1, (t - 0.5) * 2) * 6, T, 2, Math.min(1, (t - 0.5) * 2));
-      drawHonk(W * 0.6 - 8, gy + 10, false, 1, 0);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!', true);
-      drawDaisy(W * 0.44, gy + 36, { t: T, blink: true });
-    } },
-  { dur: 2.4, say: ['daisy', 'WHAT IS THAT? A FLYING CLOCK?!'],
-    enter() { sfx.quack(1.4); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.5);
-      drawPortal(W * 0.78, gy - 20, 26, T);
-      drawBakery(W * 0.6, gy, T);
-      drawTicktock(W * 0.78, gy - 8, T);
-      drawHonk(W * 0.6 - 8, gy + 10 - Math.abs(Math.sin(T * 14)) * 2, false, 1, 0);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '?', true);
-      drawDaisy(W * 0.44, gy + 36, { t: T });
-    } },
-  { dur: 3.2, say: ['ticktock', 'I WILL SCATTER YOU THROUGH HISTORY! GOODBYE, DUCKS! TICK TOCK!'],
-    enter(cs) { cs.shake = 4; sfx.warp(); },
-    tick(cs, t, dt) { if (Math.random() < dt * 20) cs.burst(W * 0.3, H * 0.75, ['#5ec8ff', '#ff5ce1'], 1, 50, 0.5, 0); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.55);
-      const k = Ease.inCubic(Math.min(1, t / 2.4));
-      drawPortal(W * 0.3, gy + 20, 30, T);
-      drawBakery(W * 0.6, gy, T);
-      drawTicktock(W * 0.78, gy - 8, T);
-      ctx.save(); ctx.translate(W * 0.3, gy + 20); ctx.rotate(k * 9); ctx.scale(1 - k, 1 - k); ctx.translate(-W * 0.3, -(gy + 20));
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!!', true);
-      ctx.restore();
-      drawDaisy(lerp(W * 0.44, W * 0.32, k), gy + 36 - k * 14, { t: T, sc: 2 * (1 - k * 0.9) });
-      drawHonk(W * 0.6 - 8, gy + 10, false, 1, 0);
-    } },
-  { dur: 2.6, say: ['duck', 'OOF! ...WHERE ARE WE? IS THAT A DINOSAUR?!'],
-    enter(cs) { Music.play('jungle'); sfx.quack(); cs.shake = 2; },
-    draw(cs, t, T) {
-      const gy = drawJungleScene(T);
-      drawSprX(enemySprite('rex', 0, null), W * 0.82, gy + 44, { sc: 2, ay: 1, alpha: 0.85 });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '?', true);
-      drawDaisy(W * 0.44, gy + 36, { t: T });
-    } },
-  { dur: 2.4,
-    enter(cs) { sfx.title(); cs.shake = 4; },
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.5));
-      drawZoomText('CHAPTER 4', W / 2, H * 0.38, lerp(9, 3, k), C.gold);
-      if (t > 0.5) text('LOST IN TIME!', W / 2, H * 0.58, C.white, 1, 1);
-      drawHeroes(cs, W / 2 - 6, H * 0.85, T, true, 'right', '', false, true);
-    } },
-];
 
-// ---------------------------------------------------------------- chapter 4 ending: home again
-const ENDING4_BEATS = [
-  { dur: 2.6, say: ['narr', "TICK-TOCK'S GEARS SPIN OUT OF CONTROL!"],
-    enter(cs) { cs.shake = 6; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawNeonScene(T);
-      drawSprX(enemySprite('ticktock', Math.floor(T * 12) % 2, null), W * 0.66, gy + 40, { sc: 2, ay: 1, white: (T * 6 | 0) % 2 === 0 && t < 1, rot: Math.sin(T * 20) * 0.2 });
-      if (Math.random() < 0.4) cs.burst(W * 0.66 + rand(-16, 16), gy + rand(-6, 24), ['#5ec8ff', '#ffd23f', '#3d3a52'], 1, 20, 1.2, -25);
-      drawHeroes(cs, W * 0.26, gy + 44, T, false, 'right');
-      drawDaisy(W * 0.4, gy + 42, { t: T, facing: 'right' });
-    } },
-  { dur: 3, say: ['ticktock', 'NO! MY TIME IS UP?! ...WAIT. WHAT TIME IS IT ANYWAY?'],
-    draw(cs, t, T) {
-      const gy = drawNeonScene(T);
-      drawSprX(enemySprite('ticktock', 0, null), W * 0.66, gy + 40, { sc: 1.5, ay: 1, rot: 0.4 });
-      drawHeroes(cs, W * 0.26, gy + 44, T, false, 'right', '?');
-      drawDaisy(W * 0.4, gy + 42, { t: T, facing: 'right' });
-    } },
-  { dur: 3, say: ['narr', 'THE PORTAL OPENS ONE LAST TIME... BACK TO PUDDLE POND!'],
-    enter() { sfx.warp(); sfx.revive(); },
-    draw(cs, t, T) {
-      const gy = drawNeonScene(T);
-      drawPortal(W * 0.5, gy + 10, 32, T);
-      const k = Ease.inCubic(Math.min(1, t / 2.6));
-      drawSprX(enemySprite('ticktock', 0, null), W * 0.66, gy + 40, { sc: 1.5, ay: 1, rot: 0.4 });
-      drawHeroes(cs, lerp(W * 0.26, W * 0.48, k), gy + 44 - k * 20, T, true, 'right');
-      drawDaisy(lerp(W * 0.4, W * 0.52, k), gy + 42 - k * 20, { t: T, facing: 'right', sc: 2 * (1 - k * 0.6) });
-    } },
-  { dur: 3, say: ['honk', "HONK! YOU'RE BACK! I PROMISE... NO MORE TOASTERS."],
-    enter(cs) { Music.play('title'); sfx.honk(1.2); cs.burst(W * 0.4, H * 0.6, ['#ffd23f', '#fff8e7'], 16, 60); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T);
-      drawHonk(W * 0.6 - 8, gy + 10 - Math.abs(Math.sin(T * 8)) * 3, false, 1, T);
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.44, gy + 36, { t: T });
-    } },
-  { dur: 3, say: ['daisy', 'AND THE LITTLE CLOCK CAME TOO! HE CAN BE OUR NEW KITCHEN TIMER!'],
-    enter() { sfx.win(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T);
-      drawHonk(W * 0.6 - 8, gy + 10, false, 1, T);
-      drawSprX(enemySprite('ticktock', Math.floor(T * 2) % 2, null), W * 0.6 + 14, gy + 8 - Math.abs(Math.sin(T * 6)) * 2, { sc: 0.75, ay: 1 });
-      if (Math.floor(T * 2) % 2) text('DING!', W * 0.6 + 14, gy - 12, '#5ec8ff', 1, 1, 'outline');
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.44, gy + 36 - Math.abs(Math.sin(T * 7)) * 3, { t: T, frame: Math.floor(T * 7) % 2 });
-    } },
-  { dur: 4,
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.1) cs.burst(rand(0, W), rand(0, H * 0.5), RAINBOW, 20, 50, 1.2, 30);
-      const k = Ease.outBack(Math.min(1, t / 0.6));
-      drawZoomText('CHAPTER 4 CLEAR!', W / 2, H * 0.3, lerp(10, 3, k), C.gold);
-      if (t > 0.6) text('CHAPTER 5 IS UNLOCKED!', W / 2, H * 0.5, C.white, 1, 1);
-      if (t > 1.0 && cs.paid) { const lw = textW('+2000 COINS REWARD!'); coinIcon(Math.floor(W / 2 - lw / 2 - 6), Math.floor(H * 0.6), T); text('+2000 COINS REWARD!', W / 2 + 4, H * 0.6 + 1, C.gold, 1, 1); }
-      drawHeroes(cs, W / 2 - 40, H * 0.88, T, true, 'down');
-      drawDaisy(W / 2 + 4, H * 0.88 - Math.abs(Math.sin(T * 7)) * 3, { t: T });
-      drawHonk(W / 2 + 34, H * 0.88 + 2 - Math.abs(Math.sin(T * 7 + 1)) * 3, false, 2, T);
-      drawSprX(enemySprite('ticktock', Math.floor(T * 2) % 2, null), W / 2 + 58, H * 0.88 - Math.abs(Math.sin(T * 7 + 2)) * 3, { sc: 0.75, ay: 1 });
-    } },
-];
-Object.assign(CUTSCENES, { intro4: INTRO4_BEATS, ending4: ENDING4_BEATS });
 
 // ================================================================ translations for chapter 4
 addPhrases([

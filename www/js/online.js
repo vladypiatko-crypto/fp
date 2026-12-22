@@ -497,7 +497,7 @@ GameScene.prototype.buildSnapshot = function () {
     // enemies: [id, type, x, y, hp, maxHp, bits, z, state, flash, fuse, rot]
     // (trailing zeros are left off: most robots end after bits)
     e: this.enemies.filter(e => !e.dead && !e.duck && (e.boss || near(e.x, e.y))).map(e => trimZeros([e.id, NET_TYPES.indexOf(e.type), ri(e.x), ri(e.y), Math.ceil(e.hp), Math.ceil(e.maxHp),
-      (e.flip ? 1 : 0) | (e.boss ? 2 : 0) | (e.spawnT > 0 ? 4 : 0) | (e.fuse >= 0 ? 8 : 0) | (e.phase === 2 ? 16 : 0) | (e.slowT > 0 ? 32 : 0) | (e.elite ? 64 : 0),
+      (e.flip ? 1 : 0) | (e.boss ? 2 : 0) | (e.spawnT > 0 ? 4 : 0) | (e.fuse >= 0 ? 8 : 0) | (e.phase >= 2 ? 16 : 0) | (e.slowT > 0 ? 32 : 0) | (e.elite ? 64 : 0),
       ri(e.z || 0), (stIdx(e.bs || e.st) + 1) % NET_STATES.length, r2(e.flash || 0), r2(Math.max(0, e.fuse)), r1(e.rot || 0)])),
     // shots: [kind, x, y, vx, vy, life, max, r, col (plain bullets only), ownerPid, weapon, (boomerangs: rot, ang, back, sp)]
     s: this.shots.filter(b => near(b.x, b.y)).map(b => {
@@ -510,7 +510,7 @@ GameScene.prototype.buildSnapshot = function () {
     dr: this.drops.filter(g => near(g.x, g.y)).map(g => [DROP_KINDS.indexOf(g.k), ri(g.x), ri(g.y), ri(g.z || 0), g.v]),
     it: this.items.map(k => [k.k, ri(k.x), ri(k.y), r1(k.t)]),
     bm: this.bombs.map(b => [ri(b.x0), ri(b.y0), ri(b.x1), ri(b.y1), r2(b.t), b.dur, b.r, b.egg ? 1 : b.meteor ? 2 : 0]),
-    mk: this.marks.filter(m => !m.done).map(m => [ri(m.x), ri(m.y), m.r, r2(m.t), m.dur, m.friendly ? 1 : 0]),
+    mk: this.marks.filter(m => !m.done).map(m => [ri(m.x), ri(m.y), m.r, r2(m.t), m.dur, m.friendly ? 1 : m.quake ? 2 : 0]),
     pd: this.puddles.map(q => [ri(q.x), ri(q.y), ri(q.r), r2(q.t), q.dur, q.lava ? 1 : 0]),
     fx: this.fx.filter(f => f.x === undefined || near(f.x, f.y)).map(f => {
       const o = {}; for (const k in f) { const v = f[k]; o[k] = typeof v === 'number' ? r1(v) : k === 'pts' ? v.map(q => [ri(q[0]), ri(q[1])]) : v; }
@@ -596,7 +596,7 @@ GameScene.prototype.applySnapshot = function (s) {
   this.drops = s.dr.map(a => ({ k: DROP_KINDS[a[0]] || 'xp', x: a[1], y: a[2], z: a[3], v: a[4], bob: this.t + (a[1] * 7 + a[2] * 3) % 10, tgt: null }));
   this.items = s.it.map(a => ({ k: a[0], x: a[1], y: a[2], t: a[3] }));
   this.bombs = s.bm.map(a => ({ x0: a[0], y0: a[1], x1: a[2], y1: a[3], t: a[4], dur: a[5], r: a[6], egg: a[7] === 1, meteor: a[7] === 2 }));
-  this.marks = s.mk.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], friendly: !!a[5] }));
+  this.marks = s.mk.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], friendly: a[5] === 1, quake: a[5] === 2 }));
   this.puddles = (s.pd || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], lava: !!a[5] }));
   this.fx = s.fx;
   for (const a of s.tx) this.texts.push({ x: a[0], y: a[1], str: a[2], col: a[3], life: a[4], max: a[5], sc: a[6], vy: a[7] });

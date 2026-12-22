@@ -226,7 +226,7 @@ function lightWorld(v, cx, cy) {
   for (const b of R.shots) { if (n++ > 90) break; put(b.x, b.y, b.kind === 'flame' || b.kind === 'vortex' ? 34 : 22, hexCol(b.col), 0.5); }
   n = 0;
   for (const b of R.eshots) { if (b.wait > 0) continue; if (n++ > 120) break; put(b.x, b.y, 17, '#ff7a5a', 0.55); }
-  for (const f of R.fx) { if (f.t < 0) continue; const l = fxLight(f); if (l) put(f.x, f.y, l[1], l[0], l[2]); else if (f.k === 'beam') { put(f.x0, f.y0, 50, hexCol(f.col), 0.6); put((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 60, hexCol(f.col), 0.6); put(f.x1, f.y1, 50, hexCol(f.col), 0.6); } else if (f.k === 'zap') for (const pt of f.pts) put(pt[0], pt[1], 40, '#bfe8ff', 0.6); }
+  for (const f of R.fx) { if (f.t < 0) continue; const l = fxLight(f); if (l) put(f.x, f.y, l[1], l[0], l[2]); else if (f.k === 'lance') { const n0 = f.t < f.hit ? 0.25 : 0.9; for (let i = 0; i < 6; i++) put(lerp(f.x, f.x1, i / 6), lerp(f.y, f.y1, i / 6), 46, f.col, n0); } else if (f.k === 'beam') { put(f.x0, f.y0, 50, hexCol(f.col), 0.6); put((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 60, hexCol(f.col), 0.6); put(f.x1, f.y1, 50, hexCol(f.col), 0.6); } else if (f.k === 'zap') for (const pt of f.pts) put(pt[0], pt[1], 40, '#bfe8ff', 0.6); }
   for (const m of R.marks) if (m.t > 0 && !m.friendly) put(m.x, m.y, m.r * 1.7, '#ff5a3a', 0.5 * m.t / m.dur);
   for (const p0 of R.puddles) put(p0.x, p0.y, p0.r * 1.6, p0.lava ? '#ff7a2a' : '#7fc4ff', 0.35);
   for (const k of R.items) put(k.x, k.y, 26, '#ffe6a0', 0.6);
@@ -384,4 +384,20 @@ function drawBoom(f, k) {
     else { pcirc(x, y, rr, k < 0.32 ? '#ffd23f' : k < 0.55 ? '#ff8c1a' : k < 0.75 ? '#c8421e' : '#4a3a48'); if (k < 0.5) pcirc(x - rr * 0.2, y - rr * 0.25, rr * 0.5, k < 0.3 ? '#fff8e7' : '#ffd23f'); }
   }
   pring(f.x, f.y, r * (0.6 + k * 0.9), k < 0.5 ? '#ffe9b0' : '#a8563a', 1);
+}
+
+// ================================================================ the new boss attacks
+// the ground splits: glowing cracks that widen until they blow
+function drawQuake(m, k) {
+  const seed = Math.floor(m.x * 3 + m.y * 7);
+  pellipse(m.x, m.y, m.r * (0.5 + k * 0.5), m.r * 0.6 * (0.5 + k * 0.5), 'rgba(20,8,14,0.45)');
+  for (let i = 0; i < 5; i++) { const a = hash1(seed + i) * TAU, l = m.r * k * (0.6 + hash1(seed + i * 7) * 0.5), mx = m.x + Math.cos(a) * l * 0.5 + (hash1(seed + i * 3) - 0.5) * 5, my = m.y + Math.sin(a) * l * 0.3; pline(m.x, m.y, mx, my, k > 0.7 ? '#fff0b0' : '#ff8c1a', k > 0.6 ? 2 : 1); pline(mx, my, m.x + Math.cos(a) * l, m.y + Math.sin(a) * l * 0.6, k > 0.8 ? '#ffd23f' : '#e0541e'); }
+  pring(m.x, m.y, m.r, (m.t * 12 | 0) % 2 ? '#ff5a3a' : '#ffb03a', 1, m.r * 0.6);
+}
+// a lance of light: a thin line that warns, then the beam
+function drawLance(f) {
+  const hit = f.hit || 0.8;
+  if (f.t < hit) { const k = f.t / hit, a = Math.atan2(f.y1 - f.y, f.x1 - f.x), nx = -Math.sin(a), ny = Math.cos(a), w = 9 * (1 - k * 0.7); ctx.globalAlpha = 0.35 + 0.4 * ((f.t * 14 | 0) % 2); for (const s of [-1, 1]) pline(f.x + nx * w * s, f.y + ny * w * s, f.x1 + nx * w * s, f.y1 + ny * w * s, f.col); ctx.globalAlpha = 1; pline(f.x, f.y, f.x1, f.y1, '#ff5a4a'); return; }
+  const k = clamp((f.t - hit) / (f.dur - hit), 0, 1), w = Math.max(1, Math.round(13 * (1 - k * k)));
+  ctx.save(); ctx.lineCap = 'round'; for (const [ww, col, al] of [[w + 8, f.col, 0.3], [w, f.col, 0.9], [Math.max(1, w * 0.45), '#ffffff', 1]]) { ctx.globalAlpha = al * (1 - k * 0.6); ctx.strokeStyle = col; ctx.lineWidth = ww; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x1, f.y1); ctx.stroke(); } ctx.restore();
 }

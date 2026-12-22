@@ -83,11 +83,11 @@ Object.assign(PROJ_ART, {
 });
 BOSSES.yeti.bullet = 'snowball';
 Object.assign(BOSSES, {
-  shark: { name: 'SHARK-BOT', hp: 2600, spd: 32, dmg: 22, r: 15, sc: 2, attacks: ['charge', 'ring', 'summon', 'charge'], summon: ['bolt', 'boom'], col: '#6f9fc4' },
-  ghost: { name: 'GHOST GOOSE', hp: 2100, spd: 30, dmg: 22, r: 15, sc: 2, attacks: ['jump', 'volley', 'summon', 'ring'], summon: ['goo', 'drone'], col: '#eef0ff', bullet: 'wisp' },
-  storm: { name: 'THUNDER BALLOON', hp: 2300, spd: 22, dmg: 24, r: 16, sc: 2, attacks: ['missiles', 'ring', 'volley', 'summon'], summon: ['bolt', 'boom'], col: '#8f9cc4', bullet: 'zap' },
-  robodaisy: { name: 'ROBO-DAISY', hp: 3000, spd: 30, dmg: 26, r: 14, sc: 2, attacks: ['charge', 'volley', 'summon', 'ring', 'jump'], summon: ['drone', 'saw'], col: '#ff9ccb' },
-  ultra: { name: 'DR. HONK ULTRA', hp: 3800, spd: 28, dmg: 28, r: 17, sc: 2, attacks: ['ring', 'missiles', 'charge', 'summon', 'volley', 'jump'],
+  shark: { name: 'RAZORFIN', hp: 2600, spd: 32, dmg: 22, r: 15, sc: 2, attacks: ['charge', 'ring', 'summon', 'charge'], summon: ['bolt', 'boom'], col: '#6f9fc4' },
+  ghost: { name: 'THE HOLLOW GOOSE', hp: 2100, spd: 30, dmg: 22, r: 15, sc: 2, attacks: ['jump', 'volley', 'summon', 'ring'], summon: ['goo', 'drone'], col: '#eef0ff', bullet: 'wisp' },
+  storm: { name: 'STORMCALLER', hp: 2300, spd: 22, dmg: 24, r: 16, sc: 2, attacks: ['missiles', 'ring', 'volley', 'summon'], summon: ['bolt', 'boom'], col: '#8f9cc4', bullet: 'zap' },
+  robodaisy: { name: 'THE FALSE DAISY', hp: 3000, spd: 30, dmg: 26, r: 14, sc: 2, attacks: ['charge', 'volley', 'summon', 'ring', 'jump'], summon: ['drone', 'saw'], col: '#ff9ccb' },
+  ultra: { name: 'HONK, UNBOUND', hp: 3800, spd: 28, dmg: 28, r: 17, sc: 2, attacks: ['ring', 'missiles', 'charge', 'summon', 'volley', 'jump'],
     summon: ['bolt', 'drone', 'saw', 'boom', 'tank'], col: '#ffd23f', bullet: 'gnote', final: true },
 });
 BOSS_ORDER.push('shark', 'ghost', 'storm', 'robodaisy', 'ultra');
@@ -111,26 +111,16 @@ COSMETICS.hat.push({ id: 'sunhat', name: 'SUN HAT', rarity: 'rare', story: 6 }, 
 // diff is how hard a level plays (enemy health, damage, spawns, XP); chapter 1 is simply 1-5
 for (const l of LEVELS) if (l.diff === undefined) l.diff = l.n;
 LEVELS.push(
-  { n: 6, name: 'SUNNY BEACH', world: 'beach', time: 110, diff: 4, boss: 'shark', reward: 'sunhat', rewardCat: 'hat',
-    pool: { bolt: 8, boom: 4, goo: 3, drone: 3, saw: 3 },
-    intro: [['honk', 'WELCOME TO HONK BEACH! MY SHARK-BOT IS VERY HUNGRY. FOR DUCKS!'], ['daisy', "*CROAK* ...SHARKS DON'T EVEN EAT DUCKS! GET HIM!"]],
-    outro: [['daisy', '*CROAK* HIS SHIP DROPPED SOMETHING IN THE SWAMP... IT GLOWS!']] },
-  { n: 7, name: 'SPOOKY SWAMP', world: 'swamp', time: 115, diff: 4.5, boss: 'ghost', reward: 'swampy', rewardCat: 'skin',
-    pool: { goo: 6, bolt: 5, drone: 4, saw: 3, tank: 2 },
-    intro: [['honk', 'BOOO! HONK! MY GHOST GOOSE HAUNTS THIS SWAMP!'], ['duck', "GHOSTS AREN'T REAL... RIGHT? QUACK?"]],
-    outro: [['daisy', '*CROAK* IT WAS A ROBOT WITH A BEDSHEET! THE SHIP IS UP IN THE CLOUDS!']] },
-  { n: 8, name: 'CLOUD KINGDOM', world: 'clouds', time: 120, diff: 5, boss: 'storm', reward: 'stormy', rewardCat: 'skin',
-    pool: { drone: 4, bolt: 6, boom: 4, saw: 3, tank: 2 },
-    intro: [['honk', 'UP HERE THE WEATHER IS ALWAYS HONKY! THUNDER BALLOON, ZAP THEM!'], ['daisy', '*CROAK* POP THAT BALLOON!']],
-    outro: [['honk', 'FINE! MEET ME ON THE MOON. IF YOU CAN FLY. HONK HONK!']] },
-  { n: 9, name: 'MOON BASE', world: 'moon', time: 125, diff: 5.5, boss: 'robodaisy', reward: 'spacehelm', rewardCat: 'hat',
-    pool: { bolt: 7, tank: 3, saw: 3, drone: 4, boom: 3 },
-    intro: [['honk', 'MEET ROBO-DAISY! SHE HAS A GOLDEN QUACK TOO. AND LASERS!'], ['daisy', "*CROAK* SHE DOESN'T EVEN LOOK LIKE ME!"]],
-    outro: [['daisy', '*CROAK* NO QUACK INSIDE HER! IT MUST BE ON HIS MOTHERSHIP!']] },
-  { n: 10, name: 'HONK MOTHERSHIP', world: 'ship', time: 135, diff: 6.3, boss: 'ultra', reward: 'cosmic', rewardCat: 'skin',
-    pool: { bolt: 5, boom: 4, goo: 3, tank: 4, saw: 4, drone: 5 },
-    intro: [['honk', 'THE GOLDEN QUACK POWERS MY ULTRA SUIT! NOTHING CAN STOP ME NOW!'], ['duck', 'GIVE IT BACK, HONK! QUAAACK!']],
-    outro: [] },
+  { n: 6, name: 'BLACKWATER COAST', world: 'beach', time: 110, diff: 4, boss: 'shark', reward: 'sunhat', rewardCat: 'hat',
+    pool: { bolt: 8, boom: 4, goo: 3, drone: 3, saw: 3 } },
+  { n: 7, name: 'THE DROWNED MARSH', world: 'swamp', time: 115, diff: 4.5, boss: 'ghost', reward: 'swampy', rewardCat: 'skin',
+    pool: { goo: 6, bolt: 5, drone: 4, saw: 3, tank: 2 } },
+  { n: 8, name: 'STORMFRONT', world: 'clouds', time: 120, diff: 5, boss: 'storm', reward: 'stormy', rewardCat: 'skin',
+    pool: { drone: 4, bolt: 6, boom: 4, saw: 3, tank: 2 } },
+  { n: 9, name: 'THE PALE STATION', world: 'moon', time: 125, diff: 5.5, boss: 'robodaisy', reward: 'spacehelm', rewardCat: 'hat',
+    pool: { bolt: 7, tank: 3, saw: 3, drone: 4, boom: 3 } },
+  { n: 10, name: 'THE MOTHERSHIP', world: 'ship', time: 135, diff: 6.3, boss: 'ultra', reward: 'cosmic', rewardCat: 'skin',
+    pool: { bolt: 5, boom: 4, goo: 3, tank: 4, saw: 4, drone: 5 } },
 );
 // each chapter: its levels, map look (sea + island colours) and the cutscenes around it
 const CHAPTERS = [
@@ -156,203 +146,9 @@ function drawMothership(x, y, t, sc = 1) {
   ctx.globalAlpha = 0.35; pellipse(x - 6 * s, y - 15 * s, 6 * s, 3 * s, '#ffffff'); ctx.globalAlpha = 1;
   if (s >= 1) text('HONK', x + 36 * s, y - 2 * s, '#ffd23f', s, 1, null);
 }
-function drawBeam(x, y0, y1, t, w = 30) {
-  ctx.globalAlpha = 0.28 + Math.sin(t * 10) * 0.06; ctx.fillStyle = '#fff3b0';
-  ctx.beginPath(); ctx.moveTo(x - 6, y0); ctx.lineTo(x + 6, y0); ctx.lineTo(x + w, y1); ctx.lineTo(x - w, y1); ctx.closePath(); ctx.fill();
-  ctx.globalAlpha = 1;
-}
-function drawNote(x, y, col = '#ffd23f') { drawSprX(col === '#ffd23f' ? PROJ_ART.gnote : ART.note, x, y); }
-function drawParty(gy, T) {
-  // bunting across the top and a few balloons
-  const cols = ['#e8343b', '#ffd23f', '#5ec8ff', '#51cf66', '#ff6fae'];
-  pline(0, 22, W, 30, '#5c3416');
-  for (let i = 0; i < W / 14; i++) {
-    const x = i * 14, y = 22 + (x / W) * 8;
-    ctx.fillStyle = cols[i % cols.length]; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10, y); ctx.lineTo(x + 5, y + 8); ctx.closePath(); ctx.fill();
-  }
-  [[0.12, 0], [0.88, 1], [0.95, 2]].forEach(([fx, i]) => drawSprX(DECO_ART.balloon, W * fx, gy + 6 - Math.sin(T * 2 + i) * 3, { ay: 1 }));
-}
-function drawShipInterior(T) {
-  ctx.fillStyle = '#0c0a1a'; ctx.fillRect(0, 0, W, H);
-  const gy = Math.floor(H * 0.58);
-  for (let i = 0; i < 6; i++) { // round windows with stars
-    const x = W * (0.1 + i * 0.16), y = gy * 0.45;
-    pcirc(x, y, 13, '#5d6577'); pcirc(x, y, 11, '#120c1f');
-    ctx.fillStyle = '#fff8e7'; for (let k = 0; k < 3; k++) ctx.fillRect(Math.round(x - 7 + ((k * 37 + i * 13 + T * 6) % 14)), Math.round(y - 5 + k * 4), 1, 1);
-  }
-  if (!drawShipInterior.pat) drawShipInterior.pat = ctx.createPattern(groundTile('ship'), 'repeat');
-  ctx.fillStyle = drawShipInterior.pat; ctx.fillRect(0, gy, W, H - gy);
-  drawSpr(DECO_ART.console, W * 0.07, gy - 2); drawSpr(DECO_ART.vat, W * 0.94, gy + 2);
-  return gy;
-}
-// golden notes flying from (x0,y0) to (x1,y1)
-function noteStream(x0, y0, x1, y1, t, n = 6) {
-  for (let i = 0; i < n; i++) {
-    const k = ((t * 0.8 + i / n) % 1);
-    drawNote(lerp(x0, x1, k) + Math.sin(k * 9 + i) * 6, lerp(y0, y1, k) - Math.sin(k * Math.PI) * 14);
-  }
-}
 
-// ---------------------------------------------------------------- chapter 2 intro: the stolen quack
-const INTRO2_BEATS = [
-  { dur: 3, say: ['narr', 'ONE WEEK LATER, PUDDLE POND THROWS A BIG PARTY...'],
-    enter() { Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawParty(gy, T);
-      drawDaisy(W * 0.56, gy + 34 - Math.abs(Math.sin(T * 6)) * 3, { t: T, frame: Math.floor(T * 6) % 2 });
-      const k = Ease.outCubic(Math.min(1, t / 2.6));
-      drawHeroes(cs, lerp(-30, W * 0.32, k), gy + 38, T, k < 1, 'right');
-    } },
-  { dur: 2.8, say: ['daisy', 'THANK YOU, HEROES! THIS GOLDEN QUACK IS FOR YOU!'],
-    enter() { sfx.quack(1.6); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawParty(gy, T);
-      const dx = W * 0.56, dy = gy + 34;
-      drawDaisy(dx, dy - Math.abs(Math.sin(T * 8)) * 3, { t: T, frame: 1 });
-      for (let i = 0; i < 4; i++) { const k = (T * 0.6 + i / 4) % 1; drawNote(dx + Math.sin(k * 8 + i) * 14, dy - 40 - k * 50); }
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right');
-    } },
-  { dur: 2.2, say: ['narr', '...WHOOOMP.'],
-    enter(cs) { cs.shake = 5; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, Math.min(0.5, t * 0.5));
-      drawParty(gy, T);
-      ctx.globalAlpha = Math.min(0.5, t * 0.4); pellipse(W * 0.56, gy + 30, 30 + t * 50, 8 + t * 10, '#000000'); ctx.globalAlpha = 1;
-      drawDaisy(W * 0.56, gy + 34, { t: T });
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right', t > 0.8 ? '!' : '');
-    } },
-  { dur: 2.8, say: ['honk', "HONK HONK! SURPRISE! I DON'T NEED THE PRINCESS THIS TIME... ONLY HER VOICE!"],
-    enter() { Music.play('boss'); sfx.honk(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.5);
-      drawParty(gy, T);
-      drawMothership(W * 0.56, lerp(-50, H * 0.2, Ease.outCubic(Math.min(1, t / 1.6))), T);
-      drawDaisy(W * 0.56, gy + 34, { t: T });
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right', '!');
-    } },
-  { dur: 2.8, say: ['daisy', 'QUA... *CROAK*?! MY QUACK!'],
-    enter(cs) { cs.shake = 2; sfx.warn(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.5);
-      const sy = H * 0.2;
-      drawBeam(W * 0.56, sy + 14, gy + 40, T);
-      noteStream(W * 0.56, gy + 10, W * 0.56, sy + 10, T, 7);
-      drawMothership(W * 0.56, sy, T);
-      drawDaisy(W * 0.56, gy + 34 - Math.abs(Math.sin(T * 14)) * 2, { t: T, blink: true });
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right', '!!', true);
-    } },
-  { dur: 2.8, say: ['honk', 'WITH THE GOLDEN QUACK, MY MOTHERSHIP WILL BE UNSTOPPABLE! TOODLES! HONK HONK!'],
-    enter() { sfx.honk(0.9); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.4);
-      const k = Ease.inCubic(Math.min(1, t / 2.4));
-      drawMothership(W * 0.56 + k * W * 0.3, H * 0.2 - k * (H * 0.2 + 60), T, 1 - k * 0.5);
-      for (let i = 0; i < 4; i++) {
-        const x = W * (0.66 + i * 0.08), y = gy + 22 + (i % 2) * 14, ap = t - i * 0.3;
-        if (ap > 0) drawSprX(enemySprite('bolt', Math.floor(T * 8) % 2, WORLD_THEME.beach.tint), x, y, { ay: 1, sy: Math.min(1, ap * 3) });
-      }
-      drawDaisy(W * 0.5, gy + 34, { t: T });
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right', '!!');
-    } },
-  { dur: 2.4, say: ['duck', "WE'LL GET YOUR QUACK BACK, DAISY! AFTER THAT SHIP!"],
-    enter(cs) { Music.play('battle'); sfx.quack(); cs.burst(W * 0.32, H * 0.75, ['#ffd23f', '#fff8e7'], 16, 70); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.2);
-      for (let i = 0; i < 4; i++) drawSprX(enemySprite('bolt', Math.floor(T * 8) % 2, WORLD_THEME.beach.tint), W * (0.66 + i * 0.08), gy + 22 + (i % 2) * 14, { ay: 1, flip: true });
-      drawDaisy(W * 0.5, gy + 34 - Math.abs(Math.sin(T * 5)) * 2, { t: T });
-      if ((T * 2 | 0) % 2) text('*CROAK*', W * 0.5, gy - 16, C.green, 1, 1, 'outline');
-      drawHeroes(cs, W * 0.32, gy + 38, T, false, 'right', '', false, true);
-    } },
-  { dur: 2.4,
-    enter(cs) { sfx.title(); cs.shake = 4; },
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.5));
-      drawZoomText('CHAPTER 2', W / 2, H * 0.38, lerp(9, 3, k), C.gold);
-      if (t > 0.5) text('GET THE GOLDEN QUACK BACK!', W / 2, H * 0.58, C.white, 1, 1);
-      drawHeroes(cs, W / 2 - 6, H * 0.85, T, true, 'right', '', false, true);
-    } },
-];
 
-// ---------------------------------------------------------------- chapter 2 ending: the quack comes home
-const ENDING2_BEATS = [
-  { dur: 2.6, say: ['narr', "DR. HONK'S ULTRA SUIT FALLS TO PIECES!"],
-    enter(cs) { cs.shake = 5; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawShipInterior(T);
-      drawSprX(enemySprite('ultra', 0, null), W * 0.64, gy + 30, { sc: 2, ay: 1, white: (T * 6 | 0) % 2 === 0 && t < 1 });
-      if (Math.random() < 0.35) cs.burst(W * 0.64 + rand(-16, 16), gy + rand(-10, 20), ['#5a5872', '#ffd23f'], 1, 15, 1.2, -25);
-      drawDaisy(W * 0.38, gy + 40, { t: T, facing: 'right' });
-      drawHeroes(cs, W * 0.24, gy + 44, T, false, 'right');
-    } },
-  { dur: 2.6, say: ['narr', 'THE GOLDEN QUACK IS FREE!'],
-    enter() { sfx.revive(); },
-    draw(cs, t, T) {
-      const gy = drawShipInterior(T);
-      drawSprX(enemySprite('ultra', 0, null), W * 0.64, gy + 30, { sc: 2, ay: 1, alpha: 0.7 });
-      noteStream(W * 0.64, gy, W * 0.38, gy + 10, T, 8);
-      drawDaisy(W * 0.38, gy + 40, { t: T, facing: 'right' });
-      drawHeroes(cs, W * 0.24, gy + 44, T, false, 'right', '!');
-    } },
-  { dur: 2.8, say: ['daisy', 'LA LA LAAA... QUAAACK! MY VOICE IS BACK!'],
-    enter() { sfx.quack(1.7); },
-    draw(cs, t, T) {
-      const gy = drawShipInterior(T);
-      drawSprX(enemySprite('ultra', 0, null), W * 0.64, gy + 30, { sc: 2, ay: 1, alpha: 0.6 });
-      const dx = W * 0.38, dy = gy + 40;
-      for (let i = 0; i < 6; i++) { const a = T * 2 + i / 6 * TAU; drawNote(dx + Math.cos(a) * 22, dy - 20 + Math.sin(a) * 10); }
-      drawDaisy(dx, dy - Math.abs(Math.sin(T * 9)) * 4, { t: T, frame: Math.floor(T * 8) % 2 });
-      drawHeroes(cs, W * 0.24, gy + 44, T, true, 'right');
-    } },
-  { dur: 2.8, say: ['honk', 'HONK... I JUST WANTED SOMEONE TO SING FOR ME...'],
-    draw(cs, t, T) {
-      const gy = drawShipInterior(T);
-      drawSprX(enemySprite('ultra', 0, null), W * 0.72, gy + 30, { sc: 2, ay: 1, alpha: 0.5 });
-      drawHonk(W * 0.6, gy + 42, true, 2, 0);
-      if ((T * 2 | 0) % 2) { ctx.fillStyle = '#5ec8ff'; ctx.fillRect(Math.round(W * 0.6) - 9, gy + 6 + ((T * 20) % 8), 2, 3); }
-      drawDaisy(W * 0.38, gy + 40, { t: T, facing: 'right' });
-      drawHeroes(cs, W * 0.24, gy + 44, T, false, 'right', '?');
-    } },
-  { dur: 2.8, say: ['daisy', 'THEN COME TO OUR PARTY, SILLY GOOSE. EVERYONE IS INVITED!'],
-    enter(cs) { cs.burst(W * 0.45, H * 0.5, ['#ff6fae', '#ffb3d9', '#ff4d6d'], 10, 30, 1, -20); },
-    draw(cs, t, T) {
-      const gy = drawShipInterior(T);
-      drawHonk(W * 0.6, gy + 42 - Math.abs(Math.sin(T * 8)) * 3, true, 2, T);
-      drawDaisy(W * 0.42, gy + 40 - Math.abs(Math.sin(T * 6)) * 2, { t: T, facing: 'right' });
-      drawHeroes(cs, W * 0.24, gy + 44, T, false, 'right');
-    } },
-  { dur: 3.4, say: ['narr', 'AND SO, EVEN DR. HONK LEARNED TO QUACK ALONG.'],
-    enter() { sfx.win(); Music.play('title'); },
-    draw(cs, t, T) {
-      drawSky('#2a1b45', '#ff8c6b', T, false);
-      const gy = Math.floor(H * 0.6);
-      if (!pondPat) pondPat = ctx.createPattern(groundTile('pond'), 'repeat');
-      ctx.fillStyle = pondPat; ctx.fillRect(0, gy, W, H - gy);
-      ctx.fillStyle = 'rgba(42,27,69,0.35)'; ctx.fillRect(0, gy, W, H - gy);
-      drawParty(gy, T);
-      if (Math.random() < 0.07) { const x = rand(W * 0.1, W * 0.9), y = rand(H * 0.12, H * 0.35); cs.burst(x, y, pick([RAINBOW, ['#ffd23f', '#fff8e7'], ['#ff6fae', '#5ec8ff']]), 26, 60, 1.1, 30); tone(rand(300, 600), 0.3, 'triangle', 0.05, 80); }
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.52, gy + 36 - Math.abs(Math.sin(T * 7)) * 4, { t: T, frame: Math.floor(T * 7) % 2 });
-      drawHonk(W * 0.7, gy + 42 - Math.abs(Math.sin(T * 7 + 1)) * 4, (T * 2 | 0) % 2 === 0, 2, T);
-      for (let i = 0; i < 3; i++) { const k = (T * 0.5 + i / 3) % 1; drawNote(W * 0.52 + Math.sin(k * 7 + i) * 18, gy - k * 40); }
-    } },
-  { dur: 4,
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.1) cs.burst(rand(0, W), rand(0, H * 0.5), RAINBOW, 20, 50, 1.2, 30);
-      const k = Ease.outBack(Math.min(1, t / 0.6));
-      drawZoomText('CHAPTER 2 CLEAR!', W / 2, H * 0.3, lerp(10, 3, k), C.gold);
-      if (t > 0.6) text('CHAPTER 3 IS UNLOCKED!', W / 2, H * 0.5, C.white, 1, 1);
-      if (t > 1.0 && cs.paid) { const lw = textW('+1000 COINS REWARD!'); coinIcon(Math.floor(W / 2 - lw / 2 - 6), Math.floor(H * 0.6), T); text('+1000 COINS REWARD!', W / 2 + 4, H * 0.6 + 1, C.gold, 1, 1); }
-      drawHeroes(cs, W / 2 - 30, H * 0.88, T, true, 'down');
-      drawDaisy(W / 2 + 14, H * 0.88 - Math.abs(Math.sin(T * 7)) * 3, { t: T });
-      drawHonk(W / 2 + 46, H * 0.88 + 2 - Math.abs(Math.sin(T * 7 + 1)) * 3, false, 2, T);
-    } },
-];
 
-Object.assign(CUTSCENES, { intro2: INTRO2_BEATS, ending2: ENDING2_BEATS });
 
 // ================================================================ translations for chapter 2
 addPhrases([

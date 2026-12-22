@@ -157,12 +157,12 @@ Object.assign(PROJ_ART, {
   cogshot: spr(['m.m', '.y.', 'm.m'], { m: '#8b8aa0', y: '#ffd23f' }),
 });
 Object.assign(BOSSES, {
-  golem: { name: 'LAVA GOLEM', hp: 3000, spd: 22, dmg: 24, r: 16, sc: 2, attacks: ['jump', 'missiles', 'ring', 'summon'], summon: ['bolt', 'boom', 'turret'], col: '#ff6b1a', bullet: 'ember', heavy: 0.02 },
-  worm: { name: 'DUNE DRILLER', hp: 3000, spd: 30, dmg: 26, r: 15, sc: 2, attacks: ['burrow', 'volley', 'burrow', 'summon', 'ring'], summon: ['bolt', 'spiderling'], col: '#c98a4a', bullet: 'pebble' },
-  gummy: { name: 'GUMMY KING', hp: 3400, spd: 26, dmg: 26, r: 15, sc: 2, attacks: ['jump', 'spiral', 'summon', 'charge'], summon: ['goo', 'minigoo', 'goo'], col: '#ff6fae', bullet: 'gumdrop', fx: 'goo' },
-  spider: { name: 'CRYSTAL QUEEN', hp: 3500, spd: 34, dmg: 26, r: 15, sc: 2, attacks: ['spiral', 'charge', 'summon', 'volley'], summon: ['spiderling', 'spiderling', 'drone'], col: '#9fe8ff', bullet: 'crystalshot' },
+  golem: { name: 'THE ASH COLOSSUS', hp: 3000, spd: 22, dmg: 24, r: 16, sc: 2, attacks: ['jump', 'missiles', 'ring', 'summon'], summon: ['bolt', 'boom', 'turret'], col: '#ff6b1a', bullet: 'ember', heavy: 0.02 },
+  worm: { name: 'THE BURROWER', hp: 3000, spd: 30, dmg: 26, r: 15, sc: 2, attacks: ['burrow', 'volley', 'burrow', 'summon', 'ring'], summon: ['bolt', 'spiderling'], col: '#c98a4a', bullet: 'pebble' },
+  gummy: { name: 'THE GLUTTON', hp: 3400, spd: 26, dmg: 26, r: 15, sc: 2, attacks: ['jump', 'spiral', 'summon', 'charge'], summon: ['goo', 'minigoo', 'goo'], col: '#ff6fae', bullet: 'gumdrop', fx: 'goo' },
+  spider: { name: 'THE GLASS WEAVER', hp: 3500, spd: 34, dmg: 26, r: 15, sc: 2, attacks: ['spiral', 'charge', 'summon', 'volley'], summon: ['spiderling', 'spiderling', 'drone'], col: '#9fe8ff', bullet: 'crystalshot' },
   clank: { name: 'KING CLANK', hp: 4400, spd: 26, dmg: 30, r: 17, sc: 2, attacks: ['ring', 'spiral', 'missiles', 'charge', 'summon', 'volley', 'jump'],
-    summon: ['bolt', 'tank', 'saw', 'turret', 'spiderling'], col: '#ffd23f', bullet: 'cogshot', final: true, rage: 'KING CLANK GOES BERSERK!', summonText: 'CLANK! ROBOTS, ATTACK!' },
+    summon: ['bolt', 'tank', 'saw', 'turret', 'spiderling'], col: '#ffd23f', bullet: 'cogshot', final: true },
 });
 BOSS_ORDER.push('golem', 'worm', 'gummy', 'spider', 'clank');
 
@@ -181,221 +181,25 @@ COSMETICS.hat.push({ id: 'firehelm', name: 'FIRE HELMET', rarity: 'rare', story:
 
 // ================================================================ levels 11-15
 LEVELS.push(
-  { n: 11, name: 'LAVA FIELDS', world: 'volcano', time: 135, diff: 6.3, boss: 'golem', reward: 'firehelm', rewardCat: 'hat',
-    pool: { bolt: 7, boom: 5, tank: 3, turret: 2, saw: 3 },
-    intro: [['clank', 'MY LAVA GOLEM GUARDS THE VOLCANO! TURN BACK, LITTLE DUCKS!'], ['daisy', 'LA LA! WE ARE NOT SCARED OF A HOT ROCK!']],
-    outro: [['honk', 'HONK! HELP! THEY ARE CARRYING ME INTO THE DESERT!']] },
-  { n: 12, name: 'DUSTY DUNES', world: 'desert', time: 135, diff: 6.5, boss: 'worm', reward: 'sawblade',
-    pool: { bolt: 6, spiderling: 5, boom: 3, drone: 3, turret: 2 },
-    intro: [['clank', 'THE DUNE DRILLER LIVES UNDER THE SAND. YOU WILL NEVER SEE IT COMING!'], ['duck', 'WATCH THE SAND... IF IT MOVES, SHOOT IT! QUACK!']],
-    outro: [['daisy', 'LOOK, BREAD CRUMBS! HONK LEFT US A TRAIL!']] },
-  { n: 13, name: 'CANDY FACTORY', world: 'candy', time: 140, diff: 6.7, boss: 'gummy', reward: 'gummy', rewardCat: 'skin',
-    pool: { goo: 6, bolt: 5, spiderling: 4, drone: 3, saw: 2 },
-    intro: [['clank', 'I TURNED THE SWEET SHOP INTO A FACTORY! THE GUMMY KING IS MY BEST WORKER!'], ['duck', 'MMM, CANDY... NO! FOCUS! QUACK!']],
-    outro: [['honk', 'HONK! I CAN HEAR YOU! THEY PUT ME IN THE CRYSTAL CAVES! HURRY!']] },
-  { n: 14, name: 'CRYSTAL CAVES', world: 'crystal', time: 140, diff: 6.9, boss: 'spider', reward: 'crystalcrown', rewardCat: 'hat',
-    pool: { spiderling: 7, bolt: 3, drone: 4, turret: 2, tank: 2, saw: 3 },
-    intro: [['clank', 'MY CRYSTAL QUEEN SPINS WEBS OF LASERS. NOBODY ESCAPES!'], ['daisy', 'THEN WE WILL JUST CUT THROUGH THEM!']],
-    outro: [['clank', 'ENOUGH! COME TO MY CASTLE AND FACE THE KING! CLANK!']] },
-  { n: 15, name: 'CLANK CASTLE', world: 'castle', time: 150, diff: 7.2, boss: 'clank', reward: 'clanky', rewardCat: 'skin',
-    pool: { bolt: 7, tank: 3, saw: 3, turret: 2, spiderling: 4, drone: 3, boom: 3 },
-    intro: [['clank', 'I AM BUILT FROM EVERY ROBOT YOU EVER BEAT! I AM UNBEATABLE!'], ['honk', 'HONK! HIT HIM IN THE GEARS!'], ['duck', 'QUAAACK! FOR THE BAKERY!']],
-    outro: [] },
+  { n: 11, name: 'THE BURNING FIELDS', world: 'volcano', time: 135, diff: 6.3, boss: 'golem', reward: 'firehelm', rewardCat: 'hat',
+    pool: { bolt: 7, boom: 5, tank: 3, turret: 2, saw: 3 } },
+  { n: 12, name: 'THE BONE DUNES', world: 'desert', time: 135, diff: 6.5, boss: 'worm', reward: 'sawblade',
+    pool: { bolt: 6, spiderling: 5, boom: 3, drone: 3, turret: 2 } },
+  { n: 13, name: 'THE SWEETWORKS', world: 'candy', time: 140, diff: 6.7, boss: 'gummy', reward: 'gummy', rewardCat: 'skin',
+    pool: { goo: 6, bolt: 5, spiderling: 4, drone: 3, saw: 2 } },
+  { n: 14, name: 'THE GLASS CAVES', world: 'crystal', time: 140, diff: 6.9, boss: 'spider', reward: 'crystalcrown', rewardCat: 'hat',
+    pool: { spiderling: 7, bolt: 3, drone: 4, turret: 2, tank: 2, saw: 3 } },
+  { n: 15, name: 'CASTLE CLANK', world: 'castle', time: 150, diff: 7.2, boss: 'clank', reward: 'clanky', rewardCat: 'skin',
+    pool: { bolt: 7, tank: 3, saw: 3, turret: 2, spiderling: 4, drone: 3, boom: 3 } },
 );
 CHAPTERS.push({ n: 3, from: 11, to: 15, title: 'CHAPTER 3 - SAVE DR. HONK!', sea: 'volcano', isle: ['#2a2228', '#55454c'], intro: 'intro3', ending: 'ending3' });
 ENDING_PAY.ending3 = 1500;
 
 // ================================================================ King Clank in dialog boxes
-SPEAKERS.clank = { name: 'KING CLANK', col: '#ffd23f' };
-VOICES.clank = 120;
 PORTRAITS.clank = (x, y, t, bob) => drawSprX(enemySprite('clank', 0, null), x + 16, y + 38 - bob, { sc: 2, ay: 1 });
 
-// ================================================================ cutscene props
-function drawClank(x, y, t, walking = false, sc = 2, alpha = 1) {
-  drawSprX(enemySprite('clank', walking ? Math.floor(t * 4) % 2 : 0, null), x, y - (walking ? Math.abs(Math.sin(t * 8)) * 2 : 0), { sc, ay: 1, alpha });
-}
-function drawBakery(x, gy, T) {
-  // a little stall with a striped awning and bread on the counter
-  panel(x - 22, gy + 8, 44, 18, '#a0642d', OUT, '#c98a4a', false);
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? '#fff8e7' : '#e8343b'; ctx.fillRect(x - 24 + i * 8, gy - 6, 8, 6); }
-  ctx.fillStyle = OUT; ctx.fillRect(x - 24, gy, 48, 1);
-  ctx.fillStyle = '#5c3416'; ctx.fillRect(x - 22, gy, 2, 9); ctx.fillRect(x + 20, gy, 2, 9);
-  for (let i = 0; i < 3; i++) drawSpr(ART.bread, x - 12 + i * 10, gy + 7);
-  text('BAKERY', x, gy - 14, '#ffd23f', 1, 1, 'outline');
-}
-let castlePat = null;
-function drawCastleScene(T) {
-  ctx.fillStyle = '#1b1325'; ctx.fillRect(0, 0, W, H);
-  const gy = Math.floor(H * 0.58);
-  for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#2b2438' : '#251f33'; ctx.fillRect(i * W / 7, 0, W / 7 + 1, gy); }
-  for (let i = 0; i < 4; i++) { const x = W * (0.12 + i * 0.25); drawSpr(DECO_ART.torch, x, gy * 0.55); pcirc(x, gy * 0.55 - 4, 6 + Math.sin(T * 9 + i), 'rgba(255,140,26,0.18)'); }
-  if (!castlePat) castlePat = ctx.createPattern(groundTile('castle'), 'repeat');
-  ctx.fillStyle = castlePat; ctx.fillRect(0, gy, W, H - gy);
-  return gy;
-}
 
-// ---------------------------------------------------------------- chapter 3 intro: King Clank takes Dr. Honk
-const INTRO3_BEATS = [
-  { dur: 3, say: ['narr', 'A MONTH LATER, DR. HONK OPENED A BAKERY AT PUDDLE POND...'],
-    enter() { Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T);
-      drawHonk(W * 0.6 + 2, gy + 10, true, 1, T);
-      const k = Ease.outCubic(Math.min(1, t / 2.6));
-      drawHeroes(cs, lerp(-30, W * 0.3, k), gy + 38, T, k < 1, 'right');
-    } },
-  { dur: 2.8, say: ['honk', 'HONK! FRESH BREAD FOR EVERYONE! NO ROBOTS, JUST BUNS!'],
-    enter() { sfx.honk(1.3); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T);
-      drawBakery(W * 0.6, gy, T);
-      drawHonk(W * 0.6 + 2, gy + 10, true, 1, T * 2);
-      for (let i = 0; i < 3; i++) { const k = (T * 0.8 + i / 3) % 1; drawSprX(ART.bread, lerp(W * 0.6, W * 0.33, k), gy + 10 - Math.sin(k * Math.PI) * 30, { rot: k * 9 }); }
-      drawDaisy(W * 0.45, gy + 36, { t: T });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right');
-    } },
-  { dur: 2.4, say: ['narr', '...CLANK. CLANK. CLANK.'],
-    enter(cs) { cs.shake = 2; sfx.clank(); },
-    tick(cs, t, dt) { if (Math.floor(t / 0.7) !== Math.floor((t - dt) / 0.7)) { cs.shake = 3; sfx.clank(); sfx.boom(); } },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, Math.min(0.45, t * 0.3));
-      drawBakery(W * 0.6, gy, T);
-      drawHonk(W * 0.6 + 2, gy + 10, true, 1, 0);
-      drawDaisy(W * 0.45, gy + 36, { t: T });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', t > 0.8 ? '?' : '');
-    } },
-  { dur: 3, say: ['clank', 'THE OLD BOSS WENT SOFT. NOW I, KING CLANK, RULE THE ROBOTS!'],
-    enter() { Music.play('boss'); sfx.bossIntro(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.45);
-      drawBakery(W * 0.6, gy, T);
-      const k = Ease.outCubic(Math.min(1, t / 1.8));
-      drawClank(lerp(W + 40, W * 0.82, k), gy + 44, T, k < 1);
-      drawHonk(W * 0.6 + 2, gy + 10, true, 1, 0);
-      drawDaisy(W * 0.45, gy + 36, { t: T, blink: true });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!', true);
-    } },
-  { dur: 2.6, say: ['honk', 'HONK?! HE IS BUILT FROM ALL MY OLD SCRAP!'],
-    enter() { sfx.honk(0.9); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.45);
-      drawBakery(W * 0.6, gy, T);
-      drawClank(W * 0.82, gy + 44, T);
-      drawHonk(W * 0.6 + 2, gy + 10 - Math.abs(Math.sin(T * 14)) * 2, false, 1, 0);
-      drawDaisy(W * 0.45, gy + 36, { t: T });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!', true);
-    } },
-  { dur: 3.2, say: ['clank', 'NO MORE BREAD! THE WHOLE WORLD WILL BE ONE BIG FACTORY! AND YOU COME WITH ME, HONK!'],
-    enter(cs) { cs.shake = 3; sfx.warn(); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.45);
-      drawBakery(W * 0.6, gy, T);
-      const k = Ease.inOutSine(Math.min(1, t / 1.2)), out = Ease.inCubic(clamp((t - 1.6) / 1.4, 0, 1));
-      const cx = W * 0.82 + out * W * 0.4;
-      drawClank(cx, gy + 44, T, out > 0);
-      drawClaw(lerp(cx - 14, W * 0.62, k * (1 - out) + out * 0), gy - 30, lerp(gy - 10, gy - 4, k), k < 0.9);
-      const hx = out > 0 ? cx - 14 : lerp(W * 0.6 + 2, W * 0.62, k), hy = out > 0 ? gy - 2 : gy + 10 - k * 6;
-      drawHonk(hx, hy, false, 1, T * 3);
-      drawDaisy(W * 0.45, gy + 36, { t: T });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!!', true);
-    } },
-  { dur: 2.6, say: ['daisy', 'THEY TOOK OUR BAKER! DUCKS, AFTER THEM!'],
-    enter(cs) { Music.play('battle'); sfx.quack(1.4); cs.burst(W * 0.32, H * 0.75, ['#ffd23f', '#fff8e7'], 16, 70); },
-    draw(cs, t, T) {
-      const gy = drawPondScene(T, 0.2);
-      drawBakery(W * 0.6, gy, T);
-      drawDaisy(W * 0.45, gy + 36 - Math.abs(Math.sin(T * 6)) * 3, { t: T, frame: Math.floor(T * 6) % 2 });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '', false, true);
-    } },
-  { dur: 2.4,
-    enter(cs) { sfx.title(); cs.shake = 4; },
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.5));
-      drawZoomText('CHAPTER 3', W / 2, H * 0.38, lerp(9, 3, k), C.gold);
-      if (t > 0.5) text('SAVE DR. HONK!', W / 2, H * 0.58, C.white, 1, 1);
-      drawHeroes(cs, W / 2 - 6, H * 0.85, T, true, 'right', '', false, true);
-    } },
-];
 
-// ---------------------------------------------------------------- chapter 3 ending: robots learn to bake
-const ENDING3_BEATS = [
-  { dur: 2.6, say: ['narr', 'KING CLANK CRASHES DOWN IN A HEAP OF BOLTS!'],
-    enter(cs) { cs.shake = 6; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawCastleScene(T);
-      drawSprX(enemySprite('clank', 0, null), W * 0.66, gy + 40, { sc: 2, ay: 1, white: (T * 6 | 0) % 2 === 0 && t < 1, rot: Math.min(0.5, t * 0.3) });
-      if (Math.random() < 0.4) cs.burst(W * 0.66 + rand(-18, 18), gy + rand(-6, 24), ['#8b8aa0', '#ffd23f', '#3d3a52'], 1, 20, 1.2, -25);
-      drawCage(W * 0.88, gy + 40);
-      drawHonk(W * 0.88, gy + 36, true, 1, 0);
-      drawHeroes(cs, W * 0.26, gy + 44, T, false, 'right');
-    } },
-  { dur: 2.8, say: ['narr', 'OUT POP DOZENS OF TINY BOLT BOTS...'],
-    enter() { sfx.pop(); },
-    draw(cs, t, T) {
-      const gy = drawCastleScene(T);
-      for (let i = 0; i < 9; i++) {
-        const ap = t - i * 0.15; if (ap <= 0) continue;
-        const x = W * 0.66 + Math.cos(i * 2.4) * (10 + ap * 14), y = gy + 34 + Math.sin(i * 1.7) * 8;
-        drawSprX(enemySprite('bolt', Math.floor(T * 8 + i) % 2, null), x, y - Math.abs(Math.sin(T * 7 + i)) * 4, { ay: 1, flip: i % 2 === 0 });
-      }
-      drawCage(W * 0.88, gy + 40);
-      drawHonk(W * 0.88, gy + 36, true, 1, 0);
-      drawHeroes(cs, W * 0.26, gy + 44, T, false, 'right', '?');
-    } },
-  { dur: 3, say: ['clank', '...BEEP? WE JUST WANTED SOMEBODY TO TELL US WHAT TO DO.'],
-    draw(cs, t, T) {
-      const gy = drawCastleScene(T);
-      for (let i = 0; i < 9; i++) drawSprX(enemySprite('bolt', 0, null), W * 0.56 + (i % 5) * 12, gy + 30 + Math.floor(i / 5) * 12, { ay: 1, flip: true });
-      drawCage(W * 0.88, gy + 40);
-      drawHonk(W * 0.88, gy + 36, true, 1, 0);
-      drawHeroes(cs, W * 0.26, gy + 44, T, false, 'right');
-    } },
-  { dur: 3, say: ['honk', 'HONK! THEN COME HELP AT MY BAKERY! I NEED LOTS OF HANDS... OR CLAWS!'],
-    enter(cs) { sfx.revive(); cs.burst(W * 0.88, H * 0.5, ['#ffd23f', '#fff8e7'], 14, 60); },
-    draw(cs, t, T) {
-      const gy = drawCastleScene(T);
-      for (let i = 0; i < 9; i++) drawSprX(enemySprite('bolt', Math.floor(T * 8 + i) % 2, null), W * 0.56 + (i % 5) * 12, gy + 30 + Math.floor(i / 5) * 12 - Math.abs(Math.sin(T * 9 + i)) * 3, { ay: 1, flip: true });
-      drawCage(W * 0.88, gy + 40, Math.min(60, t * 50));
-      drawHonk(W * 0.86, gy + 42 - Math.abs(Math.sin(T * 8)) * 3, true, 2, T);
-      drawHeroes(cs, W * 0.26, gy + 44, T, true, 'right');
-    } },
-  { dur: 3.4, say: ['narr', 'AND SO THE ROBOTS LEARNED TO BAKE BREAD. THE BEST BREAD IN DUCKLAND.'],
-    enter() { sfx.win(); Music.play('title'); },
-    draw(cs, t, T) {
-      drawSky('#2a1b45', '#ff8c6b', T, false);
-      const gy = Math.floor(H * 0.6);
-      if (!pondPat) pondPat = ctx.createPattern(groundTile('pond'), 'repeat');
-      ctx.fillStyle = pondPat; ctx.fillRect(0, gy, W, H - gy);
-      ctx.fillStyle = 'rgba(42,27,69,0.35)'; ctx.fillRect(0, gy, W, H - gy);
-      drawParty(gy, T);
-      drawBakery(W * 0.72, gy, T);
-      drawHonk(W * 0.72 + 2, gy + 10, true, 1, T);
-      for (let i = 0; i < 4; i++) { // bolt bots carrying bread around
-        const k = (T * 0.15 + i / 4) % 1, x = lerp(W * 0.1, W * 0.95, k);
-        drawSprX(enemySprite('bolt', Math.floor(T * 8 + i) % 2, null), x, gy + 26 + (i % 2) * 5, { ay: 1 });
-        drawSpr(ART.bread, x - 2, gy + 12 + (i % 2) * 5);
-      }
-      if (Math.random() < 0.06) { const x = rand(W * 0.1, W * 0.9), y = rand(H * 0.12, H * 0.35); cs.burst(x, y, pick([RAINBOW, ['#ffd23f', '#fff8e7']]), 24, 60, 1.1, 30); tone(rand(300, 600), 0.3, 'triangle', 0.05, 80); }
-      drawHeroes(cs, W * 0.28, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.46, gy + 36 - Math.abs(Math.sin(T * 7)) * 4, { t: T, frame: Math.floor(T * 7) % 2 });
-    } },
-  { dur: 4,
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.1) cs.burst(rand(0, W), rand(0, H * 0.5), RAINBOW, 20, 50, 1.2, 30);
-      const k = Ease.outBack(Math.min(1, t / 0.6));
-      drawZoomText('CHAPTER 3 CLEAR!', W / 2, H * 0.3, lerp(10, 3, k), C.gold);
-      if (t > 0.6) text('CHAPTER 4 IS UNLOCKED!', W / 2, H * 0.5, C.white, 1, 1);
-      if (t > 1.0 && cs.paid) { const lw = textW('+1500 COINS REWARD!'); coinIcon(Math.floor(W / 2 - lw / 2 - 6), Math.floor(H * 0.6), T); text('+1500 COINS REWARD!', W / 2 + 4, H * 0.6 + 1, C.gold, 1, 1); }
-      drawHeroes(cs, W / 2 - 40, H * 0.88, T, true, 'down');
-      drawDaisy(W / 2 + 4, H * 0.88 - Math.abs(Math.sin(T * 7)) * 3, { t: T });
-      drawHonk(W / 2 + 34, H * 0.88 + 2 - Math.abs(Math.sin(T * 7 + 1)) * 3, false, 2, T);
-      drawSprX(enemySprite('bolt', Math.floor(T * 8) % 2, null), W / 2 + 56, H * 0.88 - Math.abs(Math.sin(T * 7 + 2)) * 3, { ay: 1 });
-    } },
-];
-Object.assign(CUTSCENES, { intro3: INTRO3_BEATS, ending3: ENDING3_BEATS });
 
 // ================================================================ translations for chapter 3
 addPhrases([

@@ -115,12 +115,12 @@ Object.assign(PROJ_ART, {
   glow: spr(['.c.', 'cCc', '.c.'], { c: '#7dfff5', C: '#ffffff' }),
 });
 Object.assign(BOSSES, {
-  puffer: { name: 'PUFFER-BOT', hp: 3300, spd: 30, dmg: 26, r: 15, sc: 2, attacks: ['ring', 'charge', 'summon', 'ring', 'volley'], summon: ['bolt', 'goo', 'drone'], col: '#ffd23f', bullet: 'spike' },
-  anchor: { name: 'ANCHOR-BOT', hp: 3500, spd: 26, dmg: 28, r: 15, sc: 2, attacks: ['jump', 'charge', 'missiles', 'ring', 'jump'], summon: ['bolt', 'tank'], col: '#8b8aa0', bullet: 'pebble' },
-  eel: { name: 'EEL-TRON', hp: 3400, spd: 36, dmg: 26, r: 14, sc: 2, attacks: ['spiral', 'charge', 'volley', 'summon', 'warp'], summon: ['spiderling', 'drone'], col: '#5fbf8a', bullet: 'zap' },
-  angler: { name: 'ANGLER-BOT', hp: 3600, spd: 28, dmg: 28, r: 15, sc: 2, attacks: ['warp', 'breath', 'summon', 'spiral', 'warp'], summon: ['goo', 'spiderling', 'drone'], col: '#7dfff5', bullet: 'glow' },
-  kraken: { name: 'KRAKEN-BOT', hp: 4800, spd: 26, dmg: 30, r: 17, sc: 2, attacks: ['ring', 'spiral', 'missiles', 'burrow', 'summon', 'breath', 'charge'],
-    summon: ['bolt', 'goo', 'saw', 'drone', 'tank'], col: '#d97ac9', bullet: 'ink', final: true, rage: 'THE KRAKEN IS FURIOUS!', summonText: 'GLUB GLUB! ATTACK!' },
+  puffer: { name: 'SPINEMAW', hp: 3300, spd: 30, dmg: 26, r: 15, sc: 2, attacks: ['ring', 'charge', 'summon', 'ring', 'volley'], summon: ['bolt', 'goo', 'drone'], col: '#ffd23f', bullet: 'spike' },
+  anchor: { name: 'DEADWEIGHT', hp: 3500, spd: 26, dmg: 28, r: 15, sc: 2, attacks: ['jump', 'charge', 'missiles', 'ring', 'jump'], summon: ['bolt', 'tank'], col: '#8b8aa0', bullet: 'pebble' },
+  eel: { name: 'LIVEWIRE', hp: 3400, spd: 36, dmg: 26, r: 14, sc: 2, attacks: ['spiral', 'charge', 'volley', 'summon', 'warp'], summon: ['spiderling', 'drone'], col: '#5fbf8a', bullet: 'zap' },
+  angler: { name: 'THE LANTERN BELOW', hp: 3600, spd: 28, dmg: 28, r: 15, sc: 2, attacks: ['warp', 'breath', 'summon', 'spiral', 'warp'], summon: ['goo', 'spiderling', 'drone'], col: '#7dfff5', bullet: 'glow' },
+  kraken: { name: 'THE KRAKEN', hp: 4800, spd: 26, dmg: 30, r: 17, sc: 2, attacks: ['ring', 'spiral', 'missiles', 'burrow', 'summon', 'breath', 'charge'],
+    summon: ['bolt', 'goo', 'saw', 'drone', 'tank'], col: '#d97ac9', bullet: 'ink', final: true },
 });
 BOSS_ORDER.push('puffer', 'anchor', 'eel', 'angler', 'kraken');
 
@@ -149,33 +149,21 @@ COSMETICS.halo.push({ id: 'glowfish', name: 'GLOW FISH', rarity: 'epic', story: 
 
 // ================================================================ levels 21-25
 LEVELS.push(
-  { n: 21, name: 'CORAL REEF', world: 'reef', time: 140, diff: 7, boss: 'puffer', reward: 'snorkel', rewardCat: 'hat',
-    pool: { bolt: 8, goo: 3, drone: 3, saw: 3, spiderling: 2 },
-    intro: [['kraken', 'GLUB GLUB! WHO DARES TO SWIM IN MY SEA? PUFFER-BOT, POP THEM!'], ['duck', 'BLUB... I MEAN, QUACK! LET\'S GO!']],
-    outro: [['daisy', 'THE WATER PIPES GO DEEPER... TO THAT OLD SHIPWRECK!']] },
-  { n: 22, name: 'SUNKEN SHIP', world: 'wreck', time: 140, diff: 7.1, boss: 'anchor', reward: 'harpoon',
-    pool: { bolt: 8, boom: 3, tank: 2, saw: 3, drone: 2 },
-    intro: [['kraken', 'MY ANCHOR-BOT WILL DROP ON YOUR HEADS! GLUB!'], ['honk', 'HONK! (THROUGH THE SNORKEL RADIO) THERE IS A HARPOON GUN ON THAT SHIP!']],
-    outro: [['honk', 'HONK! THE PUMPS ARE HIDDEN IN THE KELP FOREST! FOLLOW THE BUBBLES!']] },
-  { n: 23, name: 'KELP FOREST', world: 'kelp', time: 145, diff: 7.2, boss: 'eel', reward: 'mermaid', rewardCat: 'skin',
-    pool: { bolt: 7, spiderling: 3, goo: 3, drone: 3, saw: 3 },
-    intro: [['kraken', 'EEL-TRON IS FULL OF ELECTRICITY! ZZZT, GLUB!'], ['daisy', 'DON\'T TOUCH THE WIGGLY ONE!']],
-    outro: [['daisy', 'IT\'S GETTING DARK DOWN HERE... I SEE A LITTLE LIGHT!']] },
+  { n: 21, name: 'THE DYING REEF', world: 'reef', time: 140, diff: 7, boss: 'puffer', reward: 'snorkel', rewardCat: 'hat',
+    pool: { bolt: 8, goo: 3, drone: 3, saw: 3, spiderling: 2 } },
+  { n: 22, name: 'THE GRAVE OF SHIPS', world: 'wreck', time: 140, diff: 7.1, boss: 'anchor', reward: 'harpoon',
+    pool: { bolt: 8, boom: 3, tank: 2, saw: 3, drone: 2 } },
+  { n: 23, name: 'THE KELP DARK', world: 'kelp', time: 145, diff: 7.2, boss: 'eel', reward: 'mermaid', rewardCat: 'skin',
+    pool: { bolt: 7, spiderling: 3, goo: 3, drone: 3, saw: 3 } },
   { n: 24, name: 'THE ABYSS', world: 'abyss', time: 145, diff: 7.3, boss: 'angler', reward: 'glowfish', rewardCat: 'halo',
-    pool: { bolt: 7, drone: 3, saw: 3, spiderling: 3, tank: 2 },
-    intro: [['duck', 'A FRIENDLY LITTLE LIGHT! HELLO, LIGHT!'], ['kraken', 'GLUB HA HA! THAT IS ANGLER-BOT! IT LOVES DUCKS... FOR DINNER!']],
-    outro: [['kraken', 'ENOUGH! COME DOWN TO ATLANTIS AND FACE THE KRAKEN-BOT! GLUB!']] },
-  { n: 25, name: 'ATLANTIS', world: 'atlantis', time: 150, diff: 7.5, boss: 'kraken', reward: 'deepsea', rewardCat: 'skin',
-    pool: { bolt: 8, goo: 3, drone: 3, saw: 3, tank: 2, spiderling: 2 },
-    intro: [['kraken', 'ALL THE WATER IN DUCKLAND RUNS MY FACTORY! YOU CAN\'T STOP THE TIDE!'], ['daisy', 'WATCH US! GIVE US BACK OUR POND!'], ['duck', 'QUAAACK! DIVE IN!']],
-    outro: [] },
+    pool: { bolt: 7, drone: 3, saw: 3, spiderling: 3, tank: 2 } },
+  { n: 25, name: 'THE DROWNED CITY', world: 'atlantis', time: 150, diff: 7.5, boss: 'kraken', reward: 'deepsea', rewardCat: 'skin',
+    pool: { bolt: 8, goo: 3, drone: 3, saw: 3, tank: 2, spiderling: 2 } },
 );
 CHAPTERS.push({ n: 5, from: 21, to: 25, title: 'CHAPTER 5 - SAVE THE POND!', sea: 'reef', isle: ['#d6c08a', '#f6ead0'], intro: 'intro5', ending: 'ending5' });
 ENDING_PAY.ending5 = 2500;
 
 // ================================================================ the Kraken in dialog boxes
-SPEAKERS.kraken = { name: 'KRAKEN-BOT', col: '#d97ac9' };
-VOICES.kraken = 90;
 PORTRAITS.kraken = (x, y, t, bob) => drawSprX(enemySprite('kraken', Math.floor(t * 3) % 2, null), x + 15, y + 34 - bob, { sc: 2, ay: 1 });
 
 // ================================================================ music
@@ -194,149 +182,8 @@ Object.assign(SONGS, {
   },
 });
 
-// ================================================================ cutscene props
-function drawDryPond(T, water) { // Puddle Pond with only some (or all) of its water
-  const gy = drawPondScene(T);
-  pellipse(W * 0.82, gy + 30, 46, 14, OUT); pellipse(W * 0.82, gy + 30, 45, 13, '#8f6a3a'); pellipse(W * 0.82 - 4, gy + 28, 32, 7, '#a07a4a');
-  if (water > 0) { pellipse(W * 0.82, gy + 30, 45 * water, 13 * water, '#2f6fb3'); pellipse(W * 0.82 - 6 * water, gy + 27, 30 * water, 6 * water, '#4f95d8'); }
-  return gy;
-}
-function drawTentacle(x, y, len, T, col = '#9d3f8f') {
-  for (let i = 0; i < 10; i++) {
-    const k = i / 9, wx = x + Math.sin(T * 3 + k * 4) * 8 * k, wy = y - k * len;
-    pcirc(wx, wy, 6 - k * 4, col);
-    if (i % 2 === 0) pcirc(wx + 2, wy, 1.5 - k, '#d97ac9');
-  }
-}
-let reefPat = null;
-function drawUnderSea(T) {
-  ctx.fillStyle = '#1f6fa8'; ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = 'rgba(220,245,255,0.07)'; const x = (i * 90 + T * 8) % (W + 60) - 30; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 20, 0); ctx.lineTo(x + 60, H); ctx.lineTo(x + 30, H); ctx.fill(); }
-  const gy = Math.floor(H * 0.6);
-  if (!reefPat) reefPat = ctx.createPattern(groundTile('reef'), 'repeat');
-  ctx.fillStyle = reefPat; ctx.fillRect(0, gy, W, H - gy);
-  drawSpr(DECO_ART.bigcoral, W * 0.08, gy); drawSpr(DECO_ART.seaweedtall, W * 0.94, gy - 2); drawSpr(DECO_ART.bigcoral, W * 0.9, gy + 6);
-  for (let i = 0; i < 10; i++) { const k = (T * 0.15 + i * 0.13) % 1; pring((i * 61) % W, H * (1 - k), 1 + (i % 3), 'rgba(220,245,255,0.5)'); }
-  return gy;
-}
 
-// ---------------------------------------------------------------- chapter 5 intro: the pond runs dry
-const INTRO5_BEATS = [
-  { dur: 3, say: ['narr', 'PUDDLE POND, ONE SUNNY MORNING... WAIT. WHERE DID ALL THE WATER GO?!'],
-    enter() { Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, Math.max(0, 0.4 - t * 0.15));
-      const k = Ease.outCubic(Math.min(1, t / 2.6));
-      drawHeroes(cs, lerp(-30, W * 0.3, k), gy + 38, T, k < 1, 'right', t > 2 ? '?' : '');
-      drawDaisy(W * 0.5, gy + 36, { t: T });
-    } },
-  { dur: 2.8, say: ['daisy', 'OUR POND IS EMPTY! SOMETHING IS SUCKING IT AWAY!'],
-    enter() { sfx.quack(1.3); },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, 0);
-      drawTentacle(W * 0.82, gy + 34, 30 + Math.sin(T * 2) * 4, T);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!', true);
-      drawDaisy(W * 0.5, gy + 36 - Math.abs(Math.sin(T * 10)) * 2, { t: T });
-    } },
-  { dur: 3.2, say: ['kraken', 'GLUB GLUB! I AM THE KRAKEN-BOT! I NEED ALL THE WATER IN DUCKLAND FOR MY UNDERSEA FACTORY!'],
-    enter(cs) { Music.play('boss'); sfx.bossIntro(); cs.shake = 3; },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, 0);
-      ctx.fillStyle = 'rgba(20,10,40,0.35)'; ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 3; i++) drawTentacle(W * (0.74 + i * 0.08), gy + 36, 40 + i * 8 + Math.sin(T * 2 + i) * 6, T + i);
-      drawSprX(enemySprite('kraken', Math.floor(T * 3) % 2, null), W * 0.82, gy + 26 - Math.min(1, t) * 14, { sc: 1.5, ay: 1 });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '!!', true);
-      drawDaisy(W * 0.5, gy + 36, { t: T, blink: true });
-    } },
-  { dur: 2.6, say: ['narr', 'AND WITH A HUGE GLUB, IT DIVES DOWN A HOLE IN THE POND...'],
-    enter(cs) { sfx.warp(); cs.shake = 3; },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, 0);
-      const k = Ease.inCubic(Math.min(1, t / 1.6));
-      drawSprX(enemySprite('kraken', 0, null), W * 0.82, gy + 26 + k * 20, { sc: 1.5 * (1 - k * 0.8), ay: 1, alpha: 1 - k });
-      pellipse(W * 0.82, gy + 30, 10, 4, OUT);
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right', '?');
-      drawDaisy(W * 0.5, gy + 36, { t: T });
-    } },
-  { dur: 3, say: ['honk', 'HONK! I MADE SNORKELS FOR EVERYONE! GO DOWN THAT HOLE AND BRING OUR POND BACK!'],
-    enter() { Music.play('ocean'); sfx.honk(1.2); },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, 0);
-      drawHonk(W * 0.66, gy + 40 - Math.abs(Math.sin(T * 6)) * 2, true, 2, T);
-      for (let i = 0; i < 3; i++) drawSprX(HAT_ART.snorkel.front.spr, W * 0.6 - i * 12, gy + 20 - Math.abs(Math.sin(T * 5 + i)) * 4, { sc: 1 });
-      drawHeroes(cs, W * 0.3, gy + 38, T, false, 'right');
-      drawDaisy(W * 0.5, gy + 36, { t: T, hat: 'snorkel' });
-    } },
-  { dur: 2.6, say: ['duck', 'DUCKS LOVE WATER! DIVE, DIVE, DIVE! QUACK!'],
-    enter(cs) { sfx.quack(); cs.burst(W * 0.3, H * 0.75, ['#5ec8ff', '#ffffff'], 18, 70); },
-    draw(cs, t, T) {
-      const gy = drawUnderSea(T);
-      drawHeroes(cs, W * 0.3, gy + 30 - Math.sin(T * 2) * 4, T, true, 'right', '', false, true);
-      drawDaisy(W * 0.46, gy + 28 - Math.sin(T * 2 + 1) * 4, { t: T, hat: 'snorkel' });
-    } },
-  { dur: 2.4,
-    enter(cs) { sfx.title(); cs.shake = 4; },
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      const k = Ease.outBack(Math.min(1, t / 0.5));
-      drawZoomText('CHAPTER 5', W / 2, H * 0.38, lerp(9, 3, k), C.gold);
-      if (t > 0.5) text('SAVE THE POND!', W / 2, H * 0.58, C.white, 1, 1);
-      drawHeroes(cs, W / 2 - 6, H * 0.85, T, true, 'right', '', false, true);
-    } },
-];
 
-// ---------------------------------------------------------------- chapter 5 ending: the water comes home
-const ENDING5_BEATS = [
-  { dur: 2.6, say: ['narr', "THE KRAKEN-BOT'S PUMPS BREAK WITH ONE ENORMOUS GLUB!"],
-    enter(cs) { cs.shake = 6; sfx.bigBoom(); },
-    draw(cs, t, T) {
-      const gy = drawUnderSea(T);
-      drawSprX(enemySprite('kraken', Math.floor(T * 10) % 2, null), W * 0.66, gy + 34, { sc: 2, ay: 1, white: (T * 6 | 0) % 2 === 0 && t < 1 });
-      if (Math.random() < 0.5) cs.burst(W * 0.66 + rand(-16, 16), gy + rand(-6, 24), ['#ffffff', '#9fdcff'], 2, 30, 1.2, -40);
-      drawHeroes(cs, W * 0.24, gy + 36, T, false, 'right');
-      drawDaisy(W * 0.38, gy + 34, { t: T, hat: 'snorkel', facing: 'right' });
-    } },
-  { dur: 3, say: ['kraken', 'GLUB... I ONLY WANTED A BIGGER BATHTUB...'],
-    draw(cs, t, T) {
-      const gy = drawUnderSea(T);
-      drawSprX(enemySprite('kraken', 0, null), W * 0.66, gy + 34, { sc: 1.5, ay: 1 });
-      if ((T * 2 | 0) % 2) { ctx.fillStyle = '#5ec8ff'; ctx.fillRect(Math.round(W * 0.66) - 6, gy + 8 + ((T * 20) % 8), 2, 3); }
-      drawHeroes(cs, W * 0.24, gy + 36, T, false, 'right', '?');
-      drawDaisy(W * 0.38, gy + 34, { t: T, hat: 'snorkel', facing: 'right' });
-    } },
-  { dur: 3, say: ['narr', 'ALL THE WATER RUSHES BACK UP TO PUDDLE POND!'],
-    enter() { sfx.warp(); sfx.revive(); Music.play('title'); },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, Math.min(1, t / 2.4));
-      if (t < 2.4) for (let i = 0; i < 6; i++) { const k = ((t * 1.5 + i / 6) % 1); pcirc(W * 0.82 + Math.sin(i * 2) * 20, gy + 30 - k * 60, 3, 'rgba(126,203,255,0.7)'); }
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.5, gy + 36, { t: T });
-    } },
-  { dur: 3.2, say: ['daisy', 'OUR POND IS BACK! AND LOOK... NOW IT EVEN HAS A FOUNTAIN!'],
-    enter() { sfx.win(); },
-    draw(cs, t, T) {
-      const gy = drawDryPond(T, 1);
-      drawSprX(enemySprite('kraken', Math.floor(T * 3) % 2, null), W * 0.82, gy + 30, { sc: 0.75, ay: 1 });
-      for (let i = 0; i < 8; i++) { const k = ((T * 1.2 + i / 8) % 1), a = -Math.PI / 2 + (i - 3.5) * 0.15; pcirc(W * 0.82 + Math.cos(a) * k * 30, gy + 18 + Math.sin(a) * k * 34 + k * k * 30, 1.5, '#9fdcff'); }
-      drawHonk(W * 0.64, gy + 40 - Math.abs(Math.sin(T * 7)) * 3, true, 2, T);
-      drawHeroes(cs, W * 0.3, gy + 38, T, true, 'right');
-      drawDaisy(W * 0.46, gy + 36 - Math.abs(Math.sin(T * 7)) * 3, { t: T, frame: Math.floor(T * 7) % 2 });
-    } },
-  { dur: 4,
-    draw(cs, t, T) {
-      ctx.fillStyle = OUT; ctx.fillRect(0, 0, W, H);
-      if (Math.random() < 0.1) cs.burst(rand(0, W), rand(0, H * 0.5), RAINBOW, 20, 50, 1.2, 30);
-      const k = Ease.outBack(Math.min(1, t / 0.6));
-      drawZoomText('CHAPTER 5 CLEAR!', W / 2, H * 0.3, lerp(10, 3, k), C.gold);
-      if (t > 0.6) text('CHAPTER 6 IS UNLOCKED!', W / 2, H * 0.5, C.white, 1, 1);
-      if (t > 1.0 && cs.paid) { const lw = textW('+2500 COINS REWARD!'); coinIcon(Math.floor(W / 2 - lw / 2 - 6), Math.floor(H * 0.6), T); text('+2500 COINS REWARD!', W / 2 + 4, H * 0.6 + 1, C.gold, 1, 1); }
-      drawHeroes(cs, W / 2 - 40, H * 0.88, T, true, 'down');
-      drawDaisy(W / 2 + 4, H * 0.88 - Math.abs(Math.sin(T * 7)) * 3, { t: T });
-      drawHonk(W / 2 + 34, H * 0.88 + 2 - Math.abs(Math.sin(T * 7 + 1)) * 3, false, 2, T);
-      drawSprX(enemySprite('kraken', Math.floor(T * 3) % 2, null), W / 2 + 60, H * 0.88 - Math.abs(Math.sin(T * 7 + 2)) * 3, { sc: 0.6, ay: 1 });
-    } },
-];
-Object.assign(CUTSCENES, { intro5: INTRO5_BEATS, ending5: ENDING5_BEATS });
 
 // ================================================================ translations for chapter 5
 addPhrases([
