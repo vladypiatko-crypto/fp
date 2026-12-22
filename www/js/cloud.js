@@ -250,8 +250,8 @@ class BootScene {
   retry() { this.state = 'wait'; Cloud.boot().then(r => this.route(r)).catch(() => this.route('need-net')); }
   update(dt) { this.T += dt; this.ui.update(dt, Input.menu()); }
   draw() {
-    drawChecker(); this.ui.begin();
-    for (let i = 0; i < 3; i++) drawDuck(W / 2 - 16 + i * 16, H / 2 + 6 - Math.abs(Math.sin(this.T * 6 + i)) * 4, { skin: Save.data.loadout[0].skin, facing: 'down', t: this.T, frame: Math.floor(this.T * 8 + i) % 2 });
+    ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, W, H); this.ui.begin(); fog(0, 0, W, H, this.T, '#4a3a5c', 0.3); weather('embers', 0, 0, W, H, this.T);
+    drawDuck(W / 2, H / 2 + 8, { skin: Save.data.loadout[0].skin, hat: Save.data.loadout[0].hat, facing: 'right', t: this.T, frame: Math.floor(this.T * 8) % 2, sc: 2 });
     if (this.state === 'need-net') {
       text('CONNECT TO THE INTERNET', W / 2, H / 2 - 30, C.white, 1, 1, 'outline');
       text('YOU NEED IT ONCE TO MAKE YOUR ACCOUNT', W / 2, H / 2 - 20, C.gray, 1, 1);
@@ -313,7 +313,7 @@ class AccountScene {
 
 // ================================================================ banned: nothing to do but wait for the admin
 class BannedScene {
-  constructor() { this.T = 0; Music.play('calm'); }
+  constructor() { this.T = 0; Music.play('saga'); }
   update(dt) { this.T += dt; }
   draw() {
     ctx.fillStyle = '#140d1f'; ctx.fillRect(0, 0, W, H);

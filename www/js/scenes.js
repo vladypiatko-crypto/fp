@@ -303,24 +303,25 @@ class TitleScene {
   drawSettings() {
     ctx.fillStyle = 'rgba(15,10,26,0.7)'; ctx.fillRect(0, 0, W, H);
     const k = Ease.outBack(Math.min(1, this.modalT / 0.3));
-    const rowH = Math.min(18, Math.floor((H - 70) / 7));
-    const pw = Math.min(W - 20, 200), ph = 50 + rowH * 7, px = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 30);
+    const rowH = Math.min(18, Math.floor((H - 62) / 9));
+    const pw = Math.min(W - 20, 200), ph = 50 + rowH * 9, px = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 30);
     panel(px, py, pw, ph, C.uiD, OUT, C.uiL);
     text('SETTINGS', W / 2, py + 7, C.gold, 2, 1, 'outline');
     const ui = this.modalUI; ui.begin();
     const st = Save.data.settings;
-    [['shake', 'SCREEN SHAKE'], ['flash', 'IMPACT FLASH'], ['music', 'MUSIC'], ['vibe', 'VIBRATION']].forEach(([key, label], i) => {
-      const on = st[key];
+    [['shake', 'SCREEN SHAKE'], ['flash', 'IMPACT FLASH'], ['music', 'MUSIC'], ['vibe', 'VIBRATION'], ['fx', 'VISUAL EFFECTS']].forEach(([key, label], i) => {
+      const on = st[key] !== false;
       drawButton(ui, 'set_' + key, px + 10, py + 26 + i * rowH, pw - 20, rowH - 3, fmt('{0}: {1}', label, on ? 'ON' : 'OFF'),
         { def: i === 0, col: on ? C.ui : '#2a2535', tcol: on ? C.white : C.gray,
           on: () => { st[key] = !st[key]; Save.write(); if (key === 'music' && AU.musicBus) AU.musicBus.gain.value = st.music ? 0.42 : 0; } });
     });
     // language: ENGLISH > DEUTSCH > РУССКИЙ > QUACK
-    drawButton(ui, 'set_lang', px + 10, py + 26 + 4 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'LANGUAGE', keep(langName())), {
+    drawButton(ui, 'set_lang', px + 10, py + 26 + 5 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'LANGUAGE', keep(langName())), {
       on: () => { const i = LANGS.findIndex(l => l[0] === LANG), next = LANGS[(i + 1) % LANGS.length][0]; st.lang = next; Save.write(); setLang(next); } });
-    drawButton(ui, 'set_name', px + 10, py + 26 + 5 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'NAME', keep(Save.data.name + (Save.data.account ? '  (' + Save.data.account.username + ')' : ''))), { on: () => Scenes.push(new NameScene()) });
+    drawButton(ui, 'set_name', px + 10, py + 26 + 6 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'NAME', keep(Save.data.name + (Save.data.account ? '  (' + Save.data.account.username + ')' : ''))), { on: () => Scenes.push(new NameScene()) });
     // check for a new build right now (and say what happened)
-    drawButton(ui, 'set_upd', px + 10, py + 26 + 6 * rowH, pw - 20, rowH - 3, this.updNote === '...' ? 'CHECKING...' : 'CHECK FOR UPDATES', { col: '#1f5c3a',
+    drawButton(ui, 'set_intro', px + 10, py + 26 + 7 * rowH, pw - 20, rowH - 3, 'WATCH THE INTRO', { col: '#5c3416', on: () => { this.modal = null; watchIntro(); } });
+    drawButton(ui, 'set_upd', px + 10, py + 26 + 8 * rowH, pw - 20, rowH - 3, this.updNote === '...' ? 'CHECKING...' : 'CHECK FOR UPDATES', { col: '#1f5c3a',
       on: () => { if (this.updNote === '...') return; this.updNote = '...'; checkNow(msg => { this.updNote = msg; this.updT = 4; }); } });
     if (this.updNote && this.updNote !== '...' && (this.updT -= 1 / 60) > 0) text(this.updNote, W / 2, py + ph + 4, C.gold, 1, 1, 'outline');
     drawButton(ui, 'set_back', Math.floor(W / 2 - 30), py + ph - 20, 60, 13, 'BACK', { on: () => { this.modal = null; } });
@@ -418,7 +419,7 @@ class MapScene {
     this.sel = this.maxSel();
     this.from = this.sel; this.moveT = 1; this.flip = 0;
     this.page = chapterOf(this.sel + 1) - 1;
-    Music.play('calm');
+    Music.play('saga');
   }
   maxSel() { return Math.min(Save.data.story.reached, LEVELS.length) - 1; }
   pageOpen(p) { return this.maxSel() >= CHAPTERS[p].from - 1; }
@@ -452,11 +453,24 @@ class MapScene {
   play() {
     const lv = LEVELS[this.sel];
     Trans.go(() => {
-      const start = () => Scenes.set(new GameScene({ mode: 'story', level: lv, np: this.np }));
+      const start = () => Scenes.set(new GameScene({ mode: 'story', level: lv, np: this.np, hard: Save.data.hard || 0 }));
       // the first level of a later chapter opens with that chapter's intro (once)
       const ch = CHAPTERS.find(c => c.from === lv.n && c.n > 1);
       if (ch && !Save.data[ch.intro + 'Seen']) { Save.data[ch.intro + 'Seen'] = true; Save.write(); Scenes.set(new CutsceneScene(ch.intro, start, this.np)); }
       else start();
+    });
+  }
+  // the ducks hop along the path to the chosen level
+  drawParty(nodes) {
+    if (chapterOf(this.sel + 1) - 1 !== this.page) return;
+    const T = this.T;
+    const at = i => nodes.find(n => n.lv.n === i + 1) || nodes[0];
+    const a = at(this.from), b = at(this.sel), k = Ease.inOutSine(this.moveT);
+    const dx = lerp(a.x, b.x, k), dy = lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * 10 - 2;
+    heroes(this.np).forEach((lo, i) => {
+      const x = dx - 5 + i * 10, hop = this.moveT < 1 ? Math.abs(Math.sin(T * 14 + i)) * 4 : Math.abs(Math.sin(T * 3 + i)) * 1;
+      shadow(x, dy, 4);
+      drawDuck(x, dy - hop, { skin: lo.skin, hat: lo.hat, halo: lo.halo, facing: this.moveT < 1 ? (b.x < a.x ? 'left' : 'right') : 'down', frame: this.moveT < 1 ? Math.floor(T * 10) % 2 : 0, t: T, blink: (T + i) % 3.5 > 3.35 });
     });
   }
   draw() {
@@ -478,28 +492,21 @@ class MapScene {
       for (let k = 0; k <= 12; k++) { const t = k / 12; ctx.fillStyle = on ? '#fff8e7' : 'rgba(255,248,231,0.3)'; ctx.fillRect(Math.round(lerp(a.x, b.x, t)), Math.round(lerp(a.y, b.y, t) + Math.sin(t * Math.PI) * -6), 2, 2); }
     }
     this.ui.begin();
+    for (const n of nodes) { const on = n.lv.n <= reached; drawLandmark(n.lv.world, n.x, n.y, T, on); if (!on) drawSpr(ART.lock, n.x, n.y - 4, false, false, 2); }
+    this.drawParty(nodes);
+    // night falls over the map; every place you can go burns a light
+    const lights = [[W / 2, 0, W * 0.6, '#ffffff', 0.35]];
+    for (const n of nodes) if (n.lv.n <= reached) lights.push([n.x, n.y, n.lv.n - 1 === this.sel ? 74 + Math.sin(T * 3) * 4 : 52, n.lv.n - 1 === this.sel ? '#ffe0a8' : lightOf(n.lv.world).me, n.lv.n - 1 === this.sel ? 1 : 0.6]);
+    if (FX.level()) { lightMap(open ? '#6a6888' : '#3c3a54', lights); for (const k of lightOf(ch.sea).sky.slice(0, 1)) weather(k, 0, 0, W, H, T, 0, 0, 0.8); fog(0, 0, W, H, T, '#8a84b8', 0.12); vignette(0, 0, W, H, 0.6); }
     nodes.forEach(n => {
-      const i = n.lv.n - 1, unlocked = i < reached, cleared = Save.data.story.cleared[n.lv.n], f = this.ui.isFocus('n' + i);
-      drawLandmark(n.lv.world, n.x, n.y, T, unlocked);
-      if (!unlocked) drawSpr(ART.lock, n.x, n.y - 4, false, false, 2);
+      const i = n.lv.n - 1, unlocked = i < reached, medal = medalOf(n.lv.n), f = this.ui.isFocus('n' + i);
       const lw = textW(n.lv.n) + 8;
       panel(n.x - lw / 2, n.y + 9, lw, 10, i === this.sel ? C.gold : C.ui, OUT, null, false);
       text(n.lv.n, n.x, n.y + 12, i === this.sel ? OUT : C.white, 1, 1, null);
-      if (cleared) text('@', n.x + lw / 2 + 3, n.y + 10, C.gold, 1, 0);
+      for (let q = 0; q < medal; q++) text('@', n.x + (q - (medal - 1) / 2) * 6, n.y + 21, HARD[medal - 1].mark, 1, 1); // one star for normal, two for hard, three for nightmare
       if (f && i !== this.sel) pring(n.x, n.y + 2, 16, C.gold, 1, 9);
       this.ui.add('n' + i, n.x - 18, n.y - 20, 36, 40, () => { if (i === this.sel) this.play(); else this.select(i); }, { disabled: !unlocked, def: i === this.sel });
     });
-    // the ducks hop along the path to the chosen level
-    if (chapterOf(this.sel + 1) - 1 === this.page) {
-      const at = i => nodes.find(n => n.lv.n === i + 1) || nodes[0];
-      const a = at(this.from), b = at(this.sel), k = Ease.inOutSine(this.moveT);
-      const dx = lerp(a.x, b.x, k), dy = lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * 10 - 2;
-      heroes(this.np).forEach((lo, i) => {
-        const x = dx - 5 + i * 10, hop = this.moveT < 1 ? Math.abs(Math.sin(T * 14 + i)) * 4 : Math.abs(Math.sin(T * 3 + i)) * 1;
-        shadow(x, dy, 4);
-        drawDuck(x, dy - hop, { skin: lo.skin, hat: lo.hat, halo: lo.halo, facing: this.moveT < 1 ? (b.x < a.x ? 'left' : 'right') : 'down', frame: this.moveT < 1 ? Math.floor(T * 10) % 2 : 0, t: T, blink: (T + i) % 3.5 > 3.35 });
-      });
-    }
     // header with chapter arrows
     panel(-2, -2, W + 4, 18, C.uiD, OUT, null, false);
     text(ch.title, W / 2, 5, open ? C.gold : C.gray, 1, 1);
@@ -518,6 +525,7 @@ class MapScene {
     } else {
       const lv = LEVELS[this.sel];
       text(fmt('LEVEL {0}: {1}', lv.n, lv.name), px + 8, py + 6, C.gold, 1, 0);
+      const hd = Save.data.hard || 0; drawButton(this.ui, 'hard', px + pw - 58, py - 16, 58, 13, fmt('{0}  >', HARD[hd].name), { col: HARD[hd].col, on: () => { Save.data.hard = (hd + 1) % HARD.length; Save.write(); } });
       text(fmt('BOSS: {0}', BOSSES[lv.boss].name), px + 8, py + 15, C.white, 1, 0);
       const cleared = Save.data.story.cleared[lv.n], rwd = rewardOf(lv), it = itemOf(rwd.cat, rwd.id);
       if (!Save.has(rwd.cat, rwd.id)) {
@@ -712,6 +720,7 @@ class LockerScene {
       const evi = info.event && EVENTS[info.event];
       if (!has && info.eventReward && evi && evi.level) line = fmt('BEAT {0} IN THE {1} EVENT', BOSSES[evi.level.boss].name, evi.name);
       else if (!has && evi) line = fmt('LIMITED - ONLY DURING THE {0} EVENT', evi.name);
+      else if (!has && info.nightmare) line = 'FINISH THE STORY ON NIGHTMARE TO GET IT';
       else if (!has && info.story) line = fmt('BEAT STORY LEVEL {0} TO GET IT', info.story);
       else if (!has) line = this.cat === 'weapon' && LEVELS.find(l => l.reward === info.id) ? fmt('BEAT STORY LEVEL {0} OR OPEN CHESTS', LEVELS.find(l => l.reward === info.id).n) : info.rarity === 'admin' ? 'ONLY THE ADMIN CAN GIVE THIS' : info.gift ? 'A SPECIAL GIFT - NOT IN CHESTS' : 'LOCKED - OPEN CHESTS TO FIND IT';
       else if (lo[this.cat] === info.id) line = line || fmt('EQUIPPED ON P{0}', this.pid + 1);

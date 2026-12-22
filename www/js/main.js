@@ -38,6 +38,7 @@ function frame(now) {
     if (top) { if (top instanceof GameScene) FX.watch(raw); top.update(dt); }
     showCloudPopups();
     showUpdatePopup();
+    showWhatsNew();
     showDailyPopup();
     ctx.imageSmoothingEnabled = false;
     const cur = Scenes.top();

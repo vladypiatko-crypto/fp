@@ -348,7 +348,7 @@ class ModePickScene {
     this.T = 0; this.ui = new UI();
     this.tab = room.mode === 'pvp' ? 'pvp' : room.mode === 'endless' ? 'endless' : 'story';
     this.page = CHAPTERS.findIndex(c => room.level >= c.from && room.level <= c.to); if (this.page < 0) this.page = 0;
-    this.arena = room.arena || 'pond'; this.goal = room.goal || PVP_GOAL;
+    this.arena = room.arena || 'pond'; this.goal = room.goal || PVP_GOAL; this.hard = room.hard || 0;
   }
   pick(o) { Net.send(Object.assign({ t: 'set' }, o)); sfx.uiMove(); Trans.go(() => Scenes.pop()); }
   update(dt) {
@@ -379,6 +379,7 @@ class ModePickScene {
     drawButton(this.ui, 'next', W - 22, 40, 16, 16, '>', { on: () => this.turn(1) });
     text(ch.title, W / 2, 44, C.white, 1, 1, 'outline');
     text(fmt('CHAPTER {0} OF {1}', this.page + 1, CHAPTERS.length), W / 2, 53, C.gray, 1, 1, null);
+    drawButton(this.ui, 'hard', W - 82, H - 17, 78, 14, fmt('{0}  >', HARD[this.hard].name), { col: HARD[this.hard].col, on: () => { this.hard = (this.hard + 1) % HARD.length; } });
     const n = ch.to - ch.from + 1, gap = 4, cols = (W - 16) / n >= 64 ? n : 3, rows = Math.ceil(n / cols); // narrow screens: two rows
     const cw = Math.min(86, Math.floor((W - 16 - gap * (cols - 1)) / cols)), chh = Math.min(96, Math.floor((H - 92) / rows) - gap), x0 = Math.floor(W / 2 - (cols * cw + (cols - 1) * gap) / 2);
     for (let i = 0; i < n; i++) {
@@ -393,7 +394,7 @@ class ModePickScene {
       ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y, cw - 2, chh); ctx.clip();
       text(BOSSES[lv.boss] ? BOSSES[lv.boss].name : '', x + cw / 2, y + chh - 8, '#ff9c9c', 1, 1, null);
       ctx.restore();
-      this.ui.add('lv' + lv.n, x, y, cw, chh, () => this.pick({ mode: 'story', level: lv.n }), { def: on });
+      this.ui.add('lv' + lv.n, x, y, cw, chh, () => this.pick({ mode: 'story', level: lv.n, hard: this.hard }), { def: on });
     }
   }
   drawEndless(room) {
@@ -417,7 +418,7 @@ function roomModeLabel(room) {
   if (room.mode === 'pvp') return fmt('PVP: {0}, FIRST TO {1}', arenaName(room.arena || 'pond'), room.goal || PVP_GOAL);
   if (room.mode === 'endless') return 'ENDLESS';
   const lv = LEVELS[room.level - 1];
-  return lv ? fmt('STORY {0}: {1}', room.level, lv.name) : 'STORY';
+  return lv ? (room.hard ? fmt('STORY {0}: {1} ({2})', room.level, lv.name, HARD[room.hard].name) : fmt('STORY {0}: {1}', room.level, lv.name)) : 'STORY';
 }
 
 addPhrases([

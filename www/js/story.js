@@ -52,7 +52,7 @@ function drawAirship(x, y, t, sc = 1) {
 const PORTRAITS = {}, VOICES = { honk: 180, daisy: 900, duck: 600 };
 const voiceOf = who => VOICES[who] || 400;
 function drawPortrait(who, x, y, t, talking) {
-  panel(x, y, 30, 30, '#3a2a4f', OUT, C.uiL, false);
+  ctx.fillStyle = '#1c1628'; ctx.fillRect(x, y, 30, 30);
   ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, 28, 28); ctx.clip();
   const bob = talking ? Math.round(Math.abs(Math.sin(t * 14))) : 0;
   if (who === 'honk') drawSprX(HONK_SPR, x + 11, y + 46 - bob, { sc: 3, ay: 1 });
@@ -66,23 +66,16 @@ function drawPortrait(who, x, y, t, talking) {
 class Dialog {
   constructor(lines, done) { this.lines = lines; this.i = 0; this.chars = 0; this.done = done; this.t = 0; this.blipN = 0; }
   get line() { return this.lines[this.i]; }
-  // the speaker's sound: Dr. Honk honks, the ducks quack
-  announce() {
-    const L = this.line; if (!L) return;
-    if (L[0] === 'honk') sfx.honk(1.2);
-    else if (L[0] === 'clank') { sfx.clank(); sfx.clank(); }
-    else if (L[0] === 'duck' || L[0] === 'daisy') sfx.quack(L[0] === 'daisy' ? 1.2 : 1);
-  }
   update(dt, acts) {
     this.t += dt;
-    if (this.lastI !== this.i) { this.lastI = this.i; this.announce(); }
+    this.T = (this.T || 0) + dt;
     if (!this.line) return;
     const msg = tr(this.line[1]), full = msg.length; // typed out in the chosen language
     const prev = Math.floor(this.chars);
-    this.chars = Math.min(full, this.chars + dt * 48);
+    this.chars = Math.min(full, this.chars + dt * 40);
     if (Math.floor(this.chars) > prev && msg[prev] !== ' ' && this.blipN++ % 2 === 0) {
       const who = this.line[0];
-      tone(voiceOf(who), 0.03, 'square', 0.025);
+      tone(voiceOf(who) * rand(0.94, 1.06), 0.045, 'triangle', who === 'narr' ? 0.02 : 0.045, voiceOf(who) * 0.85);
     }
     const tap = (acts && (acts.ok || acts.back)) || Input.ptrEv.some(e => e.type === 'down') || Input.dash(0, 1) || Input.pads.some(p => p.e.a);
     if (acts && acts.start) { this.finish(); return; }
@@ -92,18 +85,19 @@ class Dialog {
   finish() { if (this.finished) return; this.finished = true; this.done && this.done(); }
   draw() {
     if (!this.line) return;
-    const who = this.line[0], msg = tr(this.line[1]), sp = SPEAKERS[who] || SPEAKERS.narr;
-    const bw = Math.min(W - 12, 320), bh = 42, bx = Math.floor((W - bw) / 2), by = H - bh - 6;
-    const k = Ease.outBack(Math.min(1, this.t / 0.25));
-    const yy = by + Math.round((1 - k) * 30);
-    panel(bx, yy, bw, bh, C.uiD, OUT, C.uiL);
-    const hasP = who !== 'narr';
-    if (hasP) drawPortrait(who, bx + 6, yy + 6, this.t, this.chars < msg.length);
-    const tx = bx + (hasP ? 42 : 10), tw = bw - (hasP ? 50 : 20);
-    if (sp.name) { const nw = textW(sp.name) + 8; panel(tx - 2, yy - 6, nw, 10, sp.col, OUT, null, false); text(sp.name, tx + 2, yy - 4, OUT, 1, 0, null); }
-    const shown = msg.slice(0, Math.floor(this.chars));
-    wrapText(RAW + shown, tw).slice(0, 4).forEach((ln, i) => text(ln, tx, yy + 8 + i * 8, C.white, 1, 0));
-    if (this.chars >= msg.length && (this.t * 3 | 0) % 2) text('>', bx + bw - 9, yy + bh - 9, C.gold, 1, 0);
+    const who = this.line[0], msg = tr(this.line[1]), sp = SPEAKERS[who] || SPEAKERS.narr, hasP = who !== 'narr', K = Ease.outCubic(Math.min(1, (this.T || 0) / 0.5));
+    // the world goes quiet behind the words
+    ctx.globalAlpha = 0.45 * K; ctx.fillStyle = '#05040a'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; letterbox(K, Math.round(H * 0.07));
+    const bw = Math.min(W - 12, 330), bh = 44, bx = Math.floor((W - bw) / 2), yy = H - bh - 8 + Math.round((1 - K) * 24);
+    ctx.globalAlpha = K * 0.94; ctx.fillStyle = '#0b0912'; ctx.fillRect(bx, yy, bw, bh); ctx.globalAlpha = K; ctx.fillStyle = '#2a2338'; ctx.fillRect(bx, yy + bh - 1, bw, 1);
+    ctx.fillStyle = hasP ? sp.col : '#5a5072'; ctx.fillRect(bx, yy, Math.round(bw * Math.min(1, this.t / 0.35)), 1);
+    if (hasP) drawPortrait(who, bx + 7, yy + 7, this.t, this.chars < msg.length);
+    const tx = bx + (hasP ? 46 : 12), tw = bw - (hasP ? 56 : 24);
+    if (sp.name) { const nm = tr(sp.name), nw = [...nm].reduce((q, ch) => q + textW(RAW + ch) + 2, -2); spaced(RAW + nm, tx + nw / 2, yy + 6, 1, sp.col, 1, 2); }
+    const shown = msg.slice(0, Math.floor(this.chars)), lines = wrapText(RAW + shown, tw).slice(0, 4), top = sp.name ? 15 : 9;
+    lines.forEach((ln, i) => text(ln, tx, yy + top + i * 8, hasP ? '#fff6e6' : '#c9c2dc', 1, 0));
+    if (this.chars >= msg.length) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(this.t * 5); text('>', bx + bw - 9, yy + bh - 10, sp.col || C.gold, 1, 0); }
+    ctx.globalAlpha = 1;
   }
 }
 

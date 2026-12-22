@@ -6,7 +6,7 @@
  *               They come from chests like everything else. */
 
 // ================================================================ BOSS RUSH
-const RUSH_ORDER = LEVELS.map(l => l.boss); // the story's 25 bosses, easiest first
+const RUSH_ORDER = LEVELS.map(l => l.boss); // every story boss, easiest first
 // the next boss walks in a few seconds after the last one falls
 function rushTick() {
   if (R.boss && !R.boss.dead) return;
@@ -176,6 +176,9 @@ ACHIEVEMENTS.push(
   { id: 'rush5', name: 'BOSS RUSHER', d: 'BEAT 5 BOSSES IN ONE BOSS RUSH', goal: 5, v: () => statOf('rush'), pay: 300 },
   { id: 'rush25', name: 'BOSS RUSH CHAMPION', d: 'BEAT EVERY BOSS IN A BOSS RUSH', goal: RUSH_ORDER.length, v: () => statOf('rush'), pay: 2000 },
   { id: 'ch6', name: fmt('CHAPTER {0} HERO', 6), d: fmt('FINISH CHAPTER {0} OF THE STORY', 6), goal: 1, v: () => (Save.data.story.reached > 30 ? 1 : 0), pay: 300 },
+  { id: 'ch7', name: fmt('CHAPTER {0} HERO', 7), d: fmt('FINISH CHAPTER {0} OF THE STORY', 7), goal: 1, v: () => (Save.data.story.reached > 35 ? 1 : 0), pay: 400 },
+  { id: 'hard', name: 'HARDENED', d: 'BEAT 10 LEVELS ON HARD OR NIGHTMARE', goal: 10, v: () => LEVELS.filter(l => l.n && medalOf(l.n) >= 2).length, pay: 400 },
+  { id: 'nightmare', name: 'NO DAWN', d: 'BEAT 10 LEVELS ON NIGHTMARE', goal: 10, v: () => LEVELS.filter(l => l.n && medalOf(l.n) >= 3).length, pay: 800 },
   { id: 'pets3', name: 'PET LOVER', d: 'OWN 3 PETS', goal: 3, v: () => Save.data.unlocked.filter(k => k.startsWith('pet:') && k !== 'pet:none').length, pay: 250 },
 );
 

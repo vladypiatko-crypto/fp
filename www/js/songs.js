@@ -10,7 +10,7 @@ function toMinor(name, key) {
   const s = SONGS[name], f = n => { if (!n) return 0; const d = (((n - key) % 12) + 12) % 12; return d === 4 || d === 9 || d === 11 ? n - 1 : n; };
   s.bass = s.bass.map(f); s.mel = s.mel.map(f);
 }
-[['beach', 0], ['sky', 2], ['candy', 0], ['jungle', 7]].forEach(([n, k]) => toMinor(n, k));
+[['beach', 0], ['sky', 2], ['candy', 0], ['jungle', 7], ['calm', 5]].forEach(([n, k]) => toMinor(n, k));
 Object.assign(SONGS.candy, { bpm: 104, lead: 'triangle', drums: 'pulse', bright: 500 }); // a music box somebody left running
 Object.assign(SONGS.beach, { bpm: 118, drums: 'full' });
 for (const n of ['boss', 'final']) Object.assign(SONGS[n], { oct: true, padVol: 0.014 });

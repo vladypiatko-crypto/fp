@@ -124,7 +124,7 @@ function claimLogin() {
 function showDailyPopup() {
   if (Trans.busy()) return;
   const top = Scenes.top();
-  if (!(top instanceof TitleScene) || top.modal || top.t < 2.4 || top.news || !loginState().ready || Update.latest) return;
+  if (!(top instanceof TitleScene) || top.modal || top.t < 2.4 || top.news || !loginState().ready || Update.latest || Save.data.whatsNew !== NEWS_VERSION) return;
   Scenes.push(new DailyScene());
 }
 

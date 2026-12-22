@@ -65,7 +65,7 @@ const Hub = {
   shut() { this.room = null; },
   view() {
     const r = this.room;
-    return { code: r.code, name: r.name, state: r.state, mode: r.mode, level: r.level, arena: r.arena, goal: r.goal,
+    return { code: r.code, name: r.name, state: r.state, mode: r.mode, level: r.level, arena: r.arena, goal: r.goal, hard: r.hard || 0,
       members: r.members.map(m => ({ id: m.id, name: m.name, user: m.user, lo: m.lo, ready: m.ready, host: m.id === r.hostId })) };
   },
   // send to one member: the host's own messages are delivered locally, friends get them over their connection
@@ -123,6 +123,7 @@ const Hub = {
         if (Number.isInteger(m.level) && m.level >= 1 && m.level <= LEVELS.length) r.level = m.level;
         if (PVP_ARENAS.includes(m.arena)) r.arena = m.arena; // PvP: where, and how many KOs win
         if (PVP_GOALS.includes(m.goal)) r.goal = m.goal;
+        if (m.hard !== undefined) r.hard = cleanHard(m.hard);
         this.sync(); break;
       case 'ready':
         if (r.state !== 'lobby') break;
@@ -132,7 +133,7 @@ const Hub = {
         r.state = 'game';
         const seed = Math.floor(Math.random() * 2147483647) + 1;
         if (r.mode === 'pvp' && r.members.length < 2) { this.to(mem, { t: 'error', msg: 'PVP NEEDS AT LEAST 2 DUCKS' }); r.state = 'lobby'; break; }
-        this.all({ t: 'start', mode: r.mode, level: r.level, arena: r.arena, goal: r.goal, seed, members: r.members.map(x => ({ id: x.id, name: x.name, lo: x.lo, tr: x.tr, bo: x.bo })) });
+        this.all({ t: 'start', mode: r.mode, level: r.level, arena: r.arena, goal: r.goal, hard: r.hard || 0, seed, members: r.members.map(x => ({ id: x.id, name: x.name, lo: x.lo, tr: x.tr, bo: x.bo })) });
         this.sync(); break;
       }
       case 'back': // host takes everyone back to the lobby after a game
@@ -282,7 +283,7 @@ function startOnlineGame(m) {
   const level = m.mode === 'story' ? LEVELS[m.level - 1] : null;
   const world = level ? level.world : m.mode === 'pvp' && PVP_ARENAS.includes(m.arena) ? m.arena : worldFromSeed(m.seed);
   const net = { role: Net.role, pid, members: members.map(x => ({ id: x.id, name: x.name, lo: x.lo, tr: x.tr, bo: x.bo })), seed: m.seed };
-  Trans.go(() => Scenes.set(new GameScene({ mode: m.mode, level, np: members.length, world, net, goal: PVP_GOALS.includes(m.goal) ? m.goal : PVP_GOAL })), true);
+  Trans.go(() => Scenes.set(new GameScene({ mode: m.mode, level, np: members.length, world, net, goal: PVP_GOALS.includes(m.goal) ? m.goal : PVP_GOAL, hard: m.hard })), true);
 }
 
 // ================================================================ UI helpers
@@ -617,7 +618,7 @@ GameScene.prototype.resultsReached = function (res) {
   if (!res) return;
   res.perk = payRun(res, true); // our own shop bonus, on our own device
   if (this.mode === 'endless') { const k = 'e' + this.np; if (res.t > (Save.data.best[k] || 0)) Save.data.best[k] = res.t; Save.write(); }
-  if (res.won) { sfx.win(); Music.play('title'); } else { sfx.over(); Music.play('calm'); }
+  if (res.won) { sfx.win(); Music.play('dawn'); } else { sfx.over(); Music.play('elegy'); }
 };
 // host: apply what a friend asked for
 GameScene.prototype.applyClientInput = function (from, msg) {
@@ -658,7 +659,7 @@ GameScene.prototype.clientUpdate = function (dt) {
   const dashHit = Input.dash(0, 1) || this.wantDash; this.wantDash = false;
   this.pendDash = this.pendDash || dashHit;
   if (me) me.dashCd = Math.max(0, (me.dashCd || 0) - dt);
-  if (me && !me.down && this.state === 'play' && !picking(me)) {
+  if (me && !me.down && this.state === 'play' && !picking(me) && !inCine()) {
     // our duck moves right here on our screen (dashes too), the host just follows
     if (dashHit && me.dashCd <= 0) {
       let dx = mv.x, dy = mv.y, l = Math.hypot(dx, dy);
@@ -701,6 +702,7 @@ GameScene.prototype.glideStep = function (o, dt) {
 GameScene.prototype.clientTick = function (dt) {
   this.t += dt; this.hintT += dt;
   if (this.bossIntro) this.bossIntro.t += dt;
+  if (inCine() && this.boss) this.boss.spawnT = 0;
   this.tickCosmetics(dt);
   for (const p of this.players) {
     p.hurtFlash = Math.max(0, p.hurtFlash - dt); p.squash = Math.max(0, p.squash - dt); p.turnT = Math.max(0, p.turnT - dt);

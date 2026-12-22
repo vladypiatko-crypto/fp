@@ -48,7 +48,7 @@ const alivePlayers = () => R.players.filter(p => !p.down);
 const tScale = () => (R.pvp ? 1 : R.mode === 'story' ? 1 + R.t / 450 : 1 + R.t / 500); // player damage growth over a run
 function hpMul() {
   // story robots toughen up over time, but stop shortly after the boss arrives so a long boss fight can't snowball
-  if (R.mode === 'story') return (1 + (R.level.diff - 1) * 0.15) * (1 + Math.min(R.t, R.level.time + 20) / 150);
+  if (R.mode === 'story') return (1 + (R.level.diff - 1) * 0.15) * (1 + Math.min(R.t, R.level.time + 20) / 150) * HARD[R.hard].hp;
   return 1 + R.t / 100 + Math.pow(R.t / 280, 2);
 }
 // later story levels hand out more XP so you level up as fast as in the first ones
@@ -87,7 +87,7 @@ class GameScene {
   //         world?, net?: { role: 'host' | 'client', pid, members, seed } for online play }
   constructor(opts) {
     R = this;
-    this.mode = opts.mode; this.pvp = this.mode === 'pvp'; this.goal = opts.goal || PVP_GOAL; this.aimSticks = [null, null, null, null]; this.level = opts.level || null; this.np = opts.np; this.rush = !!opts.rush; // rush: BOSS RUSH (extras.js)
+    this.mode = opts.mode; this.pvp = this.mode === 'pvp'; this.goal = opts.goal || PVP_GOAL; this.hard = this.mode === 'story' && !(opts.level && opts.level.event) ? cleanHard(opts.hard) : 0; this.aimSticks = [null, null, null, null]; this.level = opts.level || null; this.np = opts.np; this.rush = !!opts.rush; // rush: BOSS RUSH (extras.js)
     this.net = opts.net || null; this.online = !!this.net; this.role = this.net ? this.net.role : 'local';
     this.world = opts.world || (this.level ? this.level.world : pick(Object.keys(WORLD_THEME)));
     this.rnd = this.net ? mulberry32(this.net.seed) : Math.random; // online: everyone decorates the same world
@@ -110,16 +110,16 @@ class GameScene {
     this.makeDecor();
     this.layout();
     for (const v of this.views) { const p = this.players[v.pid]; v.camX = p.x - v.w / 2; v.camY = p.y - v.h / 2; }
-    if (this.role === 'client') this.state = 'play'; // the host starts the match and sends us its state
+    if (this.role === 'client') { this.state = 'play'; if (!this.pvp) openLevel(); } // the host starts the match and sends us its state
     else if (this.level && this.level.intro.length && !this.online) { this.state = 'dialog'; this.dialog = new Dialog(this.level.intro, () => this.begin()); }
     else this.begin();
-    Music.play(this.state === 'dialog' ? 'calm' : worldSong(this.world));
+    Music.play(this.state === 'dialog' ? 'dread' : worldSong(this.world));
   }
   begin() {
     this.state = 'play'; this.dialog = null;
     Music.play(worldSong(this.world));
     if (this.pvp) { pvpBegin(); return; }
-    banner(this.level ? fmt('LEVEL {0}: {1}', this.level.n, this.level.name) : 'SURVIVE!', C.gold, 2.4, this.level ? 'SURVIVE UNTIL THE BOSS ARRIVES' : '');
+    openLevel();
     for (let i = 0; i < 5; i++) spawnEnemy('bolt', spawnPos());
   }
   newPlayer(id, lo0, name, tr0) {
@@ -174,6 +174,7 @@ class GameScene {
     for (const p of this.players) tickPicked(p, dt);
     if (choosing()) updateLevelUp(dt, cardsPauseAll());
     if (cardsPauseAll()) { this.tickCosmetics(dt); this.netPump(dt); return; } // everyone is picking: hold the world still
+    if (inCine()) { cineTick(dt); return; } // a boss is arriving: everything else waits
     if (Impact.stop > 0) { this.netPump(dt); return; } // impact frame: the world holds still for a moment
     if (this.state === 'dying' || this.state === 'clear') {
       this.stateT += dt;
@@ -230,8 +231,11 @@ class GameScene {
     }
   }
   updateCameras(dt) {
+    if (this.card) this.card.t += dt;
+    const cam = bossCam();
     for (const v of this.views) {
       const p = this.players[v.pid];
+      if (cam) { v.camX = lerp(v.camX, cam.x - v.w / 2, Math.min(1, dt * 7)); v.camY = lerp(v.camY, cam.y - 10 - v.h / 2, Math.min(1, dt * 7)); v.shake = Math.max(0, v.shake - dt * 14); continue; }
       const lx = p.moving ? p.mvx * 14 : 0, ly = p.moving ? p.mvy * 10 : 0;
       v.camX = lerp(v.camX, p.x + lx - v.w / 2, Math.min(1, dt * 6));
       v.camY = lerp(v.camY, p.y + ly - v.h / 2, Math.min(1, dt * 6));
@@ -247,7 +251,7 @@ class GameScene {
     if (Math.random() < 0.3) { const p = pick(this.players); burst(p.x + rand(-60, 60), p.y + rand(-50, 20), ['#ffd98a', '#ff8c1a', '#fff3c4'], 6, 60, 0.9, 1, -30); }
     if (this.stateT > 3.2) {
       const outro = this.level && this.level.outro && !this.online;
-      if (outro && outro.length && !this.outroDone) { this.outroDone = true; this.state = 'dialog'; this.dialog = new Dialog(outro, () => this.finish(true)); Music.play('calm'); }
+      if (outro && outro.length && !this.outroDone) { this.outroDone = true; this.state = 'dialog'; this.dialog = new Dialog(outro, () => this.finish(true)); Music.play('elegy'); }
       else this.finish(true);
     }
   }
@@ -294,6 +298,7 @@ class GameScene {
       Save.data.story.reached = Math.max(Save.data.story.reached, this.level.n + 1);
       const rw = rewardOf(this.level);
       if (Save.unlock(rw.cat, rw.id)) res.reward = rw;
+      winMedal(res); // difficulty: medal, extra coins, the nightmare skin
     }
     if (this.rush) { // boss rush: the record is how many bosses you beat
       res.bonus += res.bosses * 40;
@@ -307,7 +312,7 @@ class GameScene {
     this.results = res;
     this.state = 'results'; this.stateT = 0;
     Music.paused = false;
-    if (won) { sfx.win(); Music.play('title'); } else { sfx.over(); Music.play('calm'); }
+    if (won) { sfx.win(); Music.play('dawn'); } else { sfx.over(); Music.play('elegy'); }
   }
   updateResults(dt, acts) {
     this.stateT += dt;
@@ -333,10 +338,11 @@ class GameScene {
     }
     if (this.views.length === 2) { ctx.fillStyle = OUT; if (W >= H) ctx.fillRect(this.views[0].w, 0, 2, H); else ctx.fillRect(0, this.views[1].h, W, 2); }
     this.ui.begin();
-    drawTopBar();
+    if (this.state !== 'dialog' && !inCine()) drawTopBar();
     if (this.state === 'play') this.drawJuice();
     if (this.rush && this.state !== 'results') drawRushHud();
     if (this.state === 'play') for (const v of this.views) drawLevelUp(v);
+    if (this.state === 'play') { drawLevelCard(); drawBossCard(); }
     if (this.state === 'dialog') this.dialog.draw();
     if (this.state === 'paused') this.drawPause();
     if (this.state === 'results') this.drawResults();
@@ -470,7 +476,7 @@ class GameScene {
           else Scenes.set(new MapScene(this.np));
         })],
           ['locker', 'LOCKER', () => Trans.go(() => Scenes.push(new LockerScene({})))]]
-        : [['retry', 'RETRY', () => Trans.go(() => Scenes.set(new GameScene({ mode: 'story', level: this.level, np: this.np })))],
+        : [['retry', 'RETRY', () => Trans.go(() => Scenes.set(new GameScene({ mode: 'story', level: this.level, np: this.np, hard: this.hard })))],
           ['map', 'MAP', () => Trans.go(() => Scenes.set(new MapScene(this.np)))]];
     } else {
       btns = [['retry', 'RETRY', () => Trans.go(() => Scenes.set(new GameScene({ mode: 'endless', np: this.np, rush: this.rush })))],
@@ -492,7 +498,7 @@ function spawnEnemy(type, pos, opts = {}) {
   const hp = d.hp * hpMul() * (opts.hpScale || 1);
   const e = {
     id: R.uid++, type, d, x: pos.x, y: pos.y, kx: 0, ky: 0, hp, maxHp: hp, r: d.r, spd: d.spd * rand(0.9, 1.1),
-    dmg: d.dmg * (R.mode === 'story' ? 1 + (R.level.diff - 1) * 0.08 : 1 + R.t / 400), flash: 0, anim: rand(0, 10), dead: false, eggCd: 0,
+    dmg: d.dmg * (R.mode === 'story' ? (1 + (R.level.diff - 1) * 0.08) * HARD[R.hard].dmg : 1 + R.t / 400), flash: 0, anim: rand(0, 10), dead: false, eggCd: 0,
     spawnT: opts.instant ? 0 : 0.45, flip: false, st: 'move', stT: rand(1, 2), shootT: rand(1.5, 3), fuse: -1, rot: 0, z: 0,
   };
   if (!opts.instant && R.t > 20 && Math.random() < eliteChance()) makeElite(e); // a rare golden ELITE (quests.js)
@@ -510,18 +516,18 @@ const worldSong = w => WORLD_SONG[w] || 'battle';
 function spawnBoss(id) {
   const b = BOSSES[id];
   const pos = spawnPos();
-  let hp = b.hp * (1 + 0.6 * (R.np - 1));
+  let hp = b.hp * (1 + 0.6 * (R.np - 1)) * HARD[R.hard].hp;
   if (R.rush) hp *= rushHpMul();
   else if (R.mode === 'endless') hp *= (1 + R.bossCount * 0.6) * (1 + R.t / 600);
   const e = {
     id: R.uid++, type: id, d: Object.assign({ xp: 0, fx: b.fx || 'metal', heavy: 0.05 }, b), boss: true, x: pos.x, y: pos.y, kx: 0, ky: 0,
-    hp, maxHp: hp, r: b.r, spd: b.spd, dmg: b.dmg, flash: 0, anim: 0, dead: false, eggCd: 0, spawnT: 0.8, flip: false,
+    hp, maxHp: hp, r: b.r, spd: b.spd, dmg: b.dmg * HARD[R.hard].dmg, flash: 0, anim: 0, dead: false, eggCd: 0, spawnT: 0.8, flip: false,
     bs: 'walk', bt: 2.5, last: null, phase: 1, z: 0, rot: 0,
   };
   R.enemies.push(e);
   R.boss = e; R.bossCount++;
-  R.bossIntro = { t: 0, name: b.name };
-  Music.play(b.final ? 'final' : 'boss'); sfx.bossIntro(); sfx.honk(b.final ? 0.8 : 1.15); sfx.warn(); Impact.trigger('big');
+  R.bossIntro = { t: 0, name: b.name }; // the entrance plays first (drama.js)
+  Music.play(id === 'keeper' ? 'keeper' : b.final ? 'final' : 'boss'); sfx.bossIntro();
   return e;
 }
 function spawnPos() {
@@ -549,7 +555,7 @@ function director(dt) {
   let rate;
   if (R.mode === 'story') rate = Math.min(9, 0.9 + (R.level.diff - 1) * 0.15 + t * 0.02);
   else rate = Math.min(11, 0.9 + t * 0.024 + Math.max(0, t - 180) * 0.02);
-  rate *= 1 + 0.5 * (R.np - 1);
+  rate *= (1 + 0.5 * (R.np - 1)) * HARD[R.hard].rate;
   if (R.boss && !R.boss.dead) rate *= 0.4;
   if (R.rush) rate *= 0.35; // boss rush: just a few robots between the bosses
   R.spawnAcc += rate * dt;
@@ -629,12 +635,12 @@ function impactAt(kind, x, y) {
 function bossDefeated(e) {
   sfx.bigBoom(); shakeAt(e.x, e.y, 9);
   impactAt('huge', e.x, e.y);
-  for (let i = 0; i < 6; i++) R.fx.push({ k: 'boom', x: e.x + rand(-20, 20), y: e.y + rand(-20, 20), r: rand(14, 26), t: -i * 0.12, dur: 0.35 });
+  bossDies(e);
   for (let i = 0; i < 25; i++) dropAt(e.x + rand(-24, 24), e.y + rand(-24, 24), 'xp', 5);
   for (let i = 0; i < 18; i++) dropAt(e.x + rand(-24, 24), e.y + rand(-24, 24), 'coin', 2);
   R.items.push({ k: 'heart', x: e.x + 10, y: e.y, t: 0 });
   for (let i = 0; i < R.np; i++) R.items.push({ k: 'goldegg', x: e.x - 10 + i * 6, y: e.y + 8, t: 0 });
-  banner(fmt('{0} DESTROYED!', e.d.name), C.gold, 2.6);
+  banner(fmt('{0} IS GONE', e.d.name), C.gold, 2.6);
   R.boss = null;
   if (R.rush) rushBossDown();
   if (R.mode === 'story') { R.state = 'clear'; R.stateT = 0; Music.play(null); sfx.win(); for (const p of R.players) if (p.down) { p.down = false; p.hp = p.maxHp * 0.5; } }
@@ -1799,6 +1805,7 @@ function drawView(v) {
     } else if (f.k === 'hammer') { // the ban hammer comes down
       drawSprX(GUN_ART.banhammer, f.x - 4, f.y - 14, { sc: 2, rot: -Math.PI / 2 + Math.min(1, k * 2) * Math.PI / 2 * 0.9, ax: 0.1, ay: 0.5, alpha: 1 - Math.max(0, k - 0.6) * 2.5 });
     } else if (f.k === 'lance') drawLance(f);
+    else if (f.k === 'bossdie') drawBossDie(f);
     else if (f.k === 'beam') {
       const th = k < 0.5 ? 3 : 2;
       pline(f.x0, f.y0, f.x1, f.y1, f.col, th + 1); pline(f.x0, f.y0, f.x1, f.y1, '#ffffff', 1);
@@ -1829,7 +1836,7 @@ function drawView(v) {
     ctx.fillRect(v.x, v.y, v.w, 4); ctx.fillRect(v.x, v.y + v.h - 4, v.w, 4); ctx.fillRect(v.x, v.y, 4, v.h); ctx.fillRect(v.x + v.w - 4, v.y, 4, v.h);
   }
   for (const f of R.fx) if (f.k === 'flash' && (R.views.length === 1 || f.pid === v.pid)) { ctx.globalAlpha = 1 - f.t / f.dur; ctx.fillStyle = '#ffeedd'; ctx.fillRect(v.x, v.y, v.w, v.h); ctx.globalAlpha = 1; }
-  if (R.state !== 'results') drawHud(v, p, cx, cy);
+  if (R.state !== 'results' && R.state !== 'dialog' && !inCine()) drawHud(v, p, cx, cy);
   ctx.restore();
 }
 function drawGround(cx, cy, vw, vh) {
@@ -2005,17 +2012,6 @@ function drawHud(v, p, cx, cy) {
     ghostBar(bx, by, bw, 7, boss.hp / boss.maxHp, boss.hpG / boss.maxHp, boss.phase === 2 ? '#e8343b' : '#ff8c1a');
     text(boss.d.name, v.x + v.w / 2, by - 7, C.gold, 1, 1);
   }
-  // boss intro card
-  if (R.bossIntro && R.bossIntro.t < 2.6) {
-    const t = R.bossIntro.t, k = Math.min(1, t / 0.3), out = t > 2.2 ? (t - 2.2) / 0.4 : 0;
-    const by = v.y + Math.floor(v.h * 0.32);
-    ctx.fillStyle = 'rgba(15,10,26,0.7)'; ctx.fillRect(v.x, by - 12, v.w, 40 * (1 - out));
-    for (let i = -1; i < v.w / 12 + 1; i++) { ctx.fillStyle = i % 2 ? '#ffd23f' : OUT; ctx.fillRect(v.x + i * 12 + (t * 40 % 24) - 12, by - 12, 12, 3); ctx.fillRect(v.x + i * 12 - (t * 40 % 24) + 12, by + 25 * (1 - out), 12, 3); }
-    if (out < 1) {
-      text('!! WARNING !!', v.x + v.w / 2 + (1 - k) * v.w, by - 4, C.red, 1, 1);
-      text(R.bossIntro.name, v.x + v.w / 2 - (1 - Ease.outBack(k)) * v.w, by + 6, C.gold, v.w > 250 ? 2 : 1, 1, 'outline');
-    }
-  }
   // banners
   if (!p.choice) R.banners.forEach((b, i) => { // banners step aside while this duck picks a card
     const k = b.t / b.dur, sc = v.w > 260 ? 2 : 1;
@@ -2038,12 +2034,12 @@ function drawHud(v, p, cx, cy) {
       const dx = s.x - s.bx, dy = s.y - s.by, dl = Math.hypot(dx, dy), m = Math.min(dl, STICK_R);
       const kx = dl ? s.bx + dx / dl * m : s.bx, ky = dl ? s.by + dy / dl * m : s.by;
       pcirc(kx, ky, 8, 'rgba(255,255,255,0.55)'); pring(kx, ky, 8, PCOL[v.pid]);
-    } else if (!p.moved && R.hintT < 12 && !R.pvp) {
+    } else if (!p.moved && R.hintT < 14 && !(R.card && R.card.t < 3.2) && !R.pvp) {
       const hx = v.x + (db.x < v.x + v.w / 2 ? v.w * 0.7 : v.w * 0.3), hy = v.y + v.h * 0.7;
       ctx.globalAlpha = 0.6; pring(hx, hy, STICK_R, '#fff'); pcirc(hx + Math.cos(R.hintT * 3) * 10, hy + Math.sin(R.hintT * 3) * 6, 7, 'rgba(255,255,255,0.6)'); ctx.globalAlpha = 1;
       text('DRAG TO MOVE', hx, hy + STICK_R + 5, C.white, 1, 1);
     }
-  } else if (!p.moved && R.hintT < 10 && !Input.touch && R.state === 'play' && !p.choice && !R.pvp) {
+  } else if (!p.moved && R.hintT < 14 && !(R.card && R.card.t < 3.2) && !R.boss && !Input.touch && R.state === 'play' && !p.choice && !R.pvp) {
     const hint = R.np === 1 ? 'MOVE: WASD / ARROWS / STICK   DASH: SPACE' : (p.id === 0 ? 'MOVE: WASD  DASH: SPACE' : 'MOVE: ARROWS  DASH: ENTER');
     text(hint, v.x + v.w / 2, v.y + v.h - 30, C.white, 1, 1);
     text('YOUR WEAPON AIMS ITSELF!', v.x + v.w / 2, v.y + v.h - 22, C.gold, 1, 1);
