@@ -54,7 +54,7 @@ setInterval(() => { if (!AppState.away) checkForUpdate(); }, 2 * 60 * 1000);
 function showUpdatePopup() {
   if (!Update.latest || Update.shown || Trans.busy()) return;
   const top = Scenes.top();
-  if (!top || top instanceof GameScene || top instanceof BootScene || top instanceof UpdateScene) return;
+  if (!top || top instanceof GameScene || top instanceof BootScene || top instanceof OpeningScene || top instanceof UpdateScene) return;
   Update.shown = true;
   Scenes.push(new UpdateScene());
 }

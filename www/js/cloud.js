@@ -241,6 +241,7 @@ class BootScene {
     Cloud.boot().then(r => this.route(r)).catch(() => this.route(Save.data.account ? 'offline' : 'need-net'));
   }
   route(r) {
+    if (this.hold) { this.held = r; return; } // the opening is still playing: go on when it's over
     this.state = r;
     if (r === 'ok' || r === 'offline') Scenes.set(new TitleScene(false));
     else if (r === 'banned') Scenes.set(new BannedScene());

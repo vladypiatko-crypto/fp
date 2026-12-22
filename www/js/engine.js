@@ -38,7 +38,7 @@ function mulberry32(seed) {
 
 // ================================================================ canvas (rendered at ~216px tall, scaled up crisp)
 const cvs = document.getElementById('game');
-const ctx = cvs.getContext('2d');
+let ctx = cvs.getContext('2d'); // swapped for a moment to draw onto a layer (withCtx in cine.js)
 let W = 384, H = 216, SCALE = 1, DPR = 1;
 const onResize = [];
 function resize() {
@@ -305,9 +305,18 @@ function audioInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended' && !AppState.away) AU.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const a = new AC(); AU.ctx = a;
-  AU.master = a.createGain(); AU.master.gain.value = AU.muted ? 0 : 0.8; AU.master.connect(a.destination);
+  AU.master = a.createGain(); AU.master.gain.value = AU.muted ? 0 : 0.8;
+  const lim = a.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 12; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.18; // loud moments glue together instead of crackling
+  AU.master.connect(lim); lim.connect(a.destination);
   AU.sfxBus = a.createGain(); AU.sfxBus.gain.value = 0.9; AU.sfxBus.connect(AU.master);
+  // a hall made of fading noise: AU.hall is where a sound goes to echo
+  const hl = Math.floor(a.sampleRate * 2.2), hb = a.createBuffer(2, hl, a.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const h = hb.getChannelData(ch); let lp = 0; for (let i = 0; i < hl; i++) { const k = i / hl; lp += ((Math.random() * 2 - 1) - lp) * (0.55 - k * 0.42); h[i] = lp * Math.pow(1 - k, 2.6); } }
+  const conv = a.createConvolver(); conv.buffer = hb;
+  AU.hall = a.createGain(); AU.hall.gain.value = 0.5; AU.hall.connect(conv); conv.connect(AU.master);
+  const sSend = a.createGain(); sSend.gain.value = 0.1; AU.sfxBus.connect(sSend); sSend.connect(AU.hall);
   AU.musicBus = a.createGain(); AU.musicBus.gain.value = (Save.data && Save.data.settings && !Save.data.settings.music) ? 0 : 0.42; AU.musicBus.connect(AU.master);
+  const mSend = a.createGain(); mSend.gain.value = 0.34; AU.musicBus.connect(mSend); mSend.connect(AU.hall);
   const len = a.sampleRate * 0.6, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   AU.noise = buf;
@@ -341,6 +350,19 @@ function voice(f0, f1, dur, formant, vol = 0.16, when = 0) { // quack / honk
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, t + dur + 0.02);
   o.connect(f); f.connect(g); g.connect(AU.sfxBus); o.start(t); o.stop(t + dur + 0.05);
 }
+// a slow chord of soft, slightly detuned saws behind a filter that opens and closes
+function pad(notes, dur, vol = 0.03, when = 0, dest = null, bright = 900) {
+  const a = AU.ctx; if (!a || AU.muted) return;
+  const t = when || a.currentTime, f = a.createBiquadFilter(), g = a.createGain();
+  f.type = 'lowpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(bright * 0.45, t); f.frequency.linearRampToValueAtTime(bright, t + dur * 0.5); f.frequency.linearRampToValueAtTime(bright * 0.4, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.5, dur * 0.35)); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.15);
+  f.connect(g); g.connect(dest || AU.sfxBus);
+  for (const n of notes) for (const det of [-6, 7]) { const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = NOTE(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur * 1.2); }
+}
+// a deep drum hit with a skin and a tail
+function taiko(vol = 0.3, when = 0, dest = null, f = 78) { tone(f, 0.55, 'sine', vol, f * 0.42, when, dest); tone(f * 2.1, 0.09, 'triangle', vol * 0.4, f, when, dest); noise(0.07, vol * 0.22, 1400, when, dest); }
+// thunder rolls away for a few seconds (not in `sfx`: every device makes its own)
+function thunder(vol = 0.5) { noise(0.25, vol * 0.5, 2600); for (let i = 0; i < 5; i++) noise(0.55, vol * (0.42 - i * 0.07), 320 - i * 40, atime(0.05 + i * 0.32 + Math.random() * 0.12)); tone(48, 1.6, 'sine', vol * 0.3, 26, atime(0.05)); }
 // throttle very frequent sounds
 function every(key, gap) { const t = atime(); if (t - (AU.last[key] || 0) < gap) return false; AU.last[key] = t; return true; }
 // a goose honk: detuned sawtooth with vibrato, pushed through a nasal bandpass
@@ -396,8 +418,8 @@ const sfx = {
   coin() { if (!every('coin', 0.04)) return; tone(1320, 0.05, 'square', 0.04); tone(1760, 0.09, 'square', 0.04, 0, atime(0.05)); },
   level() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.12, 'square', 0.06, 0, atime(i * 0.07))); },
   hurt() { tone(220, 0.18, 'sawtooth', 0.08, 60); noise(0.1, 0.06, 1200); },
-  boom() { if (!every('boom', 0.05)) return; noise(0.35, 0.16, 900); tone(120, 0.3, 'sine', 0.12, 35); },
-  bigBoom() { noise(0.9, 0.22, 600); tone(90, 0.8, 'sine', 0.2, 25); tone(60, 1, 'triangle', 0.15, 20, atime(0.1)); },
+  boom() { if (!every('boom', 0.05)) return; noise(0.05, 0.12, 5000); noise(0.38, 0.17, 850); tone(118, 0.34, 'sine', 0.15, 32); noise(0.5, 0.04, 260, atime(0.12)); },
+  bigBoom() { noise(0.08, 0.2, 6500); noise(0.95, 0.24, 620); tone(88, 0.9, 'sine', 0.24, 24); tone(58, 1.2, 'triangle', 0.17, 19, atime(0.1)); for (let i = 0; i < 4; i++) noise(0.4, 0.07 - i * 0.013, 420, atime(0.3 + i * 0.22)); },
   // a two-syllable "qu-ACK" with a little breath of noise
   quack(pitch = 1) { voice(520 * pitch, 360 * pitch, 0.1, 1500 * pitch, 0.16); voice(470 * pitch, 260 * pitch, 0.15, 1100 * pitch, 0.14, atime(0.12)); noise(0.1, 0.02, 2600, atime(0.02), null, 'bandpass'); },
   honk(pitch = 1) { honkVoice(330 * pitch, 0.42, 0.2); honkVoice(312 * pitch, 0.36, 0.16, atime(0.46)); },
@@ -418,7 +440,15 @@ const sfx = {
     const notes = { common: [523, 659], rare: [523, 659, 784], epic: [523, 659, 784, 1046], legendary: [523, 659, 784, 1046, 1318, 1568], admin: [523, 659, 784, 1046, 1318, 1568, 2093] }[rar] || [523, 659];
     notes.forEach((f, i) => tone(f, 0.18, 'square', 0.06, 0, atime(0.15 + i * 0.08)));
   },
-  title() { noise(0.5, 0.15, 800); tone(110, 0.5, 'sine', 0.18, 40); },
+  title() { noise(0.07, 0.2, 5200); noise(0.9, 0.17, 700); tone(82, 1.1, 'sine', 0.28, 26); tone(41, 1.6, 'sine', 0.2, 24, atime(0.05)); },
+  // something huge breathes out: a growl that slides down with grit in it
+  roar(p = 1) { noise(1.1, 0.13, 520 * p, 0, null, 'bandpass'); tone(96 * p, 1.1, 'sawtooth', 0.12, 38 * p); tone(143 * p, 0.8, 'square', 0.05, 52 * p, atime(0.05)); tone(47 * p, 1.4, 'sine', 0.2, 28); },
+  slam() { noise(0.06, 0.2, 4200); tone(74, 0.8, 'sine', 0.3, 24); noise(0.7, 0.16, 300); tone(37, 1.1, 'sine', 0.2, 22, atime(0.04)); },
+  whoosh(d = 0.5) { noise(d, 0.09, 900, 0, null, 'bandpass'); noise(d * 0.6, 0.05, 2400, atime(d * 0.3), null, 'bandpass'); },
+  heart() { tone(58, 0.16, 'sine', 0.26, 36); tone(52, 0.2, 'sine', 0.2, 32, atime(0.2)); },
+  bell(n = 74) { tone(NOTE(n), 2.4, 'sine', 0.07); tone(NOTE(n) * 2.76, 1.4, 'sine', 0.025); tone(NOTE(n) * 5.4, 0.7, 'sine', 0.01); },
+  lance() { tone(1900, 0.35, 'sawtooth', 0.05, 140); noise(0.4, 0.1, 5200, 0, null, 'highpass'); tone(70, 0.5, 'sine', 0.16, 30); },
+  charge() { tone(120, 0.7, 'sawtooth', 0.03, 900); },
   bossIntro() { tone(110, 0.9, 'sawtooth', 0.08, 55); tone(82, 1.2, 'square', 0.06, 41, atime(0.3)); },
 };
 // every sound the host plays is also sent to the other online players (see online.js)
@@ -582,8 +612,21 @@ const Music = {
         const b = s % 2 === 0 ? song.bass[(s >> 1) % 32] : 0;
         if (b) tone(NOTE(b), sd * 1.8, 'triangle', 0.13, 0, t, bus);
         const l = song.mel[s % 64];
-        if (l) tone(NOTE(l), sd * (song.lead === 'triangle' ? 3 : 1.6), song.lead, song.lead === 'triangle' ? 0.07 : song.lead === 'sawtooth' ? 0.025 : 0.035, 0, t, bus);
-        if (song.drums) {
+        const lv = song.lead === 'triangle' ? 0.07 : song.lead === 'sawtooth' ? 0.025 : 0.035;
+        if (l) { tone(NOTE(l), sd * (song.hold || (song.lead === 'triangle' ? 3 : 1.6)), song.lead, lv, 0, t, bus); if (song.oct) tone(NOTE(l - 12), sd * 2.5, 'triangle', lv * 0.9, 0, t, bus); }
+        // chords: written out in the song, or an open fifth over the bass note of each quarter
+        const pl = 64 / (song.pad ? song.pad.length : 4);
+        if (s % pl === 0) {
+          const ch = song.pad ? song.pad[s / pl] : (r => (r ? [r + 12, r + 19, r + 24] : null))(song.bass.slice(s >> 1, (s >> 1) + 4).find(Boolean));
+          if (ch) pad(ch, sd * pl, (song.padVol || 0.011), t, bus, song.bright || 700);
+        }
+        if (song.arp && s % 2 === 0) { const ch = song.pad[Math.floor(s / pl)]; tone(NOTE(ch[(s >> 1) % ch.length] + 12 * song.arp), sd * 2.2, 'triangle', 0.028, 0, t, bus); }
+        if (song.drums === 'war') { // big slow drums
+          if (s % 16 === 0 || s % 16 === 6 || s % 32 === 28) taiko(s % 16 === 0 ? 0.3 : 0.17, t, bus);
+          if (s % 16 === 8) { taiko(0.2, t, bus, 104); noise(0.12, 0.06, 2400, t, bus); }
+          if (s % 4 === 2) noise(0.03, 0.02, 7000, t, bus);
+        } else if (song.drums === 'pulse') { if (s % 16 === 0) taiko(0.2, t, bus, 62); if (s % 16 === 3) taiko(0.11, t, bus, 62); }
+        else if (song.drums) {
           if (s % 8 === 0) tone(150, 0.12, 'sine', 0.22, 40, t, bus);
           if (song.drums === 'full' && s % 8 === 4) noise(0.09, 0.07, 3000, t, bus);
           if (s % 2 === 1) noise(0.025, song.drums === 'full' ? 0.025 : 0.015, 9000, t, bus);

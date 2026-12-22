@@ -647,7 +647,7 @@ function dropAt(x, y, k, v) {
   R.drops.push({ k, x, y, v, tgt: null, sp: 0, bob: rand(0, 6), vx: rand(-30, 30), vy: rand(-40, -10), z: 0, vz: k === 'coin' ? rand(50, 80) : 0 });
 }
 function explode(x, y, r, dmg, owner, hurtsPlayers) {
-  R.fx.push({ k: 'boom', x, y, r, t: 0, dur: 0.3 });
+  R.fx.push({ k: 'boom', x, y, r, t: 0, dur: 0.42 });
   burst(x, y, ['#ffd23f', '#ff8c1a', '#e8343b', '#fff8e7'], 14, 90, 0.4);
   sfx.boom(); shakeAt(x, y, hurtsPlayers ? 5 : 3);
   forNear(x, y, r + 8, e => {
@@ -1734,7 +1734,7 @@ function drawView(v) {
   for (const f of R.fx) {
     if (f.t < 0) continue;
     const k = f.t / f.dur;
-    if (f.k === 'boom') { pcirc(f.x, f.y, f.r * (0.4 + k * 0.6), k < 0.3 ? '#fff8e7' : k < 0.6 ? '#ffd23f' : 'rgba(255,140,26,0.6)'); pring(f.x, f.y, f.r * (0.5 + k * 0.6), '#e8343b'); }
+    if (f.k === 'boom') drawBoom(f, k);
     else if (f.k === 'pop') { pring(f.x, f.y, f.r * (0.6 + k), '#fff8e7'); }
     else if (f.k === 'muzzle') { pcirc(f.x, f.y, 3 - k * 2, '#fff8e7'); pring(f.x, f.y, 2 + k * 3, f.col); }
     else if (f.k === 'ring') { pring(f.x, f.y, f.r * (0.2 + k * 0.8), f.col, 2); pring(f.x, f.y, f.r * (0.15 + k * 0.7), '#fff8e7', 1); }
@@ -1773,6 +1773,7 @@ function drawView(v) {
     if (q.s) drawSprX(q.s, q.x, q.y, { rot: q.rot, alpha: Math.min(1, q.life / q.max * 3) });
     else { ctx.fillStyle = q.col; ctx.fillRect(Math.round(q.x), Math.round(q.y), q.size, q.size); }
   }
+  lightWorld(v, cx, cy); // light and dark (cine.js); numbers and the HUD stay readable on top
   for (const t of R.texts) {
     if (!inV(t.x, t.y, 40)) continue;
     ctx.globalAlpha = Math.min(1, t.life / t.max * 2.5);
@@ -1784,6 +1785,7 @@ function drawView(v) {
   // screen-space overlays for this view
   ctx.save();
   ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
+  weatherWorld(v);
   if (p.hurtFlash > 0) { ctx.globalAlpha = p.hurtFlash * 1.6; ctx.fillStyle = '#e8343b'; ctx.fillRect(v.x, v.y, v.w, 3); ctx.fillRect(v.x, v.y + v.h - 3, v.w, 3); ctx.fillRect(v.x, v.y, 3, v.h); ctx.fillRect(v.x + v.w - 3, v.y, 3, v.h); ctx.globalAlpha = 1; }
   if (!p.down && p.hp < p.maxHp * 0.3 && R.state === 'play') { // low health: the screen edge pulses red
     ctx.fillStyle = `rgba(232,52,59,${(0.2 + Math.sin(R.t * 7) * 0.1).toFixed(2)})`;
@@ -1803,6 +1805,7 @@ function drawGround(cx, cy, vw, vh) {
   ctx.fillStyle = th.shoreD; ctx.fillRect(-6, -4, WORLD_SIZE + 12, WORLD_SIZE + 12);
   ctx.fillStyle = th.shore; ctx.fillRect(-6, -6, WORLD_SIZE + 12, WORLD_SIZE + 10);
   ctx.fillStyle = R.pats.g; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+  drawBlotches(); // worn and damp patches, so the ground isn't one flat colour
 }
 function drawTrail(p) {
   if (p.rainbow.length > 1) {

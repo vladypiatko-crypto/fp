@@ -51,12 +51,12 @@ class TitleScene {
     this.news = ONLINE_READY && Save.data.onlineNewsSeen === false ? { t: 0 } : null;
     this.ducks = [0, 1].map(i => ({ x: W * (0.3 + i * 0.4), y: H * 0.86, tx: 0, ty: 0, wait: rand(0.5, 2), facing: 'down', frame: 0, anim: rand(0, 5), hop: 0, turnT: 0, quackT: 0 }));
     this.ship = { x: -80, t: 6 };
-    Music.play((eventHas('song') || { song: 'title' }).song);
+    Music.play((eventHas('song') || { song: 'saga' }).song);
   }
-  // the logo words (in QUACK language even the logo quacks); rebuilt when the language changes
+  // the logo words (in QUACK language even the logo quacks); rebuilt when the language or the size changes
   buildWords() {
-    this.wordsLang = LANG;
-    this.words = [['QUACK', C.gold], ['ATTACK!', '#ff8c1a']].map(([w, col]) => ({ w: tr(w), whole: textCanvas(w, col, 1, true), white: textCanvas(w, '#ffffff', 1, false) }));
+    this.wordsLang = LANG; this.wordsS = this.layout().s;
+    this.words = [['QUACK', ['#fff3c4', '#ffd23f', '#c8791a']], ['ATTACK!', ['#ffd9a0', '#ff7a1a', '#8f2214']]].map(([w, cols]) => logoWord(w, this.wordsS, cols));
   }
   layout() {
     // each word image is 10 rows: 2 padding, 5 letter, 3 outline + drop shadow
@@ -91,6 +91,18 @@ class TitleScene {
     if (!hit) for (const ev of Input.ptrEv) if (ev.type === 'down') {
       for (const d of this.ducks) if (Math.abs(ev.x - d.x) < 16 && ev.y > d.y - 34 && ev.y < d.y + 3) { d.hop = 0.35; d.quackT = 0.8; sfx.quack(d === this.ducks[1] ? 1.15 : 1); }
     }
+  }
+  // the pond by day, for holiday looks
+  drawDay(gy) {
+    drawSky('#8fd3ff', '#e3f6ff', this.T);
+    if (this.ship.t <= 0) { drawAirship(this.ship.x, H * 0.12 + Math.sin(this.T) * 3, this.T, 0.6); }
+    pellipse(W * 0.15, gy + 6, W * 0.3, 24, '#4a9a43'); pellipse(W * 0.7, gy + 8, W * 0.45, 30, '#3f8f3a');
+    drawTowerFar(W * 0.93, gy + 2);
+    if (!pondPat) pondPat = ctx.createPattern(groundTile('pond'), 'repeat');
+    ctx.fillStyle = pondPat; ctx.fillRect(0, gy, W, H - gy);
+    pellipse(W * 0.12, gy + 18, 34, 9, OUT); pellipse(W * 0.12, gy + 18, 33, 8, '#2f6fb3'); pellipse(W * 0.12 - 4, gy + 16, 20, 3, '#4f95d8');
+    drawSpr(DECO_ART.tree, W * 0.04, gy - 2); drawSpr(DECO_ART.tree, W * 0.96, gy + 4); drawSpr(DECO_ART.cattail, W * 0.24, gy + 16);
+    for (const id of runningEvents()) if (EVENTS[id].title) EVENTS[id].title(gy, this.T); // event looks
   }
   updateDucks(dt) {
     const ymin = H * 0.78, ymax = H - 8;
@@ -139,22 +151,14 @@ class TitleScene {
     });
   }
   draw() {
-    if (this.wordsLang !== LANG) this.buildWords();
     const { s, ty } = this.layout();
+    if (this.wordsLang !== LANG || this.wordsS !== s) this.buildWords();
     ctx.save();
     if (this.shake) ctx.translate(Math.round(rand(-this.shake, this.shake)), Math.round(rand(-this.shake, this.shake)));
     if (this.t < 0.25) { ctx.fillStyle = OUT; ctx.fillRect(-10, -10, W + 20, H + 20); ctx.restore(); return; }
-    // backdrop: sky, hills, meadow, pond
-    drawSky('#8fd3ff', '#e3f6ff', this.T);
-    if (this.ship.t <= 0) { drawAirship(this.ship.x, H * 0.12 + Math.sin(this.T) * 3, this.T, 0.6); }
-    const gy = Math.floor(H * 0.62);
-    pellipse(W * 0.15, gy + 6, W * 0.3, 24, '#4a9a43'); pellipse(W * 0.7, gy + 8, W * 0.45, 30, '#3f8f3a');
-    drawTowerFar(W * 0.93, gy + 2);
-    if (!pondPat) pondPat = ctx.createPattern(groundTile('pond'), 'repeat');
-    ctx.fillStyle = pondPat; ctx.fillRect(0, gy, W, H - gy);
-    pellipse(W * 0.12, gy + 18, 34, 9, OUT); pellipse(W * 0.12, gy + 18, 33, 8, '#2f6fb3'); pellipse(W * 0.12 - 4, gy + 16, 20, 3, '#4f95d8');
-    drawSpr(DECO_ART.tree, W * 0.04, gy - 2); drawSpr(DECO_ART.tree, W * 0.96, gy + 4); drawSpr(DECO_ART.cattail, W * 0.24, gy + 16);
-    for (const id of runningEvents()) if (EVENTS[id].title) EVENTS[id].title(gy, this.T); // event looks
+    const gy = Math.floor(H * 0.62), party = runningEvents().some(id => EVENTS[id].title);
+    if (party) this.drawDay(gy); // holidays are celebrated by daylight
+    else drawTitleNight(this.T);
     // ducks wandering around
     if (this.t > 1.6) {
       const order = this.ducks.map((d, i) => [d, i]).sort((a, b) => a[0].y - b[0].y);
@@ -165,45 +169,32 @@ class TitleScene {
         if (d.turnT > 0) sx = 1 - 0.55 * Math.sin(Math.PI * (1 - d.turnT / 0.14));
         const hop = d.hop > 0 ? Math.sin(d.hop / 0.35 * Math.PI) * 8 : d.moving ? Math.abs(Math.sin(d.anim * 9)) : 0;
         if (lo.pet && lo.pet !== 'none') drawPetAt(lo.pet, d.x + (d.facing === 'left' ? 16 : -16), d.y + 2, d.anim, 2, d.facing === 'left');
+        if (!party) scarf(d.x + (d.facing === 'left' ? 3 : -3), d.y - 15 - hop, this.T + i, d.facing === 'left' ? 1 : -1, 7, i ? '#2f5f9f' : '#b02a20', 1);
         drawDuck(d.x, d.y - hop, { skin: lo.skin, hat: lo.hat, halo: lo.halo, facing: d.facing, frame: d.moving ? Math.floor(d.anim * 9) % 2 : 0, blink: d.anim % 3.4 > 3.25, t: d.anim, sx: sx * pop, sy: pop, sc: 2,
           sparkle: (x, y) => this.parts.push({ x, y, vx: rand(-5, 5), vy: rand(-20, -8), life: 0.6, col: pick(['#fff3b0', '#c9a6ff']) }) });
         if (d.quackT > 0) text('QUACK!', d.x, d.y - 48, PCOL[i], 1, 1, 'outline');
       }
     }
-    // title: zooms in from huge, then gently waves
+    if (!party) lightTitleNight(this.T, this.ducks);
+    // the logo: slams in from huge, then a light runs across the metal now and then
     const k = clamp((this.t - 0.25) / 0.85, 0, 1);
-    if (!this.landed) {
-      const e = Ease.outBack(k), sc = lerp(s * 7, s, e), rot = lerp(-0.35, 0, Ease.outCubic(k));
-      ctx.globalAlpha = Math.min(1, k * 3);
-      drawScaled(this.words[0].whole, W / 2, ty + s * 5, sc, rot);
-      drawScaled(this.words[1].whole, W / 2, ty + s * 14, sc, rot);
-      ctx.globalAlpha = 1;
-    } else {
-      // each letter is a vertical slice of the word image, bobbing on its own wave
-      this.words.forEach((wd, wi) => {
-        const c = wd.whole, chars = [...wd.w], edges = [0];
-        let cum = 0;
-        chars.forEach((ch, i) => { if (i) edges.push(2 + cum); cum += glyphOf(ch).w + 1; });
-        edges.push(c.width);
-        const x0 = Math.round(W / 2 - c.width * s / 2), top = ty + wi * s * 9;
-        for (let i = 0; i < chars.length; i++) {
-          const a = edges[i], b = edges[i + 1];
-          const wave = Math.round(Math.sin(this.T * 3 + i * 0.6 + wi * 1.5) * s * 0.35);
-          ctx.drawImage(c, a, 0, b - a, c.height, x0 + a * s, top + wave, (b - a) * s, c.height * s);
-          const shine = ((this.T * 1.2) % 4) * 9 - (i + wi * 3) * 1.5;
-          if (shine > 0 && shine < 1.5) { ctx.globalAlpha = 0.7; ctx.drawImage(wd.white, a, 0, b - a, c.height, x0 + a * s, top + wave, (b - a) * s, c.height * s); ctx.globalAlpha = 1; }
-        }
-      });
-    }
+    this.words.forEach((c, i) => {
+      const y = ty + s * (5 + i * 9);
+      if (!this.landed) { const e = k * k * k; ctx.globalAlpha = Math.min(1, k * 3); drawScaled(c.img, W / 2, y, lerp(6, 1, e), lerp(-0.25, 0, e)); ctx.globalAlpha = 1; return; }
+      const x = Math.round(W / 2 - c.img.width / 2), top = Math.round(y - c.img.height / 2);
+      if (!party) glow(W / 2, y, c.img.width * 0.62, i ? '#ff5a1a' : '#ffb03a', 0.2 + 0.05 * Math.sin(this.T * 2 + i));
+      ctx.drawImage(c.img, x, top);
+      const sweep = ((this.T * 0.45 + i * 0.12) % 2.6) * c.img.width;
+      if (sweep < c.img.width + 30) { ctx.save(); ctx.beginPath(); ctx.moveTo(x + sweep, top); ctx.lineTo(x + sweep + s * 3, top); ctx.lineTo(x + sweep - s * 3, top + c.img.height); ctx.lineTo(x + sweep - s * 6, top + c.img.height); ctx.clip(); ctx.globalAlpha = 0.75; ctx.drawImage(c.white, x, top); ctx.restore(); }
+    });
     for (const q of this.parts) { ctx.fillStyle = q.col; ctx.fillRect(Math.round(q.x), Math.round(q.y), 2, 2); }
     ctx.restore();
     if (this.flash) { ctx.globalAlpha = this.flash; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     this.ui.begin();
     if (this.t < 1.2) return;
-    const sub = 'DUCKS WITH AUTO-AIM BLASTERS VS. DR. HONK\'S ROBOTS';
-    const subY = ty + s * 18 + 4 + Math.ceil(s * 0.35); // below ATTACK!'s shadow and its wave
-    ctx.globalAlpha = clamp((this.t - 1.2) / 0.3, 0, 1);
-    text(textW(sub) < W - 10 ? sub : 'DUCKS VS. ROBOTS', W / 2, subY, C.white, 1, 1, 'outline');
+    const subY = ty + s * 18 + 5; // below ATTACK!'s shadow
+    const sk = clamp((this.t - 1.2) / 0.9, 0, 1), sw = spaced('THE LAST SIGNAL', W / 2, subY, sk, '#f0e6d0', 1, 5);
+    for (const d of [-1, 1]) { ctx.fillStyle = '#c8791a'; const l = Math.round(26 * Ease.outCubic(sk)); ctx.fillRect(Math.round(W / 2 + d * (sw / 2 + 7)) - (d < 0 ? l : 0), subY + 2, l, 1); }
     ctx.globalAlpha = 1;
     // the main menu: three big mode buttons, then a row of smaller ones; they slide up one after another
     const evLv = runningEvents().filter(id => EVENTS[id].level), ev1 = evLv.length === 1 ? EVENTS[evLv[0]] : null;

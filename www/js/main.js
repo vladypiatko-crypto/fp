@@ -16,12 +16,18 @@ AppState.onAway.push(() => { const top = Scenes.top(); if (top instanceof GameSc
 window.addEventListener('blur', () => { const top = Scenes.top(); if (top instanceof GameScene && top.state === 'play') top.pause(); });
 
 // with accounts switched on, sign in first (first start: pick a name and username; banned: stop here)
-Scenes.set(Cloud.enabled ? new BootScene() : new TitleScene(false));
+// the opening plays first, while the account signs in behind it (?opening=0 skips it, for tests)
+{
+  const boot = Cloud.enabled ? new BootScene() : null;
+  const next = () => { if (!boot) Scenes.set(new TitleScene(false)); else { boot.hold = false; if (boot.held) boot.route(boot.held); else Scenes.set(boot); } };
+  if (new URLSearchParams(location.search).get('opening') === '0') next();
+  else { if (boot) boot.hold = true; Scenes.set(new OpeningScene(next, Save.data.opening !== OPENING_VERSION)); }
+}
 checkForUpdate(); // is there a newer build? (update.js)
 
 let lastFrame = performance.now();
 function frame(now) {
-  const dt = clamp((now - lastFrame) / 1000, 0, 0.05);
+  const raw = (now - lastFrame) / 1000, dt = clamp(raw, 0, 0.05);
   lastFrame = now;
   try {
     Input.poll();
@@ -29,7 +35,7 @@ function frame(now) {
     Trans.update(dt);
     const top = Scenes.top();
     if (Trans.phase === 'out') { Input.ptrEv.length = 0; Input.hit.clear(); }
-    if (top) { top.update(dt); }
+    if (top) { if (top instanceof GameScene) FX.watch(raw); top.update(dt); }
     showCloudPopups();
     showUpdatePopup();
     showDailyPopup();
