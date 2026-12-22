@@ -4,6 +4,7 @@
 Save.load();
 Object.assign(EVENT_STATE, Save.data.events || {}); // the last event state we heard about (works offline too)
 { const ev = new URLSearchParams(location.search).get('event'); if (ev) for (const id of ev.split(',')) EVENT_STATE[id] = true; } // ?event=halloween,christmas for testing
+if (Save.data.storyV !== 2) { Save.data.storyV = 2; for (const c of CHAPTERS) Save.data[c.intro + 'Seen'] = false; } // the story was rewritten: show everyone the new chapter openings
 SHOP_CFG = cleanShopCfg(Save.data.shopCfg); // what the admin last put in the shop (works offline too)
 setLang(Save.data.settings.lang || 'en');
 for (const lo of Save.data.loadout) if (!lo.pet) lo.pet = 'none'; // saves from before pets

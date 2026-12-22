@@ -523,6 +523,10 @@ class MapScene {
       text(fmt('BEAT CHAPTER {0} FIRST', ch.n - 1), px + 8, py + 18, C.white, 1, 0);
       drawSpr(ART.lock, px + pw - 20, py + 22, false, false, 2);
     } else {
+      // watch a chapter's scenes again
+      const film = id => () => Trans.go(() => Scenes.set(new CutsceneScene(id, () => Scenes.set(new MapScene(this.np)), this.np)));
+      drawButton(this.ui, 'filmA', px, py - 16, 46, 13, '> INTRO', { col: '#2a2140', on: film(ch.intro) });
+      if (Save.data.story.cleared[ch.to]) drawButton(this.ui, 'filmB', px + 49, py - 16, 50, 13, '> ENDING', { col: '#2a2140', on: film(ch.ending) });
       const lv = LEVELS[this.sel];
       text(fmt('LEVEL {0}: {1}', lv.n, lv.name), px + 8, py + 6, C.gold, 1, 0);
       const hd = Save.data.hard || 0; drawButton(this.ui, 'hard', px + pw - 58, py - 16, 58, 13, fmt('{0}  >', HARD[hd].name), { col: HARD[hd].col, on: () => { Save.data.hard = (hd + 1) % HARD.length; Save.write(); } });

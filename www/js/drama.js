@@ -137,5 +137,6 @@ addPhrases([
   ['HARD AND NIGHTMARE', 'SCHWER UND ALBTRAUM', 'СЛОЖНО И КОШМАР'], ['PICK A DIFFICULTY ON THE MAP: MORE COINS, NEW MEDALS, A SECRET SKIN', 'WÄHLE DIE STUFE AUF DER KARTE: MEHR MÜNZEN, NEUE MEDAILLEN, EIN GEHEIMER SKIN', 'ВЫБЕРИ СЛОЖНОСТЬ НА КАРТЕ: БОЛЬШЕ МОНЕТ, МЕДАЛИ И ТАЙНЫЙ СКИН'],
   ['NEW REWARDS AND MUSIC', 'NEUE BELOHNUNGEN UND MUSIK', 'НОВЫЕ НАГРАДЫ И МУЗЫКА'], ['LAST LIGHT, WINTERBORN, AURORA AND A WHOLE NEW SCORE', 'LETZTES LICHT, WINTERGEBOREN, POLARLICHT UND GANZ NEUE MUSIK', 'ПОСЛЕДНИЙ СВЕТ, ЗИМОРОЖДЁННЫЙ, СИЯНИЕ И НОВАЯ МУЗЫКА'],
   ['HARDENED', 'ABGEHÄRTET', 'ЗАКАЛЁННЫЙ'], ['BEAT 10 LEVELS ON HARD OR NIGHTMARE', 'SCHAFFE 10 LEVEL AUF SCHWER ODER ALBTRAUM', 'ПРОЙДИ 10 УРОВНЕЙ НА СЛОЖНО ИЛИ КОШМАРЕ'], ['NO DAWN', 'KEIN MORGEN', 'БЕЗ РАССВЕТА'], ['BEAT 10 LEVELS ON NIGHTMARE', 'SCHAFFE 10 LEVEL AUF ALBTRAUM', 'ПРОЙДИ 10 УРОВНЕЙ НА КОШМАРЕ'],
+  ['> INTRO', '> INTRO', '> ИНТРО'], ['> ENDING', '> ENDE', '> ФИНАЛ'],
   ['VISUAL EFFECTS', 'GRAFIKEFFEKTE', 'ГРАФИКА'], ['{0} IS GONE', '{0} IST GEFALLEN', '{0}: КОНЕЦ'],
 ]);

@@ -11,11 +11,11 @@
 const FX = {
   auto: 2, slow: 0, n: 0,
   level() { return Save.data && Save.data.settings && Save.data.settings.fx === false ? 0 : this.auto; },
-  // called every frame of a game: four seconds of bad frame rate in a row and the extras go
+  // called every frame of a game: a few seconds of bad frame rate in a row and the extras go, first half of them, then all
   watch(rawDt) {
-    if (this.auto < 2 || rawDt > 0.25) return;
-    this.slow = rawDt > 1 / 34 ? this.slow + rawDt : Math.max(0, this.slow - rawDt * 2);
-    if (this.slow > 4) this.auto = 1;
+    if (this.auto < 1 || rawDt > 0.25) return;
+    this.slow = rawDt > 1 / 34 ? this.slow + rawDt : Math.max(Math.min(0, this.slow), this.slow - rawDt * 2);
+    if (this.slow > 4) { this.auto--; this.slow = -2; }
   },
 };
 

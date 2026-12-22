@@ -277,7 +277,7 @@ class QuestScene {
 }
 
 // ================================================================ in the game: kill combo, announcer, vibration
-const COMBO_CALLS = [[10, 'NICE!', '#5ec8ff'], [25, 'QUACKTASTIC!', '#51cf66'], [50, 'UNSTOPPABLE!', '#ffd23f'], [100, 'QUACKPOCALYPSE!', '#ff8c1a'], [200, 'LEGENDARY DUCK!', '#ff5ce1']];
+const COMBO_CALLS = [[10, 'HOLDING THE LINE', '#8fd0ff'], [25, 'RELENTLESS', '#8fe0a8'], [50, 'UNSTOPPABLE', '#ffd98a'], [100, 'NO MERCY', '#ff9a4a'], [200, 'THE POND REMEMBERS', '#ff5a4a']];
 const vibrate = ms => { try { if (Save.data.settings.vibe !== false && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* not supported */ } };
 GameScene.prototype.juice = function (dt) {
   const me = this.players[this.localPid || 0], mine = this.online ? [me] : this.players;
@@ -374,6 +374,6 @@ addPhrases([
   ['ITEMS OWNED', 'SACHEN IM BESITZ', 'ПРЕДМЕТОВ ЕСТЬ'], ['QUESTS DONE', 'QUESTS GESCHAFFT', 'ЗАДАНИЙ ВЫПОЛНЕНО'], ['TIME PLAYED', 'SPIELZEIT', 'ВРЕМЯ В ИГРЕ'],
   ['DAILY REWARD', 'TAGESBELOHNUNG', 'НАГРАДА ДНЯ'], ['DAY {0} IN A ROW!', 'TAG {0} IN FOLGE!', 'ДЕНЬ {0} ПОДРЯД!'], ['DAY {0}', 'TAG {0}', 'ДЕНЬ {0}'], ['+{0} COINS!', '+{0} MÜNZEN!', '+{0} МОНЕТ!'],
   ['COME BACK TOMORROW FOR MORE!', 'KOMM MORGEN FÜR MEHR WIEDER!', 'ПРИХОДИ ЗАВТРА ЗА НОВОЙ!'], ['CLAIM', 'HOLEN', 'ЗАБРАТЬ'], ['YAY!', 'JUHU!', 'УРА!'],
-  ['COMBO', 'KOMBO', 'КОМБО'], ['NICE!', 'NICE!', 'КЛАСС!'], ['QUACKTASTIC!', 'QUAKTASTISCH!', 'КРЯТАСТИЧНО!'], ['UNSTOPPABLE!', 'UNAUFHALTSAM!', 'НЕУДЕРЖИМ!'],
-  ['QUACKPOCALYPSE!', 'QUAKPOKALYPSE!', 'КРЯПОКАЛИПСИС!'], ['LEGENDARY DUCK!', 'LEGENDÄRE ENTE!', 'ЛЕГЕНДАРНАЯ УТКА!'], ['ELITE!', 'ELITE!', 'ЭЛИТА!'], ['VALENTINE', 'VALENTIN', 'ВАЛЕНТИН'], ['BUILD {0}', 'BUILD {0}', 'ВЕРСИЯ {0}'], ['VIBRATION', 'VIBRATION', 'ВИБРАЦИЯ'],
+  ['COMBO', 'KOMBO', 'КОМБО'], ['HOLDING THE LINE', 'DIE STELLUNG HÄLT', 'ДЕРЖИМ ОБОРОНУ'], ['RELENTLESS', 'UNERBITTLICH', 'НЕУМОЛИМ'], ['UNSTOPPABLE', 'UNAUFHALTSAM', 'НЕУДЕРЖИМ'],
+  ['NO MERCY', 'KEINE GNADE', 'БЕЗ ПОЩАДЫ'], ['THE POND REMEMBERS', 'DER TEICH VERGISST NICHT', 'ПРУД ВСЁ ПОМНИТ'], ['ELITE!', 'ELITE!', 'ЭЛИТА!'], ['VALENTINE', 'VALENTIN', 'ВАЛЕНТИН'], ['BUILD {0}', 'BUILD {0}', 'ВЕРСИЯ {0}'], ['VIBRATION', 'VIBRATION', 'ВИБРАЦИЯ'],
 ]);

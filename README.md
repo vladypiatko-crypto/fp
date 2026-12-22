@@ -2,54 +2,59 @@
 
 A pixel-art **survival shooter** for **1–4 players**: split screen on one device, or **online with friends** through lobbies. You're a duck whose weapon **aims all by itself**. You just move, dodge and dash.
 
-## Story
+## Story: The Last Signal
 
-**Chapter 1: Save Princess Daisy.** Princess **Daisy** of Puddle Pond has the legendary **Golden Quack**, a voice so pure it can power any machine. The evil goose scientist **Dr. Honk** swoops in with his airship, kidnaps her to power his **Mega Honk Mech**, and leaves his robot army behind to keep the ducks busy.
+Puddle Pond is the last warm water in the north. Every evening **Daisy** sings the lamps alight, until an airship crosses the moon and an old goose named **Honk** comes for her voice.
 
-**Chapter 2: The Stolen Quack.** A week later, at Daisy's thank-you party, Dr. Honk is back in his giant **Mothership**. This time his tractor beam steals only her voice, leaving Daisy croaking. The ducks chase the ship from the beach to the moon to get the Golden Quack back.
+1. **The Taking.** Honk's iron flock burns the pond while he carries Daisy to his tower. He wants her voice for a machine that lets him hear someone he lost.
+2. **The Stolen Voice.** He comes back for the voice alone. On the mothership he finally says her name: Pip, his daughter, six winters old.
+3. **King of Scrap.** The machines Honk built and abandoned have made themselves a king, and he remembers everything.
+4. **The Long Winter.** Something in the north is calling, not from a place but from a time. The way there leads through the one hour the pond never talks about.
+5. **The Drowned City.** The water is leaving. At the bottom of the sea a whole city stands at its windows, kept.
+6. **The Other You.** The pieces of every machine you ever broke stand up as one, with your memories.
+7. **The Last Signal.** The Keeper, the first machine Honk ever built, was told one thing: let no one die. It never stopped trying.
 
-**Chapter 3: The Robot Rebellion.** Dr. Honk now runs a bakery at Puddle Pond, but his old robots built themselves a new boss out of scrap: **King Clank**. He kidnaps Honk and wants to turn the whole world into one big factory. The ducks chase him over a volcano, through the desert, a candy factory and the crystal caves, up to Clank Castle.
-
-**Chapter 4: Lost in Time.** Dr. Honk's new **Time Toaster** opens a hole in time, and out flies **Tick-Tock**, a robot clock who wants to rule all of time. He scatters the ducks through history: a dino jungle, a pirate cove, a knight's keep and the wild west, until they reach his home, Neon City 3000.
-
-**Chapter 5: Save the Pond!** One morning Puddle Pond is empty: the **Kraken-Bot** is pumping all the water in Duckland down to its undersea factory. With Dr. Honk's snorkels the ducks dive after it, all the way down to Atlantis.
-
-**Chapter 6: Mecha-Quack.** In the old scrapyard all the broken robots from chapters 1 to 5 rattle together into **Mecha-Quack**, a robot duck that wants to be the better duck. The ducks chase it through a robot circus, a glowing mushroom forest and into cyber space, up to its Mecha Fortress.
+A 30-second animated opening plays the first time (after that a short one; watch it again in the settings). Every chapter has its own animated opening and ending, and the map can replay them.
 
 | Level | World | Boss | Reward |
 | --- | --- | --- | --- |
-| 1 | Puddle Pond | Clanky Crab | Quackshot |
-| 2 | Whisper Woods | The Goo King | Bubble Gun |
-| 3 | Frosty Peaks | Yeti-Bot 3000 | Feather-rang |
-| 4 | Lava Factory | Saw Tank | Beak Beam |
-| 5 | Honk Tower | Dr. Honk Mega Mech | Quackinator |
-| 6 | Sunny Beach | Shark-Bot | Sun Hat |
-| 7 | Spooky Swamp | Ghost Goose | Swampy skin |
-| 8 | Cloud Kingdom | Thunder Balloon | Stormy skin |
-| 9 | Moon Base | Robo-Daisy | Space Helmet |
-| 10 | Honk Mothership | Dr. Honk Ultra | Cosmic skin |
-| 11 | Lava Fields | Lava Golem | Fire Helmet |
-| 12 | Dusty Dunes | Dune Driller (burrows under the sand) | Saw Launcher |
-| 13 | Candy Factory | Gummy King | Gummy skin |
-| 14 | Crystal Caves | Crystal Queen (bullet spirals) | Crystal Crown |
-| 15 | Clank Castle | King Clank | Clanky skin |
-| 16 | Dino Jungle | Rex-Bot | Dino skin |
-| 17 | Pirate Cove | Captain Claw | Captain Hat |
-| 18 | Knight's Keep | Dragon-Bot (breathes fire) | Knight Helm |
-| 19 | Wild West | Sheriff Bot | Sheriff Hat |
-| 20 | Neon City 3000 | Tick-Tock (teleports) | Time Traveler skin |
-| 21 | Coral Reef | Puffer-Bot | Snorkel |
-| 22 | Sunken Ship | Anchor-Bot | Harpoon Gun |
-| 23 | Kelp Forest | Eel-Tron | Mermaid skin |
-| 24 | The Abyss | Angler-Bot | Glow Fish halo |
-| 25 | Atlantis | Kraken-Bot | Deep Sea skin |
-| 26 | The Scrapyard | Magna-Bot | Scrap Launcher |
-| 27 | Robo Circus | Clown-Bot | Clown Hat |
-| 28 | Glowshroom Forest | Spore-Bot | Shroomy skin |
-| 29 | Cyber Space | Virus.exe | Binary Halo |
-| 30 | Mecha Fortress | Mecha-Quack | Mecha Duck skin |
+| 1 | Puddle Pond | The Breaker | Quackshot |
+| 2 | Whisper Woods | The Rot King | Bubble Gun |
+| 3 | The White Pass | The Pale Beast | Feather-rang |
+| 4 | The Foundry | The Grinder | Beak Beam |
+| 5 | The Iron Tower | Honk's Colossus | Quackinator |
+| 6 | Blackwater Coast | Razorfin | Sun Hat (hat) |
+| 7 | The Drowned Marsh | The Hollow Goose | Swampy (skin) |
+| 8 | Stormfront | Stormcaller | Stormy (skin) |
+| 9 | The Pale Station | The False Daisy | Space Helmet (hat) |
+| 10 | The Mothership | Honk, Unbound | Cosmic (skin) |
+| 11 | The Burning Fields | The Ash Colossus | Fire Helmet (hat) |
+| 12 | The Bone Dunes | The Burrower | Saw Launcher |
+| 13 | The Sweetworks | The Glutton | Gummy (skin) |
+| 14 | The Glass Caves | The Glass Weaver | Crystal Crown (hat) |
+| 15 | Castle Clank | King Clank | Clanky (skin) |
+| 16 | The First Age | The Tyrant | Dino (skin) |
+| 17 | Deadwater Cove | The Dead Captain | Captain Hat (hat) |
+| 18 | The Siege | Ashwing | Knight Helm (hat) |
+| 19 | High Noon | The Last Sheriff | Sheriff Hat (hat) |
+| 20 | The Year 3000 | Tick-Tock, the Warden | Time Traveler (skin) |
+| 21 | The Dying Reef | Spinemaw | Snorkel (hat) |
+| 22 | The Grave of Ships | Deadweight | Harpoon Gun |
+| 23 | The Kelp Dark | Livewire | Mermaid (skin) |
+| 24 | The Abyss | The Lantern Below | Glow Fish (halo) |
+| 25 | The Drowned City | The Kraken | Deep Sea (skin) |
+| 26 | The Iron Graves | Magnus | Scrap Launcher |
+| 27 | The Empty Circus | The Last Laugh | Clown Hat (hat) |
+| 28 | The Glowing Rot | Mother Spore | Shroomy (skin) |
+| 29 | Inside the Signal | The Corruption | Binary Halo (halo) |
+| 30 | The Mirror Fortress | Mecha-Quack | Mecha Duck (skin) |
+| 31 | The Broken Road | Frostfang | Ranger Hood (hat) |
+| 32 | The Frozen Gate | The Gatekeeper | Aurora (halo) |
+| 33 | The Archive | The Choir | Winterborn (skin) |
+| 34 | The Heart of Winter | The First Engine | Last Light |
+| 35 | The Last Signal | The Keeper | The Keeper (skin) |
 
-Each chapter has an animated intro and ending, and the map has a page per chapter. Chapter 2 and 3 cosmetics only come from the story, never from chests. Chapter 3 adds **Turret Bots** and **Spider Bots**, and its own songs. **Endless** mode is a pure survival run where all thirty bosses take turns.
+The map has a page per chapter. Chapter 2 and 3 cosmetics only come from the story, never from chests. Chapter 3 adds **Turret Bots** and **Spider Bots**, and its own songs. **Endless** mode is a pure survival run where all thirty-five bosses take turns.
 
 **Halloween event.** The admin starts and stops it (admin tab, EVENTS) and every player sees it live: a spooky title screen and music, night-time levels where the robots wear pumpkins, the **Haunted Pond** event level with the **Pumpkin King** (reward: Pumpkin Head), and the **Pumpkin Chest** full of **LIMITED** items (Skeleton and Vampire skins, Witch Hat, Bat Orbit, Candy Corn trail, Reaper Scythe, Candy Cannon). When the event stops, limited items can't be found any more; whoever has them keeps them.
 
@@ -72,9 +77,12 @@ Each chapter has an animated intro and ending, and the map has a page per chapte
 - **Level-up cards**: gun and duck upgrades (multi shot, piercing, speed, regen, dash attack…) plus **10 power-ups**: egg orbit, bread bombs, chain lightning, mega quack, feather darts, splash puddles, bubble shield, duck turret, sun beam and frost nova. More gun cards (big bullets, lucky shot crits, eagle eye range) and duck cards (tough feathers, bookworm, lucky coins, vampire bite, second wind). You get **3 power-up slots**; once they are full only those three come back. Eggs block bullets and push robots away.
 - **Overcharge**: after a power-up is maxed, a rare red glowing OVERCHARGE card can show up and makes it much stronger (giant fast-spinning eggs, splitting bread storms, lightning that jumps to everything, lava lakes, mirror shields…).
 - **Robot army**: Bolt Bots, Boom Bots, Goo Blobs, Tank Bots, Zap Drones and Saw Bots, each with its own behaviour. Bosses telegraph charges, jumps, bullet rings and missile strikes.
+- **Three difficulties** for the story, picked on the map (and by the host online): Normal, **Hard** (tougher and more robots, 1.5x coins) and **Nightmare** (2.5x coins). Every level keeps a medal for the hardest one you beat; finishing level 35 on Nightmare unlocks the Nightfall skin.
+- **Boss entrances and phases**: the world stops, the boss drops out of the sky and its name slams in. Bosses fight with light lances, cracks that run through the ground, bullet walls with one gap and closing rings; chapter bosses change at half health, and the Keeper has a third phase.
+- **Light and weather**: every world has its own light, fog and weather (rain, storms, snow, blizzards, embers, fireflies…), and shots, explosions and lamps light up the ground. Slow phones drop the effects by themselves; VISUAL EFFECTS in the settings turns them off.
 - **Impact frames**: big hits freeze the world for a moment, flash in inverted black and white with speed lines, then a shockwave.
 - **Soundtrack**: every world has its own chiptune song (beach, swamp, sky, space, factory…), plus boss, chapter finale and locker tunes.
-- **Honks and quacks**: Dr. Honk honks, the ducks quack. Both are synthesised in the browser, no sound files.
+- **All sound is made by the game itself**: music, reverb, thunder, drums and voices are synthesised in the browser, no sound files.
 - **Locker**: customise each duck's **skin, hat, halo, trail and weapon**. Every hat sways, sparkles and has its own little extras (twinkling crown, floating notes, chef steam).
 - **Chests**: spend the coins you earn on Duck Chests, Royal Chests or the **Mega Chest** (900 coins, only epic and legendary items). **Unlocks are shared by both players.** New items get a bouncing red NEW! on their locker tab and a red ! on the item until you tap it.
 - **Shop** (SHOP button in the locker), more things to spend coins on:
@@ -82,7 +90,7 @@ Each chapter has an animated intro and ending, and the map has a page per chapte
   - **Daily deals**: 4 items you don't have yet, to buy straight away. New ones every day.
   - **Boosters** for one game: Double Coins, Head Start (2 free upgrade cards) and Extra Life. Switch them on and they're used at the start of your next game, online too.
   - **The admin decides what's in the shop** (admin tab → SHOP): pick up to 8 items as special offers with your own prices (instead of the random daily deals), and set the Admin Sale price and booster prices. Saved for every player at once.
-- **Boss Rush** (BOSS RUSH on the title screen): all 30 story bosses one after another, with only a few robots in between. After each boss you heal up and get 2 free upgrade cards. Your record is how many bosses you beat.
+- **Boss Rush** (BOSS RUSH on the title screen): all 35 story bosses one after another, with only a few robots in between. After each boss you heal up and get 2 free upgrade cards. Your record is how many bosses you beat.
 - **PvP: duck vs duck** (PVP on the title screen): here you aim yourself. Two ducks on one device (split screen) or 2-4 online (host a lobby, then pick PVP). Pick one of 10 fenced arenas and first to 5, 10 or 15 KOs (or most KOs after 3 minutes). You respawn 3 seconds after a KO, hearts drop into the arena, dashing makes you dodge shots, and every duck brings their own locker weapon, tuned so all of them are fair. Coins for everyone: 10, plus 5 per KO, plus 40 for the winner.
   - Keyboard: one duck alone (online): WASD to move, aim and shoot with the mouse or the arrow keys, Space to dash. Two ducks on one keyboard: P1 WASD + F to shoot, P2 arrows + . to shoot (you shoot where you walk).
   - Touch: the left side of your screen moves, the right side aims and shoots. Gamepads: left stick moves, right stick aims and shoots.
@@ -90,14 +98,14 @@ Each chapter has an animated intro and ending, and the map has a page per chapte
 - **Event coins**: while a holiday event runs, every game also pays purple EVENT COINS (more for winning the event level). The event chests (Pumpkin, Present, Easter, Love, Beach, Party, Lantern, Lucky) cost 30 event coins instead of normal coins.
 - **Quests** (QUESTS button on the title screen, with a red number when rewards are waiting):
   - **Daily quests**: 3 new quests every day (scrap robots, beat bosses, survive in endless, get a combo…) paying coins, plus a bonus for finishing all 3
-  - **Achievements**: 24 big goals (scrap 10000 robots, finish every chapter, survive 20 minutes, own 100 items…), each with a coin reward to claim
+  - **Achievements**: 31 big goals (scrap 10000 robots, finish every chapter, survive 20 minutes, own 100 items…), each with a coin reward to claim
   - **Stats**: everything you've ever done, from robots scrapped to time played
 - **Daily reward**: coins every day you open the game; the streak grows for 7 days (500 coins on day 7)
-- **Combo counter**: kills close together build a combo, with an announcer at 10, 25, 50, 100 and 200 (QUACKTASTIC!, QUACKPOCALYPSE!…)
+- **Combo counter**: kills close together build a combo, with a call-out at 10, 25, 50, 100 and 200 kills
 - **Elite robots**: rare bigger golden robots with a crown, 4x the HP and much better loot
 - **Vibration**: phones buzz a little when you get hurt (switch it off in settings)
 - **Quitting keeps your coins**: leave a run early (pause → QUIT, or LEAVE GAME online) and you still get the coins you picked up (no end-of-run bonus). The pause menu shows the coins so far and your weapon and power-ups.
-- **Settings** (gear icon): turn off screen shake, impact flashes or music, pick your **language** (English, Deutsch, Русский, or QUACK, where every word is QUACK) and set your **name**.
+- **Settings** (gear icon): turn off screen shake, impact flashes, visual effects or music, watch the intro again, pick your **language** (English, Deutsch, Русский, or QUACK, where every word is QUACK) and set your **name**.
 - **Your own name**: type any name up to 12 letters and numbers. Rude names (English, German and Russian, including l33t spellings) are refused, and the host filters friends' names too.
 - Ducks turn in 4 directions, blink, squash & stretch and leave afterimages when dashing.
 
@@ -132,7 +140,7 @@ The **host's device runs the real game**. Everyone else sends their moves and bu
 - Everyone needs the same build: a friend on an older (or newer) version is asked to update before joining.
 - If the host closes the game, locks the phone or loses connection, the lobby ends for everyone. A friend whose device goes quiet for about 12 seconds is dropped.
 - Online depends on the free PeerJS service being up. If it's down, local play still works.
-- For testing you can point the game at your own PeerJS server with `?peer=host:port` in the address.
+- For testing you can point the game at your own PeerJS server with `?peer=host:port` in the address (`?opening=0` skips the opening).
 - Set `ONLINE_READY = false` in `www/js/online.js` to hide online play behind an "under construction" sign.
 
 ## Accounts and the admin tab
@@ -174,7 +182,9 @@ Online, each device controls its own duck with the controls above (keyboard play
 - `www/js/game.js`: gameplay (the host runs this; online friends run the same code path but only draw)
 - `www/js/online.js`: peer-to-peer connections, the host's lobby, online menu and room screen, snapshots and the online game
 - `www/js/vendor/peerjs.min.js`: [PeerJS](https://github.com/peers/peerjs) 1.5.5 (MIT)
-- `www/js/story.js`: dialog boxes and cutscenes · `www/js/chapter2.js` to `chapter5.js`: chapters 2 to 5 · `www/js/halloween.js`, `christmas.js`, `holidays.js`: the events (worlds, bosses, levels, rewards, bonus events)
+- `www/js/saga.js`: every word of the story, level and boss names (English, German, Russian) · `www/js/cutscenes.js`: the chapter openings and endings · `www/js/opening.js`: the opening and the title screen's night · `www/js/story.js`: dialog boxes
+- `www/js/cine.js`: light, weather, fog, silhouettes and other film effects · `www/js/drama.js`: level cards, boss entrances and deaths, difficulty, the WHAT'S NEW page · `www/js/songs.js`: the newer songs
+- `www/js/chapter2.js` to `chapter7.js`: worlds, robots, bosses and rewards of chapters 2 to 7 · `www/js/halloween.js`, `christmas.js`, `holidays.js`: the events (worlds, bosses, levels, rewards, bonus events)
 - `www/js/scenes.js`: title, map, locker, chests, settings
 - `www/js/shop.js`: the shop (training, daily deals, boosters) and the Mega Chest art
 - `main.js`: Electron wrapper (Windows) · `android/`: Capacitor project · `scripts/build-single-html.js`: one-file web build

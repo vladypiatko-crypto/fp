@@ -305,7 +305,7 @@ function audioInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended' && !AppState.away) AU.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const a = new AC(); AU.ctx = a;
-  AU.master = a.createGain(); AU.master.gain.value = AU.muted ? 0 : 0.8;
+  AU.master = a.createGain(); AU.master.gain.value = AU.muted ? 0 : 1.1;
   const lim = a.createDynamicsCompressor(); lim.threshold.value = -14; lim.knee.value = 12; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.18; // loud moments glue together instead of crackling
   AU.master.connect(lim); lim.connect(a.destination);
   AU.sfxBus = a.createGain(); AU.sfxBus.gain.value = 0.9; AU.sfxBus.connect(AU.master);
@@ -323,7 +323,7 @@ function audioInit() {
   Music.seqT = a.currentTime + 0.1;
   setInterval(() => Music.tick(), 30);
 }
-function setMuted(m) { AU.muted = m; if (AU.master) AU.master.gain.value = m ? 0 : 0.8; }
+function setMuted(m) { AU.muted = m; if (AU.master) AU.master.gain.value = m ? 0 : 1.1; }
 const atime = (dt = 0) => (AU.ctx ? AU.ctx.currentTime + dt : 0);
 function tone(freq, dur, type = 'square', vol = 0.1, slide = 0, when = 0, dest = null) {
   const a = AU.ctx; if (!a || AU.muted) return;

@@ -2050,7 +2050,7 @@ function drawTopBar() {
   if (R.pvp) { drawPvpTopBar(); return; }
   const cx = Math.floor(W / 2);
   // timer / boss countdown
-  if (R.mode === 'story' && !R.bossSpawned) {
+  if (R.mode === 'story' && !R.bossSpawned && !R.bossIntro) {
     const left = Math.max(0, R.level.time - R.t);
     panel(cx - 34, 2, 68, 18, C.ui, OUT, C.uiL);
     text(fmt('BOSS IN {0}', fmtTime(left)), cx, 5, C.white, 1, 1, null);
