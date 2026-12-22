@@ -21,8 +21,13 @@ window.addEventListener('blur', () => { const top = Scenes.top(); if (top instan
 {
   const boot = Cloud.enabled ? new BootScene() : null;
   const next = () => { if (!boot) Scenes.set(new TitleScene(false)); else { boot.hold = false; if (boot.held) boot.route(boot.held); else Scenes.set(boot); } };
+  const full = Save.data.opening !== OPENING_VERSION, open = () => Scenes.set(new OpeningScene(next, full));
   if (new URLSearchParams(location.search).get('opening') === '0') next();
-  else { if (boot) boot.hold = true; Scenes.set(new OpeningScene(next, Save.data.opening !== OPENING_VERSION)); }
+  else {
+    if (boot) boot.hold = true;
+    if (justUpdated()) Scenes.set(new UpdatedScene(full ? open : next)); // straight after an update: its own little cutscene (update.js)
+    else { if (GAME_BUILD) Save.data.build = GAME_BUILD; open(); }
+  }
 }
 checkForUpdate(); // is there a newer build? (update.js)
 

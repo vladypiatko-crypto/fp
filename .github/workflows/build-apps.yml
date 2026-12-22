@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - name: Install dependencies
         run: npm ci
         env:
@@ -35,7 +36,12 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          # the servers with the Android libraries sometimes answer "too many requests": wait a little and try again
+          for try in 1 2 3 4; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "try $try failed"; if [ $try -lt 4 ]; then sleep $((try * 45)); fi
+          done
+          exit 1
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk QuackAttack-Android.apk
       - uses: actions/upload-artifact@v4
         with:

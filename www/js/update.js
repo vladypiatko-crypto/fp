@@ -1,13 +1,17 @@
 'use strict';
 /* QUACK ATTACK! — updates. When the game starts it asks GitHub which build is the newest (the CI publishes every
- * build as a release, see .github/workflows/build-apps.yml). If this copy is older, an UPDATE screen pops up:
+ * build as a release, see .github/workflows/build-apps.yml). If this copy is older, an UPDATE screen comes up,
+ * and there is no way past it: you update, or you stop playing.
  *   UPDATE  Android: downloads the new APK inside the game and opens the installer (UpdaterPlugin.java),
  *           which installs it over this version and then offers to open it. PC: downloads the new exe, closes the game,
  *           puts it in the old one's place and starts it (main.js). Browser: opens the download page.
- *   CLOSE   leaves the game (in a browser tab, where that's impossible, it just closes the popup). */
+ *   QUIT    leaves the game (in a browser tab that's impossible, so there is no such button).
+ * A run is never cut off: the screen waits for the next menu or the results. Without internet you can still play.
+ * After an update the first start plays a short cutscene (UpdatedScene): the lamps of the pond come back on.
+ * Tests: ?update=99 pretends build 99 is out, ?updated=1 pretends this is the first start after an update. */
 
 const UPDATE_REPO = 'vladypiatko-crypto/fp';
-const Update = { latest: 0, apk: null, exe: null, page: 'https://github.com/' + UPDATE_REPO + '/releases/latest', shown: false, checkedAt: 0 };
+const Update = { latest: 0, apk: null, exe: null, page: 'https://github.com/' + UPDATE_REPO + '/releases/latest', checkedAt: 0 };
 const NATIVE_ANDROID = !!(window.Capacitor && window.Capacitor.nativePromise);
 const DESKTOP = !!window.quackDesktop; // the Windows app (preload.js)
 const updater = (method, opts = {}) => window.Capacitor.nativePromise('QuackUpdater', method, opts);
@@ -36,13 +40,11 @@ async function checkForUpdate() {
   const dl = 'https://github.com/' + UPDATE_REPO + '/releases/download/build-' + n + '/';
   Update.apk = dl + 'QuackAttack-Android.apk'; Update.exe = dl + 'QuackAttack-Windows.exe';
   Update.page = 'https://github.com/' + UPDATE_REPO + '/releases/tag/build-' + n;
-  if (n > Update.latest) Update.shown = false; // an even newer build than the one we told you about: ask again
   Update.latest = n;
   return 'newer';
 }
 // Settings -> CHECK FOR UPDATES: check right now and say what happened
 function checkNow(done) {
-  Update.shown = false;
   checkForUpdate().then(r => done(r === 'newer' ? fmt('BUILD {0} IS OUT!', Update.latest) : r === 'newest' ? fmt('YOU HAVE THE NEWEST BUILD ({0})', GAME_BUILD)
     : r === 'local' ? 'THIS COPY HAS NO BUILD NUMBER' : "COULDN'T CHECK - NO INTERNET?"));
 }
@@ -50,24 +52,33 @@ function checkNow(done) {
 // back to it (unless we just did), and every 2 minutes while it's open
 AppState.onBack.push(() => { if (Date.now() - Update.checkedAt > 20000) checkForUpdate(); });
 setInterval(() => { if (!AppState.away) checkForUpdate(); }, 2 * 60 * 1000);
-// pops up on the next menu (never in the middle of a fight)
+// pops up on the next menu or over the results (never in the middle of a run or a cutscene), and keeps coming back
 function showUpdatePopup() {
-  if (!Update.latest || Update.shown || Trans.busy()) return;
+  if (!Update.latest || Trans.busy()) return;
   const top = Scenes.top();
-  if (!top || top instanceof GameScene || top instanceof BootScene || top instanceof OpeningScene || top instanceof UpdateScene) return;
-  Update.shown = true;
+  if (!top || top instanceof BootScene || top instanceof OpeningScene || top instanceof UpdatedScene || top instanceof CutsceneScene || top instanceof UpdateScene) return;
+  if (top instanceof GameScene && (top.online || top.state !== 'results' || (top.updWait = (top.updWait || 0) + 1) < 150)) return; // see your results first
   Scenes.push(new UpdateScene());
+}
+const CAN_QUIT = NATIVE_ANDROID || navigator.userAgent.includes('Electron');
+// Puddle Pond at night, `lamps` of its five lamps burning, and your duck on the shore at x (0..1)
+function drawUpdatePond(T, lamps, x, walk) {
+  const s = setPond('night', T, { lamps, huts: lamps, drift: 0 });
+  drawDuck(W * x, s.gy + 2 - (walk ? Math.abs(Math.sin(T * 11)) * 2 : 0), { skin: Save.data.loadout[0].skin, hat: Save.data.loadout[0].hat, halo: Save.data.loadout[0].halo, facing: 'right', t: T, frame: walk ? Math.floor(T * 7) % 2 : 0, sc: actorSc() });
+  lit(s.amb, [...s.L, [W * x, s.gy - 12, 44, '#ffe2b0', 0.55]]); weather('snow', 0, 0, W, H, T, 0, 0, 0.5);
 }
 
 class UpdateScene {
-  constructor() { this.t = 0; this.ui = new UI(); this.st = 'ask'; this.p = 0; this.pollT = 0; sfx.chestOpen('epic'); }
+  constructor() { this.t = 0; this.ui = new UI(); this.st = 'ask'; this.p = 0; this.show = 0; this.pollT = 0; Music.play('elegy'); sfx.bell(57); }
   update(dt) {
-    this.t += dt;
+    this.t += dt; const was = Math.floor(this.show / 20);
+    this.show = Math.min(this.p, this.show + dt * 60); // the lamps catch up with the download
+    if (Math.floor(this.show / 20) > was) sfx.bell([69, 72, 76, 79, 84][was] || 84);
     if (this.st === 'down' && NATIVE_ANDROID && (this.pollT -= dt) <= 0) { // how far the download is
       this.pollT = 0.25;
       updater('progress').then(r => { if (r && r.p >= 0) this.p = r.p; }).catch(() => {});
     }
-    this.ui.update(dt, this.t > 0.5 ? Input.menu() : null); // the back button does nothing: update or close
+    this.ui.update(dt, this.t > 0.5 ? Input.menu() : null); // the back button does nothing: update or quit
   }
   go() {
     if (DESKTOP && Update.exe) { // Windows: the app downloads the new exe, swaps it in and restarts into it
@@ -81,52 +92,64 @@ class UpdateScene {
     updater('update', { url: Update.apk }).then(() => { this.st = 'install'; this.p = 100; sfx.pickup(); }).catch(() => { this.st = 'fail'; sfx.uiBack(); });
   }
   close() {
-    if (NATIVE_ANDROID) { updater('quit').catch(() => {}); return; }
-    if (navigator.userAgent.includes('Electron')) { window.close(); return; }
-    Scenes.pop(); // a browser tab can't close itself
+    if (NATIVE_ANDROID) updater('quit').catch(() => {});
+    else window.close();
   }
   draw() {
-    const prev = Scenes.stack[Scenes.stack.length - 2];
-    if (prev) prev.draw();
-    const T = this.t, k = Ease.outBack(Math.min(1, T / 0.4));
-    ctx.fillStyle = 'rgba(15,10,26,0.86)'; ctx.fillRect(0, 0, W, H);
-    // light rays behind the panel
-    ctx.save(); ctx.translate(W / 2, H * 0.4); ctx.rotate(T * 0.5); ctx.fillStyle = 'rgba(81,207,102,0.09)';
-    for (let i = 0; i < 10; i++) { ctx.rotate(TAU / 10); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-12, -H); ctx.lineTo(12, -H); ctx.fill(); }
-    ctx.restore();
-    const pw = Math.min(W - 16, 250), ph = Math.min(H - 16, 140), px = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 40);
-    panel(px, py, pw, ph, C.uiD, C.green, C.uiL);
-    const nw = textW('NEW!') + 8; panel(px + 8, py - 5, nw, 10, C.pink, OUT, null, false); text('NEW!', px + 8 + nw / 2, py - 3, OUT, 1, 1, null);
-    drawZoomText('UPDATE AVAILABLE!', W / 2, py + 18, lerp(5, 2, k), C.green);
-    text(fmt('BUILD {0} IS OUT! YOU HAVE BUILD {1}', Update.latest, GAME_BUILD), W / 2, py + 34, C.white, 1, 1);
-    // a duck carrying a present box (the update)
-    const dy = py + 66 - Math.abs(Math.sin(T * 5)) * 3;
-    drawDuck(W / 2 - 10, dy, { skin: Save.data.loadout[0].skin, hat: Save.data.loadout[0].hat, facing: 'right', t: T, frame: Math.floor(T * 6) % 2, sc: 2 });
-    panel(W / 2 + 4, dy - 14, 14, 12, C.green, OUT, '#8fe39a', false); ctx.fillStyle = C.gold; ctx.fillRect(W / 2 + 10, dy - 14, 2, 12); ctx.fillRect(W / 2 + 4, dy - 9, 14, 2);
+    const T = this.t, k = clamp(T / 0.6, 0, 1), port = H > W;
+    drawUpdatePond(T + 9, this.show / 20, lerp(0.14, 0.8, this.show / 100), this.st === 'down' && this.show < 99); letterbox(1, port ? 74 : 40);
+    ctx.globalAlpha = 0.5; const g = ctx.createLinearGradient(0, 0, 0, H * 0.55); g.addColorStop(0, '#05040a'); g.addColorStop(1, 'rgba(5,4,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.55); ctx.globalAlpha = 1;
+    const y = port ? Math.round(H * 0.24) : 50;
+    spaced('UPDATE REQUIRED', W / 2, y, k, '#ffd98a', port ? 1 : 2, 3); ctx.fillStyle = '#e0a04a'; const l = Math.round(W * 0.2 * Ease.outCubic(k)); ctx.fillRect(Math.round(W / 2 - l), y + (port ? 9 : 14), l * 2, 1);
+    wrapText('YOU HAVE TO UPDATE TO KEEP PLAYING', W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 15 : 20) + i * 8, '#fff6e6', 1, 1));
+    wrapText(fmt('BUILD {0} IS OUT! YOU HAVE BUILD {1}', Update.latest, GAME_BUILD), W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 33 : 30) + i * 8, '#a89fc0', 1, 1));
     const ui = this.ui; ui.begin();
-    const by = py + ph - 22, bw = Math.floor((pw - 30) / 2);
-    if (this.st === 'ask' || this.st === 'fail') {
-      text(this.st === 'fail' ? 'DOWNLOAD FAILED - CHECK YOUR INTERNET' : 'UPDATE TO GET ALL THE NEWEST STUFF', W / 2, py + 76, this.st === 'fail' ? C.red : C.gray, 1, 1);
-      drawButton(ui, 'upd', px + 10, by, bw, 16, this.st === 'fail' ? 'TRY AGAIN' : 'UPDATE', { col: '#1f5c3a', def: true, on: () => this.go() });
-      drawButton(ui, 'close', px + pw - 10 - bw, by, bw, 16, 'CLOSE', { col: '#6b1f2a', on: () => this.close() });
-    } else if (this.st === 'down') {
-      text(fmt('DOWNLOADING... {0}%', this.p), W / 2, py + 76, C.white, 1, 1);
-      const bx = px + 16, bww = pw - 32;
-      panel(bx, by + 2, bww, 10, '#2a2535', OUT, null, false);
-      ctx.fillStyle = C.green; ctx.fillRect(bx + 1, by + 3, Math.round((bww - 2) * this.p / 100), 8);
-    } else if (this.st === 'restart') {
-      text('RESTARTING WITH THE NEW VERSION...', W / 2, py + 76, C.gold, 1, 1, 'outline');
-    } else { // the installer is open
-      text('TAP INSTALL, THEN OPEN', W / 2, py + 76, C.gold, 1, 1, 'outline');
-      drawButton(ui, 'again', px + 10, by, bw, 16, 'INSTALL AGAIN', { col: '#1f5c3a', on: () => this.go() });
-      drawButton(ui, 'close', px + pw - 10 - bw, by, bw, 16, 'CLOSE', { col: '#6b1f2a', on: () => this.close() });
+    const by = H - (port ? 34 : 21), bw = Math.min(110, Math.floor((W - 30) / 2)), x2 = Math.floor(W / 2), ty = H - (port ? 58 : 34);
+    const two = (id, label) => { drawButton(ui, id, CAN_QUIT ? x2 - bw - 4 : x2 - Math.floor(bw / 2), by, bw, 16, label, { col: '#8a4a1c', def: true, on: () => this.go() }); if (CAN_QUIT) drawButton(ui, 'close', x2 + 4, by, bw, 16, 'QUIT', { col: '#2a2140', on: () => this.close() }); };
+    if (this.st === 'ask' || this.st === 'fail') { if (this.st === 'fail') text('DOWNLOAD FAILED - CHECK YOUR INTERNET', x2, ty, C.red, 1, 1); two('upd', this.st === 'fail' ? 'TRY AGAIN' : 'UPDATE NOW'); }
+    else if (this.st === 'down') {
+      text(fmt('DOWNLOADING... {0}%', this.p), x2, ty, '#fff6e6', 1, 1);
+      const bww = Math.min(W - 32, 260); ctx.fillStyle = '#1c1628'; ctx.fillRect(x2 - bww / 2, by + 4, bww, 4); ctx.fillStyle = '#ffb84a'; ctx.fillRect(x2 - bww / 2, by + 4, Math.round(bww * this.show / 100), 4); glow(x2 - bww / 2 + bww * this.show / 100, by + 6, 14, '#ffb84a', 0.7);
+    } else if (this.st === 'restart') text('RESTARTING WITH THE NEW VERSION...', x2, by, C.gold, 1, 1);
+    else { text('TAP INSTALL, THEN OPEN', x2, ty, C.gold, 1, 1); two('again', 'INSTALL AGAIN'); } // the installer is open
+    fadeTo('#04040a', 1 - k);
+  }
+}
+
+// ================================================================ the first start after an update: the lamps come back on
+const justUpdated = () => { // did this device play an older build before?
+  if (new URLSearchParams(location.search).get('updated')) return true; // tests: ?updated=1
+  const d = Save.data; if (!GAME_BUILD || d.build === GAME_BUILD) return false;
+  return d.build ? d.build < GAME_BUILD : !!d.account || d.story.reached > 1; // builds before 40 didn't write their number down
+};
+class UpdatedScene {
+  constructor(done) { this.done = done; this.t = -0.4; this.T = 0; this.shake = 0; this.n = 0; audioInit(); Save.data.build = GAME_BUILD; Save.write(true); }
+  update(dt) {
+    this.T += dt; const was = this.t; this.t += dt; this.shake = Math.max(0, this.shake - dt * 14);
+    const acts = Input.menu(), tap = acts.ok || acts.back || acts.start || Input.ptrEv.some(e => e.type === 'down') || Input.pads.some(p => p.e.a);
+    for (let i = 0; i < 5; i++) { const at = 0.7 + i * 0.5; if (was < at && this.t >= at) sfx.bell([69, 72, 76, 79, 84][i]); }
+    if (was < 3.5 && this.t >= 3.5) { sfx.slam(); sfx.title(); this.shake = 7; }
+    if ((tap && this.t > 0.5) || this.t > 7.4) { if (!this.over) { this.over = true; this.done(); } }
+  }
+  draw() {
+    const t = Math.max(0, this.t), out = clamp((t - 6.7) / 0.6, 0, 1), a = clamp((t - 3.5) / 0.3, 0, 1), port = H > W; ctx.save();
+    if (this.shake && Save.data.settings.shake) ctx.translate(Math.round(rand(-this.shake, this.shake)), Math.round(rand(-this.shake, this.shake) * 0.6));
+    drawUpdatePond(this.T + 9, clamp((t - 0.6) / 0.5, 0, 5), lerp(0.1, 0.5, Ease.inOutSine(clamp(t / 3.3, 0, 1))), t < 3.3); ctx.restore(); letterbox(1, port ? 74 : 30);
+    if (a > 0) {
+      const y = Math.round(H * (port ? 0.26 : 0.24)), big = keep('BUILD ' + (GAME_BUILD || Update.latest || 40)), sc = Math.max(2, Math.min(4, Math.floor(W / 80)));
+      ctx.globalAlpha = 0.5 * a; ctx.fillStyle = '#05040a'; ctx.fillRect(0, y - 14, W, sc * 5 + 36); ctx.globalAlpha = 1;
+      spaced('UPDATE COMPLETE', W / 2, y - 7, clamp((t - 3.6) / 0.6, 0, 1), '#e0a04a', 1, 4); spaced(big, W / 2, y + 5, 1, '#fff6e0', sc, sc); spaced('THE LAMPS ARE LIT AGAIN', W / 2, y + sc * 5 + 11, clamp((t - 4.3) / 0.8, 0, 1), '#c9c2dc', 1, 2);
+      fadeTo('#ffffff', 0.7 * (1 - clamp((t - 3.5) / 0.35, 0, 1)));
     }
+    fadeTo('#04040a', Math.max(1 - clamp((this.t + 0.4) / 0.8, 0, 1), out));
   }
 }
 
 addPhrases([
-  ['UPDATE AVAILABLE!', 'UPDATE VERFÜGBAR!', 'ЕСТЬ ОБНОВЛЕНИЕ!'], ['BUILD {0} IS OUT! YOU HAVE BUILD {1}', 'BUILD {0} IST DA! DU HAST BUILD {1}', 'ВЫШЛА ВЕРСИЯ {0}! У ТЕБЯ ВЕРСИЯ {1}'],
-  ['UPDATE TO GET ALL THE NEWEST STUFF', 'AKTUALISIERE FÜR ALLE NEUEN SACHEN', 'ОБНОВИСЬ, ЧТОБЫ ПОЛУЧИТЬ ВСЁ НОВОЕ'], ['UPDATE', 'AKTUALISIEREN', 'ОБНОВИТЬ'], ['CLOSE', 'SCHLIESSEN', 'ЗАКРЫТЬ'],
+  ['UPDATE REQUIRED', 'UPDATE NÖTIG', 'НУЖНО ОБНОВЛЕНИЕ'], ['YOU HAVE TO UPDATE TO KEEP PLAYING', 'DU MUSST AKTUALISIEREN, UM WEITERZUSPIELEN', 'ОБНОВИ ИГРУ, ЧТОБЫ ИГРАТЬ ДАЛЬШЕ'], ['QUIT', 'BEENDEN', 'ВЫЙТИ'],
+  ['UPDATE COMPLETE', 'UPDATE FERTIG', 'ОБНОВЛЕНИЕ ГОТОВО'], ['THE LAMPS ARE LIT AGAIN', 'DIE LAMPEN BRENNEN WIEDER', 'ФОНАРИ СНОВА ГОРЯТ'],
+  ['BUILD {0} IS OUT! YOU HAVE BUILD {1}', 'BUILD {0} IST DA! DU HAST BUILD {1}', 'ВЫШЛА ВЕРСИЯ {0}! У ТЕБЯ ВЕРСИЯ {1}'],
+  ['UPDATE NOW', 'JETZT UPDATEN', 'ОБНОВИТЬ'], ['CLOSE', 'SCHLIESSEN', 'ЗАКРЫТЬ'],
   ['DOWNLOAD FAILED - CHECK YOUR INTERNET', 'DOWNLOAD FEHLGESCHLAGEN - PRÜFE DEIN INTERNET', 'ОШИБКА ЗАГРУЗКИ - ПРОВЕРЬ ИНТЕРНЕТ'], ['TRY AGAIN', 'NOCHMAL', 'ЕЩЁ РАЗ'],
   ['DOWNLOADING... {0}%', 'LÄDT HERUNTER... {0}%', 'ЗАГРУЗКА... {0}%'], ['TAP INSTALL, THEN OPEN', 'TIPPE AUF INSTALLIEREN, DANN ÖFFNEN', 'НАЖМИ УСТАНОВИТЬ, ПОТОМ ОТКРЫТЬ'],
   ['INSTALL AGAIN', 'NOCHMAL INSTALLIEREN', 'УСТАНОВИТЬ СНОВА'], ['CHECK FOR UPDATES', 'NACH UPDATES SUCHEN', 'ПРОВЕРИТЬ ОБНОВЛЕНИЯ'], ['CHECKING...', 'PRÜFE...', 'ПРОВЕРЯЮ...'],
