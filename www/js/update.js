@@ -45,8 +45,8 @@ async function checkForUpdate() {
 }
 // Settings -> CHECK FOR UPDATES: check right now and say what happened
 function checkNow(done) {
-  checkForUpdate().then(r => done(r === 'newer' ? fmt('BUILD {0} IS OUT!', Update.latest) : r === 'newest' ? fmt('YOU HAVE THE NEWEST BUILD ({0})', GAME_BUILD)
-    : r === 'local' ? 'THIS COPY HAS NO BUILD NUMBER' : "COULDN'T CHECK - NO INTERNET?"));
+  checkForUpdate().then(r => done(r === 'newer' ? fmt('UPDATE {0} IS OUT!', Update.latest) : r === 'newest' ? fmt('YOU HAVE THE NEWEST UPDATE ({0})', GAME_BUILD)
+    : r === 'local' ? 'THIS COPY HAS NO UPDATE NUMBER' : "COULDN'T CHECK - NO INTERNET?"));
 }
 // phones keep the game running in the background, so it's rarely really "started": check again whenever you come
 // back to it (unless we just did), and every 2 minutes while it's open
@@ -102,7 +102,7 @@ class UpdateScene {
     const y = port ? Math.round(H * 0.24) : 50;
     spaced('UPDATE REQUIRED', W / 2, y, k, '#ffd98a', port ? 1 : 2, 3); ctx.fillStyle = '#e0a04a'; const l = Math.round(W * 0.2 * Ease.outCubic(k)); ctx.fillRect(Math.round(W / 2 - l), y + (port ? 9 : 14), l * 2, 1);
     wrapText('YOU HAVE TO UPDATE TO KEEP PLAYING', W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 15 : 20) + i * 8, '#fff6e6', 1, 1));
-    wrapText(fmt('BUILD {0} IS OUT! YOU HAVE BUILD {1}', Update.latest, GAME_BUILD), W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 33 : 30) + i * 8, '#a89fc0', 1, 1));
+    wrapText(fmt('UPDATE {0} IS OUT! YOU HAVE UPDATE {1}', Update.latest, GAME_BUILD), W - 24).forEach((s, i) => text(s, W / 2, y + (port ? 33 : 30) + i * 8, '#a89fc0', 1, 1));
     const ui = this.ui; ui.begin();
     const by = H - (port ? 34 : 21), bw = Math.min(110, Math.floor((W - 30) / 2)), x2 = Math.floor(W / 2), ty = H - (port ? 58 : 34);
     const two = (id, label) => { drawButton(ui, id, CAN_QUIT ? x2 - bw - 4 : x2 - Math.floor(bw / 2), by, bw, 16, label, { col: '#8a4a1c', def: true, on: () => this.go() }); if (CAN_QUIT) drawButton(ui, 'close', x2 + 4, by, bw, 16, 'QUIT', { col: '#2a2140', on: () => this.close() }); };
@@ -136,9 +136,9 @@ class UpdatedScene {
     if (this.shake && Save.data.settings.shake) ctx.translate(Math.round(rand(-this.shake, this.shake)), Math.round(rand(-this.shake, this.shake) * 0.6));
     drawUpdatePond(this.T + 9, clamp((t - 0.6) / 0.5, 0, 5), lerp(0.1, 0.5, Ease.inOutSine(clamp(t / 3.3, 0, 1))), t < 3.3); ctx.restore(); letterbox(1, port ? 74 : 30);
     if (a > 0) {
-      const y = Math.round(H * (port ? 0.26 : 0.24)), big = keep('BUILD ' + (GAME_BUILD || Update.latest || 40)), sc = Math.max(2, Math.min(4, Math.floor(W / 80)));
+      const y = Math.round(H * (port ? 0.26 : 0.24)), big = fmt('UPDATE {0}', GAME_BUILD || Update.latest || 40), sc = Math.max(2, Math.min(4, Math.floor(W / 80)));
       ctx.globalAlpha = 0.5 * a; ctx.fillStyle = '#05040a'; ctx.fillRect(0, y - 14, W, sc * 5 + 36); ctx.globalAlpha = 1;
-      spaced('UPDATE COMPLETE', W / 2, y - 7, clamp((t - 3.6) / 0.6, 0, 1), '#e0a04a', 1, 4); spaced(big, W / 2, y + 5, 1, '#fff6e0', sc, sc); spaced('THE LAMPS ARE LIT AGAIN', W / 2, y + sc * 5 + 11, clamp((t - 4.3) / 0.8, 0, 1), '#c9c2dc', 1, 2);
+      spaced('WELCOME BACK', W / 2, y - 7, clamp((t - 3.6) / 0.6, 0, 1), '#e0a04a', 1, 4); spaced(big, W / 2, y + 5, 1, '#fff6e0', sc, sc); spaced('THE LAMPS ARE LIT AGAIN', W / 2, y + sc * 5 + 11, clamp((t - 4.3) / 0.8, 0, 1), '#c9c2dc', 1, 2);
       fadeTo('#ffffff', 0.7 * (1 - clamp((t - 3.5) / 0.35, 0, 1)));
     }
     fadeTo('#04040a', Math.max(1 - clamp((this.t + 0.4) / 0.8, 0, 1), out));
@@ -147,12 +147,12 @@ class UpdatedScene {
 
 addPhrases([
   ['UPDATE REQUIRED', 'UPDATE NÖTIG', 'НУЖНО ОБНОВЛЕНИЕ'], ['YOU HAVE TO UPDATE TO KEEP PLAYING', 'DU MUSST AKTUALISIEREN, UM WEITERZUSPIELEN', 'ОБНОВИ ИГРУ, ЧТОБЫ ИГРАТЬ ДАЛЬШЕ'], ['QUIT', 'BEENDEN', 'ВЫЙТИ'],
-  ['UPDATE COMPLETE', 'UPDATE FERTIG', 'ОБНОВЛЕНИЕ ГОТОВО'], ['THE LAMPS ARE LIT AGAIN', 'DIE LAMPEN BRENNEN WIEDER', 'ФОНАРИ СНОВА ГОРЯТ'],
-  ['BUILD {0} IS OUT! YOU HAVE BUILD {1}', 'BUILD {0} IST DA! DU HAST BUILD {1}', 'ВЫШЛА ВЕРСИЯ {0}! У ТЕБЯ ВЕРСИЯ {1}'],
+  ['WELCOME BACK', 'WILLKOMMEN ZURÜCK', 'С ВОЗВРАЩЕНИЕМ'], ['THE LAMPS ARE LIT AGAIN', 'DIE LAMPEN BRENNEN WIEDER', 'ФОНАРИ СНОВА ГОРЯТ'],
+  ['UPDATE {0} IS OUT! YOU HAVE UPDATE {1}', 'UPDATE {0} IST DA! DU HAST UPDATE {1}', 'ВЫШЛО ОБНОВЛЕНИЕ {0}! У ТЕБЯ {1}'],
   ['UPDATE NOW', 'JETZT UPDATEN', 'ОБНОВИТЬ'], ['CLOSE', 'SCHLIESSEN', 'ЗАКРЫТЬ'],
   ['DOWNLOAD FAILED - CHECK YOUR INTERNET', 'DOWNLOAD FEHLGESCHLAGEN - PRÜFE DEIN INTERNET', 'ОШИБКА ЗАГРУЗКИ - ПРОВЕРЬ ИНТЕРНЕТ'], ['TRY AGAIN', 'NOCHMAL', 'ЕЩЁ РАЗ'],
   ['DOWNLOADING... {0}%', 'LÄDT HERUNTER... {0}%', 'ЗАГРУЗКА... {0}%'], ['TAP INSTALL, THEN OPEN', 'TIPPE AUF INSTALLIEREN, DANN ÖFFNEN', 'НАЖМИ УСТАНОВИТЬ, ПОТОМ ОТКРЫТЬ'],
   ['INSTALL AGAIN', 'NOCHMAL INSTALLIEREN', 'УСТАНОВИТЬ СНОВА'], ['CHECK FOR UPDATES', 'NACH UPDATES SUCHEN', 'ПРОВЕРИТЬ ОБНОВЛЕНИЯ'], ['CHECKING...', 'PRÜFE...', 'ПРОВЕРЯЮ...'],
-  ['BUILD {0} IS OUT!', 'BUILD {0} IST DA!', 'ВЫШЛА ВЕРСИЯ {0}!'], ['YOU HAVE THE NEWEST BUILD ({0})', 'DU HAST DEN NEUESTEN BUILD ({0})', 'У ТЕБЯ САМАЯ НОВАЯ ВЕРСИЯ ({0})'],
-  ['THIS COPY HAS NO BUILD NUMBER', 'DIESE KOPIE HAT KEINE BUILD-NUMMER', 'У ЭТОЙ КОПИИ НЕТ НОМЕРА ВЕРСИИ'], ["COULDN'T CHECK - NO INTERNET?", 'PRÜFEN FEHLGESCHLAGEN - KEIN INTERNET?', 'НЕ УДАЛОСЬ ПРОВЕРИТЬ - НЕТ ИНТЕРНЕТА?'], ['RESTARTING WITH THE NEW VERSION...', 'STARTE MIT DER NEUEN VERSION NEU...', 'ПЕРЕЗАПУСК С НОВОЙ ВЕРСИЕЙ...'],
+  ['UPDATE {0} IS OUT!', 'UPDATE {0} IST DA!', 'ВЫШЛО ОБНОВЛЕНИЕ {0}!'], ['YOU HAVE THE NEWEST UPDATE ({0})', 'DU HAST DAS NEUESTE UPDATE ({0})', 'У ТЕБЯ САМОЕ НОВОЕ ОБНОВЛЕНИЕ ({0})'],
+  ['THIS COPY HAS NO UPDATE NUMBER', 'DIESE KOPIE HAT KEINE UPDATE-NUMMER', 'У ЭТОЙ КОПИИ НЕТ НОМЕРА ОБНОВЛЕНИЯ'], ["COULDN'T CHECK - NO INTERNET?", 'PRÜFEN FEHLGESCHLAGEN - KEIN INTERNET?', 'НЕ УДАЛОСЬ ПРОВЕРИТЬ - НЕТ ИНТЕРНЕТА?'], ['RESTARTING WITH THE NEW VERSION...', 'STARTE MIT DER NEUEN VERSION NEU...', 'ПЕРЕЗАПУСК С НОВОЙ ВЕРСИЕЙ...'],
 ]);

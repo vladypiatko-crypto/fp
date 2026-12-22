@@ -86,7 +86,7 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Quack Attack (build ${{ github.run_number }})
+          name: Quack Attack - Update ${{ github.run_number }}
           make_latest: true
           body: |
             **Quack Attack!** — pixel survival shooter for 1–2 players.

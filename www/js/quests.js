@@ -375,5 +375,5 @@ addPhrases([
   ['DAILY REWARD', 'TAGESBELOHNUNG', 'НАГРАДА ДНЯ'], ['DAY {0} IN A ROW!', 'TAG {0} IN FOLGE!', 'ДЕНЬ {0} ПОДРЯД!'], ['DAY {0}', 'TAG {0}', 'ДЕНЬ {0}'], ['+{0} COINS!', '+{0} MÜNZEN!', '+{0} МОНЕТ!'],
   ['COME BACK TOMORROW FOR MORE!', 'KOMM MORGEN FÜR MEHR WIEDER!', 'ПРИХОДИ ЗАВТРА ЗА НОВОЙ!'], ['CLAIM', 'HOLEN', 'ЗАБРАТЬ'], ['YAY!', 'JUHU!', 'УРА!'],
   ['COMBO', 'KOMBO', 'КОМБО'], ['HOLDING THE LINE', 'DIE STELLUNG HÄLT', 'ДЕРЖИМ ОБОРОНУ'], ['RELENTLESS', 'UNERBITTLICH', 'НЕУМОЛИМ'], ['UNSTOPPABLE', 'UNAUFHALTSAM', 'НЕУДЕРЖИМ'],
-  ['NO MERCY', 'KEINE GNADE', 'БЕЗ ПОЩАДЫ'], ['THE POND REMEMBERS', 'DER TEICH VERGISST NICHT', 'ПРУД ВСЁ ПОМНИТ'], ['ELITE!', 'ELITE!', 'ЭЛИТА!'], ['VALENTINE', 'VALENTIN', 'ВАЛЕНТИН'], ['BUILD {0}', 'BUILD {0}', 'ВЕРСИЯ {0}'], ['VIBRATION', 'VIBRATION', 'ВИБРАЦИЯ'],
+  ['NO MERCY', 'KEINE GNADE', 'БЕЗ ПОЩАДЫ'], ['THE POND REMEMBERS', 'DER TEICH VERGISST NICHT', 'ПРУД ВСЁ ПОМНИТ'], ['ELITE!', 'ELITE!', 'ЭЛИТА!'], ['VALENTINE', 'VALENTIN', 'ВАЛЕНТИН'], ['UPDATE {0}', 'UPDATE {0}', 'ОБНОВЛЕНИЕ {0}'], ['VIBRATION', 'VIBRATION', 'ВИБРАЦИЯ'],
 ]);
