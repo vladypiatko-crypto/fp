@@ -16,26 +16,23 @@ function dateText(ms) { if (!ms) return '?'; const d = new Date(ms); return d.ge
 // ================================================================ search
 class AdminScene {
   constructor() {
-    this.T = 0; this.ui = new UI(); this.kb = new Keyboard({ value: '', max: USERNAME_MAX, space: false });
-    this.typing = false; this.results = null; this.note = ''; this.busy = false; this.scroll = 0;
+    this.T = 0; this.ui = new UI(); this.q = '';
+    this.results = null; this.note = ''; this.busy = false; this.scroll = 0;
     this.search();
     Cloud.countUsers().then(c => { this.count = c; }).catch(() => {});
   }
   resumed() { this.search(); }
+  ask() { TypeBox.open({ title: 'USERNAME', value: this.q, max: USERNAME_MAX, ok: 'SEARCH', done: v => { this.q = v; this.search(); } }); }
   async search() {
-    this.busy = true; this.note = ''; this.typing = false;
-    try { this.results = await Cloud.searchUsers(this.kb.value); this.scroll = 0; if (!this.results.length) this.note = 'NOBODY FOUND'; Cloud.adminUids().then(a => { this.admins = a; }).catch(() => {}); }
+    this.busy = true; this.note = '';
+    try { this.results = await Cloud.searchUsers(this.q); this.scroll = 0; if (!this.results.length) this.note = 'NOBODY FOUND'; Cloud.adminUids().then(a => { this.admins = a; }).catch(() => {}); }
     catch (e) { this.note = e.message === 'timeout' ? 'NO INTERNET CONNECTION?' : 'ONLY THE ADMIN CAN DO THAT'; this.results = []; }
     this.busy = false;
   }
   update(dt) {
     this.T += dt;
     const acts = Input.menu();
-    if (this.typing) {
-      this.kb.typed(acts);
-      if (Input.anyHit(['Enter', 'NumpadEnter'])) { this.search(); return; }
-      if (Input.anyHit(['Escape']) || acts.back) { this.typing = false; return; }
-    } else if (acts.back) { sfx.uiBack(); Trans.go(() => Scenes.pop()); return; }
+    if (acts.back) { sfx.uiBack(); Trans.go(() => Scenes.pop()); return; }
     this.ui.update(dt, acts);
   }
   draw() {
@@ -43,14 +40,8 @@ class AdminScene {
     text('ADMIN', W / 2, 5, C.pink, 2, 1, 'outline');
     if (this.count) text(fmt('PLAYERS: {0}  BANNED: {1}', this.count.all, this.count.banned), W - 6, 8, C.gray, 1, 2, null);
     const fw = Math.min(W - 120, 160), fx = Math.floor(W / 2 - fw / 2) - 22;
-    drawField(fx, 22, fw, this.kb.value, 0, this.T, { active: this.typing, hint: 'TAP TO TYPE A USERNAME' });
-    this.ui.add('field', fx, 22, fw, 16, () => { this.typing = true; });
-    drawButton(this.ui, 'go', fx + fw + 4, 23, 52, 14, this.busy ? '...' : 'SEARCH', { on: () => this.search(), col: '#3d2f63', def: !this.typing });
-    if (this.typing) {
-      const by = this.kb.draw(this.ui, 44);
-      drawButton(this.ui, 'done', Math.floor(W / 2 - 30), Math.min(H - 17, by + 3), 60, 13, 'SEARCH', { on: () => this.search(), col: '#3d2f63' });
-      return;
-    }
+    drawField(this.ui, 'field', fx, 21, fw, this.q, 'TAP TO TYPE A USERNAME', () => this.ask());
+    drawButton(this.ui, 'go', fx + fw + 4, 23, 52, 14, this.busy ? '...' : 'SEARCH', { on: () => this.search(), col: '#3d2f63', def: true });
     // results
     const top = 44, rowH = 17, rows = Math.max(1, Math.floor((H - top - 22) / rowH));
     const list = this.results || [];
@@ -72,7 +63,7 @@ class AdminScene {
       drawButton(this.ui, 'dn', W - 30, H - 17, 26, 13, '>', { on: () => { this.scroll = Math.min(list.length - rows, this.scroll + rows); } });
     }
     if (this.note) text(this.note, W / 2, top + 10, C.gray, 1, 1);
-    if (!this.kb.value && list.length) text('NEWEST PLAYERS', W / 2, H - 13, C.grayD, 1, 1, null);
+    if (!this.q && list.length) text('NEWEST PLAYERS', W / 2, H - 13, C.grayD, 1, 1, null);
     drawButton(this.ui, 'back', 4, H - 17, 40, 13, 'BACK', { on: () => Trans.go(() => Scenes.pop()), icon: ICON.back });
     drawButton(this.ui, 'events', 4, 22, 40, 14, 'EVENTS', { on: () => Trans.go(() => Scenes.push(new EventAdminScene())), col: '#8f4a00' });
     drawButton(this.ui, 'shopadm', W - 44, 22, 40, 14, 'SHOP', { on: () => Trans.go(() => Scenes.push(new ShopAdminScene())), col: '#7a1f24' });
@@ -92,7 +83,7 @@ class EventAdminScene {
   toggle(id) {
     if (this.busy) return;
     const on = !eventOn(id); this.busy = id;
-    Cloud.setEvent(id, on).then(() => { EVENT_STATE[id] = on; this.note = on ? fmt('{0} IS ON FOR EVERYONE!', EVENTS[id].name) : fmt('{0} IS OVER', EVENTS[id].name); sfx.chestOpen(on ? 'legendary' : 'rare'); })
+    Cloud.setEvent(id, on).then(() => { this.note = on ? fmt('{0} IS ON FOR EVERYONE!', EVENTS[id].name) : fmt('{0} IS OVER', EVENTS[id].name); sfx.chestOpen(on ? 'legendary' : 'rare'); })
       .catch(e => { this.note = e.message === 'timeout' ? 'NO INTERNET CONNECTION?' : 'UPDATE THE DATABASE RULES FIRST'; sfx.uiBack(); })
       .then(() => { this.busy = null; this.noteT = 3; });
   }
@@ -113,7 +104,8 @@ class EventAdminScene {
       else coinIcon(x + 8, y + 9, T + i * 0.3);
       ctx.save(); ctx.beginPath(); ctx.rect(x + 24, y, cw - 24 - 50, rh); ctx.clip();
       text(ev.name, x + 25, y + 5, col, 1, 0, null);
-      text(on ? 'RUNNING NOW' : ev.desc || 'HOLIDAY EVENT', x + 25, y + 15, on ? C.green : C.gray, 1, 0, null);
+      const left = on ? eventDaysLeft(id) : 0;
+      text(left ? fmt('RUNNING: {0} DAYS LEFT', left) : on ? 'RUNNING NOW' : ev.desc || 'HOLIDAY EVENT', x + 25, y + 15, on ? C.green : C.gray, 1, 0, null);
       ctx.restore();
       drawButton(this.ui, 'ev' + id, x + cw - 48, y + 6, 44, 14, this.busy === id ? '...' : on ? 'STOP' : 'START', { col: on ? '#6b1f2a' : '#1f5c3a', def: i === 0, on: () => this.toggle(id) });
     });
@@ -307,7 +299,7 @@ class GiftPickScene {
     const by = H - 17;
     drawButton(this.ui, 'back', 8, by, 44, 14, 'BACK', { on: () => { this.owner.msg = this.msg; Trans.go(() => Scenes.pop()); }, icon: ICON.back });
     const mw = Math.max(80, W - 8 - 56 - 4 - 92 - 8 - 46);
-    drawButton(this.ui, 'msg', 56, by, mw, 14, fmt('MESSAGE: {0}', this.msg ? keep(this.msg.length > 18 ? this.msg.slice(0, 17) + '...' : this.msg) : '(NONE)'), { on: () => { this.owner.msg = this.msg; Scenes.push(new MessageScene(this.owner)); } });
+    drawButton(this.ui, 'msg', 56, by, mw, 14, fmt('MESSAGE: {0}', this.msg ? keep(this.msg.length > 18 ? this.msg.slice(0, 17) + '...' : this.msg) : '(NONE)'), { on: () => editMessage(this) });
     drawButton(this.ui, 'clear', 56 + mw + 4, by, 42, 14, 'CLEAR', { disabled: !this.count() && !this.msg, on: () => { this.sel.clear(); this.coins.clear(); this.tokens.clear(); this.msg = ''; this.owner.msg = ''; sfx.uiBack(); } });
     const n = this.count();
     drawButton(this.ui, 'send', W - 8 - 92, by, 92, 14, this.busy ? 'SENDING...' : n ? fmt('SEND ({0})', n) : this.msg ? 'SEND MESSAGE' : 'SEND', { disabled: !n && !this.msg, col: '#3d2f63', def: false, on: () => this.send() });
@@ -319,28 +311,8 @@ class GiftPickScene {
 }
 
 // ================================================================ writing a message to a player
-class MessageScene {
-  constructor(owner) { this.owner = owner; this.T = 0; this.ui = new UI(); this.kb = new Keyboard({ value: owner.msg || '', max: 60, extra: ".,!?'#:-()" }); }
-  save() { this.owner.msg = this.kb.value.replace(/ +/g, ' ').trim(); sfx.pickup(); Scenes.pop(); }
-  update(dt) {
-    this.T += dt;
-    const acts = Input.menu();
-    this.kb.typed(acts);
-    if (Input.anyHit(['Enter', 'NumpadEnter'])) { this.save(); return; }
-    if (Input.anyHit(['Escape']) || acts.back) { sfx.uiBack(); Scenes.pop(); return; }
-    this.ui.update(dt, acts);
-  }
-  draw() {
-    drawChecker(); this.ui.begin();
-    text('WRITE A MESSAGE', W / 2, 5, C.pink, 2, 1, 'outline');
-    const fw = Math.min(W - 40, 250), fx = Math.floor(W / 2 - fw / 2) - 10;
-    drawField(fx, 22, fw, this.kb.value, this.kb.max, this.T);
-    const by = this.kb.draw(this.ui, 44);
-    const sy = Math.min(H - 17, by + 3);
-    drawButton(this.ui, 'clear', Math.floor(W / 2 - 112), sy, 70, 14, 'CLEAR', { on: () => { this.kb.value = ''; } });
-    drawButton(this.ui, 'cancel', Math.floor(W / 2 - 35), sy, 70, 14, 'CANCEL', { on: () => Scenes.pop(), icon: ICON.back });
-    drawButton(this.ui, 'save', Math.floor(W / 2 + 42), sy, 70, 14, 'SAVE', { on: () => this.save(), col: '#3d2f63', def: true });
-  }
+function editMessage(owner) {
+  TypeBox.open({ title: 'WRITE A MESSAGE', value: owner.msg || '', max: 60, space: true, chars: NAME_CHARS + ".,!?'#:-()", ok: 'SAVE', done: v => { owner.msg = v; sfx.pickup(); } });
 }
 
 // ================================================================ the shop editor: what's for sale, and for how much (for everyone)
@@ -492,7 +464,7 @@ class NewsAdminScene {
     panel(bx, 38, bw, 40, '#fff8e7', OUT, null, false);
     if (lines.length) lines.forEach((ln, i) => text(ln, bx + 8, 46 + i * 8, OUT, 1, 0, null));
     else text('TAP WRITE TO TYPE YOUR NEWS', W / 2, 54, C.gray, 1, 1, null);
-    drawButton(this.ui, 'write', Math.floor(W / 2 - 104), 86, 100, 16, 'WRITE', { col: '#3d2f63', def: true, on: () => Scenes.push(new MessageScene(this)) });
+    drawButton(this.ui, 'write', Math.floor(W / 2 - 104), 86, 100, 16, 'WRITE', { col: '#3d2f63', def: true, on: () => editMessage(this) });
     drawButton(this.ui, 'send', Math.floor(W / 2 + 4), 86, 100, 16, this.busy ? 'SENDING...' : 'SEND TO EVERYONE', { disabled: !this.msg, col: '#1f5c3a', on: () => this.send() });
     if (this.noteT > 0) text(this.note, W / 2, 112, C.gold, 1, 1, 'outline');
     drawButton(this.ui, 'back', 4, H - 17, 44, 14, 'BACK', { on: () => Trans.go(() => Scenes.pop()), icon: ICON.back });

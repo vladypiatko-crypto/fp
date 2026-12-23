@@ -9,14 +9,16 @@
 // ================================================================ quality
 // 2 = everything, 1 = no glow and half the weather (picked by itself on slow phones), 0 = switched off in the settings
 const FX = {
-  auto: 2, slow: 0, n: 0,
+  auto: 2, slow: 0,
   level() { return Save.data && Save.data.settings && Save.data.settings.fx === false ? 0 : this.auto; },
-  // called every frame of a game: a few seconds of bad frame rate in a row and the extras go, first half of them, then all
+  // called every frame: a few seconds of bad frame rate in a row and the extras go, first half of them, then all.
+  // The phone remembers it, so the next start is smooth from the beginning (a new version tries everything again)
   watch(rawDt) {
     if (this.auto < 1 || rawDt > 0.25) return;
     this.slow = rawDt > 1 / 34 ? this.slow + rawDt : Math.max(Math.min(0, this.slow), this.slow - rawDt * 2);
-    if (this.slow > 4) { this.auto--; this.slow = -2; }
+    if (this.slow > 4) { this.auto--; this.slow = -2; Save.data.fxAuto = { v: GAME_VERSION, lv: this.auto }; Save.write(true); }
   },
+  restore() { const f = Save.data.fxAuto; if (f && f.v === GAME_VERSION && f.lv >= 0 && f.lv < 2) this.auto = f.lv; },
 };
 
 // ================================================================ layers
@@ -103,11 +105,13 @@ const WEATHER = {
   confetti: { n: 22, vx: -6, vy: 18, sway: 14, size: 2, cols: ['#a83a3a', '#8a7a3a', '#3a5a8a'], par: 0.9, a: 0.55 },
   data: { n: 26, vx: 0, vy: -36, sway: 0, size: 1, len: 5, cols: ['#ffd98a', '#fff3d0'], par: 0.8, a: 0.55, lit: '#ffcf6b' },
 };
+const FLAKE = []; // each flake's own three random numbers
 function weather(kind, x0, y0, w, h, T, camX = 0, camY = 0, amount = 1) {
   const k = WEATHER[kind]; if (!k) return;
   const q = FX.level(), n = Math.round(k.n * amount * (w * h) / (460 * 216) * (q < 2 ? 0.5 : 1)), mw = w + 30, mh = h + 30, a0 = ctx.globalAlpha;
+  while (FLAKE.length < n) { const i = FLAKE.length; FLAKE.push([hash1(i + 1), hash1(i + 57.3), hash1(i + 131.9)]); }
   for (let i = 0; i < n; i++) {
-    const a = hash1(i + 1), b = hash1(i + 57.3), c = hash1(i + 131.9), sp = 0.6 + c * 0.8;
+    const [a, b, c] = FLAKE[i], sp = 0.6 + c * 0.8;
     const x = x0 - 15 + mod(a * mw + k.vx * sp * T + (k.sway ? Math.sin(T * (0.6 + b) + a * 40) * k.sway : 0) - camX * k.par, mw);
     const y = y0 - 15 + mod(b * mh + k.vy * sp * T - camY * k.par, mh);
     let al = k.a * (0.5 + c * 0.5);
@@ -207,14 +211,15 @@ const fxLight = f => (f.k === 'boom' ? ['#ffb45a', f.r * 3.4, 1 - f.t / f.dur] :
 // the light pass of a game view, called with the world already drawn (ctx is moved to world coordinates)
 function lightWorld(v, cx, cy) {
   const q = FX.level(); if (!q) return;
-  const L = lightOf(R.world), T = R.t, g0 = layer('world', v.w, v.h), g = g0.g, w = v.w, h = v.h;
+  // the light map is half size: light is soft anyway, and it's a quarter of the pixels
+  const L = lightOf(R.world), T = R.t, w = v.w, h = v.h, g0 = layer('world', Math.ceil(w / 2), Math.ceil(h / 2)), g = g0.g;
   const calm = R.level && R.level.event ? 0.55 : R.pvp ? 0.35 : q < 2 ? 0.28 : 0.15; // holiday levels stay bright and friendly, duels stay readable
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = mixCol(L.amb, '#ffffff', calm); g.fillRect(0, 0, w, h);
   const fl = L.storm ? lightning(T, L.storm) : 0;
   if (fl > 0) { g.globalAlpha = fl * 0.7; g.fillStyle = '#dfe6ff'; g.fillRect(0, 0, w, h); }
   if (L.alarm) { g.globalAlpha = 0.1 + 0.1 * Math.sin(T * 2.6); g.fillStyle = '#ff2a2a'; g.fillRect(0, 0, w, h); }
   g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
-  const put = (x, y, r, col, a) => { x -= cx; y -= cy; if (x < -r || y < -r || x > w + r || y > h + r || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(lightSprite(col), x - r, y - r, r * 2, r * 2); };
+  const put = (x, y, r, col, a) => { x -= cx; y -= cy; if (x < -r || y < -r || x > w + r || y > h + r || a <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(lightSprite(col), (x - r) / 2, (y - r) / 2, r, r); };
   const reach = L.reach || 1, breathe = 1 + Math.sin(T * 5) * 0.015;
   for (const p of R.players) if (!p.gone) put(p.x, p.y - 6, (p.down ? 60 : 128) * reach * breathe, L.me, p.down ? 0.4 : L.mk || 0.78);
   const lit = litDecor();
@@ -231,7 +236,7 @@ function lightWorld(v, cx, cy) {
   for (const p0 of R.puddles) put(p0.x, p0.y, p0.r * 1.6, p0.lava ? '#ff7a2a' : '#7fc4ff', 0.35);
   for (const k of R.items) put(k.x, k.y, 26, '#ffe6a0', 0.6);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(g0, cx, cy); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(g0, cx, cy, g0.width * 2, g0.height * 2); ctx.restore();
   if (q > 1) { // and a little bloom on whatever burns
     n = 0;
     for (const b of R.shots) { if (n++ > 60) break; glow(b.x, b.y, b.kind === 'flame' ? 12 : 8, b.col, 0.3); }
@@ -355,20 +360,23 @@ function letterbox(k, h = Math.round(H * 0.11)) { if (k <= 0) return; const b = 
 function fadeTo(col, a) { if (a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 
 // ================================================================ ground: big soft patches of light and dark over the tiles
-let blotPat = null;
-function drawBlotches() {
-  if (!FX.level()) return;
-  if (!blotPat) {
-    const S = 512, c = mkCanvas(S, S), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
-    for (let i = 0; i < 46; i++) {
-      const x = hash1(i + 3) * S, y = hash1(i + 200) * S, r = 34 + hash1(i + 77) * 80, dark = i % 3 !== 0;
-      g.globalAlpha = dark ? 0.16 + hash1(i) * 0.14 : 0.1;
-      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -r && x + ox < S + r && y + oy > -r && y + oy < S + r) g.drawImage(lightSprite(dark ? '#0d0818' : '#fff3dc'), x + ox - r, y + oy - r * 0.7, r * 2, r * 1.4);
-    }
-    blotPat = c;
+let blotTile = null;
+function blotches() {
+  if (blotTile) return blotTile;
+  const S = 480, c = mkCanvas(S, S), g = c.getContext('2d'); g.imageSmoothingEnabled = true; // 480: five ground tiles wide
+  for (let i = 0; i < 46; i++) {
+    const x = hash1(i + 3) * S, y = hash1(i + 200) * S, r = 34 + hash1(i + 77) * 80, dark = i % 3 !== 0;
+    g.globalAlpha = dark ? 0.16 + hash1(i) * 0.14 : 0.1;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -r && x + ox < S + r && y + oy > -r && y + oy < S + r) g.drawImage(lightSprite(dark ? '#0d0818' : '#fff3dc'), x + ox - r, y + oy - r * 0.7, r * 2, r * 1.4);
   }
-  if (!R.pats.b) R.pats.b = ctx.createPattern(blotPat, 'repeat');
-  ctx.fillStyle = R.pats.b; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+  return (blotTile = c);
+}
+// the ground of a world with its patches already in it, as one pattern
+function groundPattern(world) {
+  const t = groundTile(world); if (!FX.level()) return ctx.createPattern(t, 'repeat');
+  const S = 480, c = mkCanvas(S, S), g = c.getContext('2d');
+  g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, S, S); g.drawImage(blotches(), 0, 0);
+  return ctx.createPattern(c, 'repeat');
 }
 
 // ================================================================ explosions: a hot core that breaks into fireballs and rolls away as smoke

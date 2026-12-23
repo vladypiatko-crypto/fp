@@ -91,7 +91,7 @@ function drawBossDie(f) {
 }
 
 // ================================================================ what's new
-const NEWS_VERSION = 2;
+const NEWS_VERSION = 3;
 class WhatsNewScene {
   constructor() { this.T = 0; this.ui = new UI(); this.page = 0; }
   update(dt) {
@@ -105,7 +105,7 @@ class WhatsNewScene {
     this.ui.begin(); fadeTo('#05040a', 0.8 * clamp(this.T / 0.3, 0, 1));
     const k = Ease.outCubic(clamp(this.T / 0.5, 0, 1)), pw = Math.min(W - 14, 330), rows = NEWS_ROWS, rh = H > W ? 24 : 18, ph = 52 + rows.length * rh, px0 = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 24);
     panel(px0, py, pw, ph, '#120e1c', '#c8923a', '#2a2140');
-    spaced('THE LAST SIGNAL', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text(fmt('UPDATE {0} IS HERE', '4.0'), W / 2, py + 22, '#a89fc0', 1, 1);
+    spaced('SILENT NIGHT', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text(fmt('UPDATE {0} IS HERE', GAME_VERSION), W / 2, py + 22, '#a89fc0', 1, 1);
     rows.forEach(([icon, title, sub], i) => {
       const a = clamp((this.T - 0.4 - i * 0.12) / 0.3, 0, 1), y = py + 33 + i * rh; if (a <= 0) return; ctx.globalAlpha = a;
       icon(px0 + 17, y + 6, this.T); text(title, px0 + 32, y, '#fff3dc', 1, 0); wrapText(sub, pw - 40).slice(0, 2).forEach((l, j) => text(l, px0 + 32, y + 8 + j * 7, '#8f88a6', 1, 0, null)); ctx.globalAlpha = 1;
@@ -116,11 +116,11 @@ class WhatsNewScene {
 }
 function watchIntro() { Trans.go(() => Scenes.set(new OpeningScene(() => Scenes.set(new TitleScene(false))))); }
 const NEWS_ROWS = [
-  [(x, y, T) => drawSprX(enemySprite('keeper', Math.floor(T * 2) % 2, null), x, y + 8, { sc: 0.75, ay: 1 }), 'A NEW STORY', 'EVERY LEVEL AND CUTSCENE REWRITTEN, AND CHAPTER 7 TO END IT ALL'],
-  [(x, y) => { pcirc(x, y, 6, '#ffb060'); glow(x, y, 14, '#ffb060', 0.8); }, 'LIGHT AND WEATHER', 'EVERY WORLD HAS ITS OWN LIGHT, FOG, RAIN, SNOW OR FIRE'],
-  [(x, y, T) => drawSprX(enemySprite('clank', Math.floor(T * 2) % 2, null), x, y + 8, { ay: 1 }), 'BOSSES THAT MEAN IT', 'NEW ENTRANCES, NEW ATTACKS, A LAST PHASE'],
-  [(x, y) => text('@', x, y - 2, '#ff4a3a', 2, 1), 'HARD AND NIGHTMARE', 'PICK A DIFFICULTY ON THE MAP: MORE COINS, NEW MEDALS, A SECRET SKIN'],
-  [(x, y) => drawSprX(GUN_ART.lastlight, x, y, {}), 'NEW REWARDS AND MUSIC', 'LAST LIGHT, WINTERBORN, AURORA AND A WHOLE NEW SCORE'],
+  [(x, y, T) => { drawSprX(DECO_ART.xmastree, x, y + 7, { ay: 1 }); if (Math.sin(T * 5) > 0) glow(x, y, 9, '#ffd23f', 0.5); }, 'CHRISTMAS AT THE POND', 'THE CHRISTMAS LEVEL, CHEST AND PRESENTS ARE BACK, UNTIL JANUARY 6'],
+  [(x, y) => { for (const [i, h] of [3, 8, 5, 10, 4].entries()) { ctx.fillStyle = '#ffb060'; ctx.fillRect(x - 7 + i * 3, y - (h >> 1), 2, h); } }, 'REAL SOUNDS', 'REAL RECORDINGS, AN ORCHESTRA, AND EVERY WORLD CAN BE HEARD'],
+  [(x, y) => { ctx.fillStyle = '#c8592a'; ctx.fillRect(x - 8, y - 5, 16, 6); ctx.fillStyle = '#2f6f9f'; ctx.fillRect(x - 8, y + 2, 7, 4); ctx.fillStyle = '#2f7d3a'; ctx.fillRect(x + 1, y + 2, 7, 4); }, 'A NEW MAIN MENU', 'BIGGER BUTTONS, AND ONE TAP TAKES YOU BACK INTO THE STORY'],
+  [(x, y) => { ctx.fillStyle = OUT; ctx.fillRect(x - 5, y - 8, 10, 16); ctx.fillStyle = '#5ec8ff'; ctx.fillRect(x - 4, y - 6, 8, 11); }, 'SMOOTHER ON PHONES', 'LESS WORK FOR YOUR PHONE, AND A BATTERY SAVER IN THE SETTINGS'],
+  [(x, y) => text('Aa', x, y - 4, '#fff3dc', 2, 1), 'EASIER TO READ', "CLEARER LETTERS, AND YOU TYPE WITH YOUR PHONE'S OWN KEYBOARD"],
 ];
 function showWhatsNew() { // once, on the title screen, for players who have been here before
   const top = Scenes.top();
@@ -131,11 +131,11 @@ function showWhatsNew() { // once, on the title screen, for players who have bee
 addPhrases([
   ['NORMAL', 'NORMAL', 'НОРМА'], ['HARD', 'SCHWER', 'СЛОЖНО'], ['NIGHTMARE', 'ALBTRAUM', 'КОШМАР'], ['NEW SKIN: NIGHTFALL', 'NEUER SKIN: NACHTFALL', 'НОВЫЙ СКИН: СУМРАК'], ['FINISH THE STORY ON NIGHTMARE TO GET IT', 'BEENDE DIE GESCHICHTE AUF ALBTRAUM', 'ПРОЙДИ ИСТОРИЮ НА КОШМАРЕ'],
   ['EVENT', 'EVENT', 'ИВЕНТ'], ['SURVIVE', 'ÜBERLEBE', 'ВЫЖИВИ'], ['UPDATE {0} IS HERE', 'UPDATE {0} IST DA', 'ОБНОВЛЕНИЕ {0} УЖЕ ЗДЕСЬ'], ["LET'S GO", "LOS GEHT'S", 'ВПЕРЁД'], ['WATCH THE INTRO', 'INTRO ANSEHEN', 'СМОТРЕТЬ ИНТРО'],
-  ['A NEW STORY', 'EINE NEUE GESCHICHTE', 'НОВАЯ ИСТОРИЯ'], ['EVERY LEVEL AND CUTSCENE REWRITTEN, AND CHAPTER 7 TO END IT ALL', 'JEDES LEVEL UND JEDE SZENE NEU GESCHRIEBEN, DAZU KAPITEL 7 ALS FINALE', 'ВСЕ УРОВНИ И СЦЕНЫ ПЕРЕПИСАНЫ, А ГЛАВА 7 СТАВИТ ТОЧКУ'],
-  ['LIGHT AND WEATHER', 'LICHT UND WETTER', 'СВЕТ И ПОГОДА'], ['EVERY WORLD HAS ITS OWN LIGHT, FOG, RAIN, SNOW OR FIRE', 'JEDE WELT HAT EIGENES LICHT, NEBEL, REGEN, SCHNEE ODER FEUER', 'В КАЖДОМ МИРЕ СВОЙ СВЕТ, ТУМАН, ДОЖДЬ, СНЕГ ИЛИ ОГОНЬ'],
-  ['BOSSES THAT MEAN IT', 'BOSSE, DIE ES ERNST MEINEN', 'БОССЫ ВСЕРЬЁЗ'], ['NEW ENTRANCES, NEW ATTACKS, A LAST PHASE', 'NEUE AUFTRITTE, NEUE ANGRIFFE, EINE LETZTE PHASE', 'НОВЫЕ ПОЯВЛЕНИЯ, НОВЫЕ АТАКИ, ПОСЛЕДНЯЯ ФАЗА'],
-  ['HARD AND NIGHTMARE', 'SCHWER UND ALBTRAUM', 'СЛОЖНО И КОШМАР'], ['PICK A DIFFICULTY ON THE MAP: MORE COINS, NEW MEDALS, A SECRET SKIN', 'WÄHLE DIE STUFE AUF DER KARTE: MEHR MÜNZEN, NEUE MEDAILLEN, EIN GEHEIMER SKIN', 'ВЫБЕРИ СЛОЖНОСТЬ НА КАРТЕ: БОЛЬШЕ МОНЕТ, МЕДАЛИ И ТАЙНЫЙ СКИН'],
-  ['NEW REWARDS AND MUSIC', 'NEUE BELOHNUNGEN UND MUSIK', 'НОВЫЕ НАГРАДЫ И МУЗЫКА'], ['LAST LIGHT, WINTERBORN, AURORA AND A WHOLE NEW SCORE', 'LETZTES LICHT, WINTERGEBOREN, POLARLICHT UND GANZ NEUE MUSIK', 'ПОСЛЕДНИЙ СВЕТ, ЗИМОРОЖДЁННЫЙ, СИЯНИЕ И НОВАЯ МУЗЫКА'],
+  ['SILENT NIGHT', 'STILLE NACHT', 'ТИХАЯ НОЧЬ'], ['CHRISTMAS AT THE POND', 'WEIHNACHTEN AM TEICH', 'РОЖДЕСТВО НА ПРУДУ'], ['THE CHRISTMAS LEVEL, CHEST AND PRESENTS ARE BACK, UNTIL JANUARY 6', 'WEIHNACHTSLEVEL, TRUHE UND GESCHENKE SIND ZURÜCK, BIS 6. JANUAR', 'УРОВЕНЬ, СУНДУК И ПОДАРКИ СНОВА ЗДЕСЬ, ДО 6 ЯНВАРЯ'],
+  ['REAL SOUNDS', 'ECHTE TÖNE', 'НАСТОЯЩИЕ ЗВУКИ'], ['REAL RECORDINGS, AN ORCHESTRA, AND EVERY WORLD CAN BE HEARD', 'ECHTE AUFNAHMEN, EIN ORCHESTER, UND JEDE WELT IST ZU HÖREN', 'НАСТОЯЩИЕ ЗАПИСИ, ОРКЕСТР, И КАЖДЫЙ МИР ЗВУЧИТ'],
+  ['A NEW MAIN MENU', 'EIN NEUES HAUPTMENÜ', 'НОВОЕ ГЛАВНОЕ МЕНЮ'], ['BIGGER BUTTONS, AND ONE TAP TAKES YOU BACK INTO THE STORY', 'GRÖSSERE KNÖPFE, UND EIN TIPP BRINGT DICH ZURÜCK IN DIE GESCHICHTE', 'КНОПКИ БОЛЬШЕ, И ОДНО КАСАНИЕ ВЕРНЁТ ТЕБЯ В ИСТОРИЮ'],
+  ['SMOOTHER ON PHONES', 'FLÜSSIGER AUF HANDYS', 'ПЛАВНЕЕ НА ТЕЛЕФОНАХ'], ['LESS WORK FOR YOUR PHONE, AND A BATTERY SAVER IN THE SETTINGS', 'WENIGER ARBEIT FÜR DEIN HANDY, UND AKKU SPAREN IN DEN EINSTELLUNGEN', 'МЕНЬШЕ НАГРУЗКИ, А В НАСТРОЙКАХ ЕСТЬ ЭКОНОМИЯ БАТАРЕИ'],
+  ['EASIER TO READ', 'BESSER ZU LESEN', 'ЛЕГЧЕ ЧИТАТЬ'], ["CLEARER LETTERS, AND YOU TYPE WITH YOUR PHONE'S OWN KEYBOARD", 'KLARERE BUCHSTABEN, UND DU TIPPST MIT DER TASTATUR DEINES HANDYS', 'ЧЁТКИЕ БУКВЫ, А ПЕЧАТАЕШЬ НА КЛАВИАТУРЕ ТЕЛЕФОНА'],
   ['HARDENED', 'ABGEHÄRTET', 'ЗАКАЛЁННЫЙ'], ['BEAT 10 LEVELS ON HARD OR NIGHTMARE', 'SCHAFFE 10 LEVEL AUF SCHWER ODER ALBTRAUM', 'ПРОЙДИ 10 УРОВНЕЙ НА СЛОЖНО ИЛИ КОШМАРЕ'], ['NO DAWN', 'KEIN MORGEN', 'БЕЗ РАССВЕТА'], ['BEAT 10 LEVELS ON NIGHTMARE', 'SCHAFFE 10 LEVEL AUF ALBTRAUM', 'ПРОЙДИ 10 УРОВНЕЙ НА КОШМАРЕ'],
   ['> INTRO', '> INTRO', '> ИНТРО'], ['> ENDING', '> ENDE', '> ФИНАЛ'],
   ['VISUAL EFFECTS', 'GRAFIKEFFEKTE', 'ГРАФИКА'], ['{0} IS GONE', '{0} IST GEFALLEN', '{0}: КОНЕЦ'],

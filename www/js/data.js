@@ -90,7 +90,7 @@ const itemOf = (cat, id) => COSMETICS[cat].find(i => i.id === id);
 const DEFAULT_UNLOCKS = ['skin:classic', 'skin:snowy', 'hat:none', 'hat:bandana_r', 'hat:bandana_b', 'halo:none', 'trail:none', 'weapon:blaster'];
 function defaultSave() {
   return {
-    v: 2, coins: 150, name: 'QUACKER', settings: { shake: true, flash: true, music: true, lang: 'en' }, unlocked: DEFAULT_UNLOCKS.slice(),
+    v: 2, coins: 150, name: 'QUACKER', settings: { shake: true, flash: true, lang: 'en' }, unlocked: DEFAULT_UNLOCKS.slice(),
     loadout: [
       { skin: 'classic', hat: 'bandana_r', halo: 'none', trail: 'none', weapon: 'blaster', pet: 'none' },
       { skin: 'snowy', hat: 'bandana_b', halo: 'none', trail: 'none', weapon: 'blaster', pet: 'none' },
@@ -106,6 +106,25 @@ function defaultSave() {
 // BONUS events (holidays.js) change the rules for everyone while they run: double coins, double XP, chest sale, admin sale
 const EVENT_STATE = {};
 const eventOn = id => !!EVENT_STATE[id];
+// An event can also have dates (EVENTS.x.dates = { from: [month, day], to: [month, day] }): then it starts and ends by itself.
+// The admin's buttons still win: STOP inside the dates ends it for that year (saved as xStop: the year it began in).
+function eventSeason(id, now = new Date()) { // the year this season began in, or 0 outside the dates
+  const d = EVENTS[id] && EVENTS[id].dates; if (!d) return 0;
+  const n = (now.getMonth() + 1) * 100 + now.getDate(), a = d.from[0] * 100 + d.from[1], b = d.to[0] * 100 + d.to[1], y = now.getFullYear();
+  if (a <= b) return n >= a && n <= b ? y : 0;
+  return n >= a ? y : n <= b ? y - 1 : 0; // over New Year
+}
+let EVENT_DOC = {}; // what the admin switched, as it stands in the database
+function applyEvents(doc) {
+  EVENT_DOC = doc && typeof doc === 'object' ? doc : {};
+  for (const id of Object.keys(EVENTS)) { const s = eventSeason(id); EVENT_STATE[id] = !!EVENT_DOC[id] || (s > 0 && EVENT_DOC[id + 'Stop'] !== s); }
+}
+// how many days an event with dates still runs (0: no end date, or the admin keeps it on by hand)
+function eventDaysLeft(id, now = new Date()) {
+  const s = eventSeason(id, now); if (!s || EVENT_DOC[id]) return 0;
+  const { from, to } = EVENTS[id].dates, over = from[0] * 100 + from[1] > to[0] * 100 + to[1];
+  return Math.max(1, Math.ceil((new Date(over ? s + 1 : s, to[0] - 1, to[1] + 1) - now) / 86400000));
+}
 const EVENTS = { halloween: { name: 'HALLOWEEN', col: '#ff8c1a', kind: 'holiday' } };
 const runningEvents = () => Object.keys(EVENTS).filter(eventOn);
 // the first running holiday event that has this (e.g. eventHas('song'))

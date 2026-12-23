@@ -257,7 +257,7 @@ class GameScene {
   }
   // online, a pause stops the game for everybody (and anybody can carry on)
   pause(by) {
-    this.adminMenu = false;
+    this.adminMenu = false; this.setOpen = false;
     this.state = 'paused'; this.sticks = [null, null, null, null]; Music.paused = true; sfx.uiBack();
     this.pausedBy = by === undefined ? this.localPid || 0 : by;
     if (this.role === 'client') { this.pauseAskT = nowSec() + 0.6; Net.relay('host', { t: 'in', pause: 1 }); }
@@ -363,23 +363,28 @@ class GameScene {
     ctx.fillStyle = 'rgba(15,10,26,0.78)'; ctx.fillRect(0, 0, W, H);
     const ui = this.pauseUI; ui.begin();
     if (this.adminMenu) { this.drawAdminPowers(ui); return; }
-    const bw = 104, bh = 16, gap = 4;
+    if (this.setOpen) { this.setT = (this.setT || 0) + 1 / 60; drawSettings(this, ui, this.setT, () => { this.setOpen = false; sfx.uiBack(); }, false); return; }
+    const bh = 17, gap = 4;
     const labels = [['resume', 'RESUME', () => this.resume()]];
     if (!this.online) labels.push(['locker', 'LOCKER', () => Trans.go(() => Scenes.push(new LockerScene({ fromPause: true })))]);
     if (typeof Cloud !== 'undefined' && Cloud.isAdmin() && this.role !== 'client') labels.push(['admin', 'ADMIN POWERS', () => { this.adminMenu = true; sfx.uiMove(); }]);
+    if (!this.online && !this.pvp) labels.push(['restart', 'RESTART', () => Trans.go(() => { Music.paused = false; this.bankCoins(); Scenes.set(new GameScene({ mode: this.mode, level: this.level, np: this.np, hard: this.hard, rush: this.rush })); })]);
+    labels.push(['settings', 'SETTINGS', () => { this.setOpen = true; this.setT = 0; }]);
     labels.push(['sound', AU.muted ? 'SOUND: OFF' : 'SOUND: ON', () => { setMuted(!AU.muted); Save.data.muted = AU.muted; Save.write(); }]);
-    if (fsSupported()) labels.push(['fs', document.fullscreenElement ? 'EXIT FULLSCREEN' : 'FULLSCREEN', toggleFullscreen]);
     labels.push(['quit', this.online ? 'LEAVE GAME' : this.mode === 'story' ? 'QUIT TO MAP' : 'QUIT TO MENU',
       () => (this.online ? this.quitOnline() : Trans.go(() => { Music.paused = false; this.bankCoins(); Scenes.set(this.mode === 'story' ? new MapScene(this.np) : new TitleScene(true)); }))]);
-    const total = labels.length * (bh + gap) - gap + 26;
-    const px = Math.floor(W / 2 - bw / 2 - 8), py = Math.floor(H / 2 - total / 2);
+    // two columns on a wide screen, so the buttons stay big enough for a thumb
+    const two = W >= 280, cols = two ? 2 : 1, cw = two ? 106 : 116, nr = Math.ceil((labels.length - 1) / cols), bw = cw * cols + gap * (cols - 1);
+    const total = (nr + 1) * (bh + gap) - gap + 26;
+    const px = Math.floor(W / 2 - bw / 2 - 8), py = Math.floor(Math.max(14, H / 2 - total / 2 - (H < 260 ? 16 : 0)));
     panel(px, py, bw + 16, total + 12, C.uiD, OUT, C.uiL);
     text('PAUSED', W / 2, py + 6, C.gold, 2, 1, 'outline');
     const pp = this.online && this.players[this.pausedBy];
     if (pp) text(pp.id === this.localPid ? 'THE GAME IS PAUSED FOR EVERYONE' : fmt('{0} PAUSED THE GAME', keep(pp.name)), W / 2, py - 10, C.white, 1, 1, 'outline');
     labels.forEach(([id, label, on], i) => {
-      drawButton(ui, id, px + 8, py + 26 + i * (bh + gap), bw, bh, label, { on, def: i === 0 });
-      if (id === 'locker' && Save.anyNew()) drawNewTag(px + bw - 6, py + 26 + i * (bh + gap), performance.now() / 1000);
+      const j = i - 1, last = j === labels.length - 2 && two && j % 2 === 0, x = i ? px + 8 + (two ? (j % 2) * (cw + gap) : 0) : px + 8, y = py + 26 + (i ? 1 + Math.floor(j / cols) : 0) * (bh + gap), w = i && !last ? cw : bw;
+      drawButton(ui, id, x, y, w, bh, label, { on, def: i === 0, col: i ? undefined : '#2f7d3a' });
+      if (id === 'locker' && Save.anyNew()) drawNewTag(x + w - 14, y, performance.now() / 1000);
     });
     this.drawPauseLoot(py + total + 18);
     // the ducks dance a little while you wait
@@ -473,8 +478,9 @@ class GameScene {
           // the last level of a chapter plays its ending, then back to the map (or the title after the very last one)
           const ch = CHAPTERS.find(c => c.to === this.level.n);
           if (ch) Scenes.set(new CutsceneScene(ch.ending, () => Scenes.set(this.level.n === LEVELS.length ? new TitleScene(true) : new MapScene(this.np)), this.np));
-          else Scenes.set(new MapScene(this.np));
+          else Scenes.set(new GameScene({ mode: 'story', level: LEVELS[this.level.n], np: this.np, hard: this.hard })); // straight on
         })],
+          ['map', 'MAP', () => Trans.go(() => Scenes.set(new MapScene(this.np)))],
           ['locker', 'LOCKER', () => Trans.go(() => Scenes.push(new LockerScene({})))]]
         : [['retry', 'RETRY', () => Trans.go(() => Scenes.set(new GameScene({ mode: 'story', level: this.level, np: this.np, hard: this.hard })))],
           ['map', 'MAP', () => Trans.go(() => Scenes.set(new MapScene(this.np)))]];
@@ -1840,16 +1846,18 @@ function drawView(v) {
   ctx.restore();
 }
 function drawGround(cx, cy, vw, vh) {
-  const th = R.theme;
-  if (!R.pats) R.pats = { g: ctx.createPattern(groundTile(R.world), 'repeat'), e: ctx.createPattern(edgeTile(R.world), 'repeat') };
-  const wo = Math.floor(R.t * (th.edge === 'lava' ? 3 : 5)) % 32;
-  ctx.fillStyle = R.pats.e;
-  ctx.save(); ctx.translate(wo, th.edge === 'void' ? 0 : Math.round(Math.sin(R.t) * 2)); ctx.fillRect(cx - wo - 32, cy - 32, vw + 64, vh + 64); ctx.restore();
-  if (th.edge === 'lava') { ctx.fillStyle = `rgba(255,200,60,${0.12 + Math.sin(R.t * 3) * 0.06})`; ctx.fillRect(cx, cy, vw, vh); }
-  ctx.fillStyle = th.shoreD; ctx.fillRect(-6, -4, WORLD_SIZE + 12, WORLD_SIZE + 12);
-  ctx.fillStyle = th.shore; ctx.fillRect(-6, -6, WORLD_SIZE + 12, WORLD_SIZE + 10);
-  ctx.fillStyle = R.pats.g; ctx.fillRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-  drawBlotches(); // worn and damp patches, so the ground isn't one flat colour
+  const th = R.theme, q = FX.level() ? 1 : 0;
+  if (!R.pats || R.pats.q !== q) R.pats = { q, g: groundPattern(R.world), e: ctx.createPattern(edgeTile(R.world), 'repeat') };
+  if (cx < 8 || cy < 8 || cx + vw > WORLD_SIZE - 8 || cy + vh > WORLD_SIZE - 8) { // the shore and what's beyond it, only when you can see it
+    const wo = Math.floor(R.t * (th.edge === 'lava' ? 3 : 5)) % 32;
+    ctx.fillStyle = R.pats.e;
+    ctx.save(); ctx.translate(wo, th.edge === 'void' ? 0 : Math.round(Math.sin(R.t) * 2)); ctx.fillRect(cx - wo - 32, cy - 32, vw + 64, vh + 64); ctx.restore();
+    if (th.edge === 'lava') { ctx.fillStyle = `rgba(255,200,60,${0.12 + Math.sin(R.t * 3) * 0.06})`; ctx.fillRect(cx, cy, vw, vh); }
+    ctx.fillStyle = th.shoreD; ctx.fillRect(-6, -4, WORLD_SIZE + 12, WORLD_SIZE + 12);
+    ctx.fillStyle = th.shore; ctx.fillRect(-6, -6, WORLD_SIZE + 12, WORLD_SIZE + 10);
+  }
+  const x0 = Math.max(0, cx - 8), y0 = Math.max(0, cy - 8), x1 = Math.min(WORLD_SIZE, cx + vw + 8), y1 = Math.min(WORLD_SIZE, cy + vh + 8);
+  if (x1 > x0 && y1 > y0) { ctx.fillStyle = R.pats.g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0); }
 }
 function drawTrail(p) {
   if (p.rainbow.length > 1) {

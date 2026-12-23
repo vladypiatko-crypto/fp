@@ -51,7 +51,7 @@ class TitleScene {
     this.news = ONLINE_READY && Save.data.onlineNewsSeen === false ? { t: 0 } : null;
     this.ducks = [0, 1].map(i => ({ x: W * (0.3 + i * 0.4), y: H * 0.86, tx: 0, ty: 0, wait: rand(0.5, 2), facing: 'down', frame: 0, anim: rand(0, 5), hop: 0, turnT: 0, quackT: 0 }));
     this.ship = { x: -80, t: 6 };
-    Music.play((eventHas('song') || { song: 'saga' }).song);
+    { const ev = eventHas('song'); Music.play(ev ? ev.titleSong || ev.song : 'saga'); }
   }
   // the logo words (in QUACK language even the logo quacks); rebuilt when the language or the size changes
   buildWords() {
@@ -105,7 +105,7 @@ class TitleScene {
     for (const id of runningEvents()) if (EVENTS[id].title) EVENTS[id].title(gy, this.T); // event looks
   }
   updateDucks(dt) {
-    const ymin = H * 0.78, ymax = H - 8;
+    const ymin = H * (W > H ? 0.86 : 0.78), ymax = H - 8;
     for (const d of this.ducks) {
       d.anim += dt; d.hop = Math.max(0, d.hop - dt); d.turnT = Math.max(0, d.turnT - dt); d.quackT = Math.max(0, d.quackT - dt);
       if (d.wait > 0) { d.wait -= dt; if (d.wait <= 0) { d.tx = rand(16, W - 16); d.ty = rand(ymin, ymax); } d.moving = false; }
@@ -140,8 +140,8 @@ class TitleScene {
       ctx.restore();
     });
   }
-  start(np) {
-    const kind = this.modal;
+  start(np, kind = this.modal) {
+    if (Save.data.np !== np) { Save.data.np = np; Save.write(); }
     Trans.go(() => {
       if (kind === 'endless') Scenes.set(new GameScene({ mode: 'endless', np }));
       else if (kind === 'rush') Scenes.set(new GameScene({ mode: 'endless', np, rush: true }));
@@ -156,9 +156,11 @@ class TitleScene {
     ctx.save();
     if (this.shake) ctx.translate(Math.round(rand(-this.shake, this.shake)), Math.round(rand(-this.shake, this.shake)));
     if (this.t < 0.25) { ctx.fillStyle = OUT; ctx.fillRect(-10, -10, W + 20, H + 20); ctx.restore(); return; }
-    const gy = Math.floor(H * 0.62), party = runningEvents().some(id => EVENTS[id].title);
-    if (party) this.drawDay(gy); // holidays are celebrated by daylight
-    else drawTitleNight(this.T);
+    // the night on the hill; Christmas is celebrated right there, the other holidays by daylight
+    const gy = Math.floor(H * 0.62), fest = eventHas('night'), party = !fest && runningEvents().some(id => EVENTS[id].title);
+    if (party) this.drawDay(gy);
+    else titleNight(this.T, fest ? fest.night.paint : null);
+    if (fest) fest.night.behind(this.T);
     // ducks wandering around
     if (this.t > 1.6) {
       const order = this.ducks.map((d, i) => [d, i]).sort((a, b) => a[0].y - b[0].y);
@@ -175,7 +177,8 @@ class TitleScene {
         if (d.quackT > 0) text('QUACK!', d.x, d.y - 48, PCOL[i], 1, 1, 'outline');
       }
     }
-    if (!party) lightTitleNight(this.T, this.ducks);
+    if (!party) lightTitleNight(this.T, fest ? 1.1 : 0.35);
+    if (fest) fest.night.lights(this.T);
     // the logo: slams in from huge, then a light runs across the metal now and then
     const k = clamp((this.t - 0.25) / 0.85, 0, 1);
     this.words.forEach((c, i) => {
@@ -196,47 +199,8 @@ class TitleScene {
     const sk = clamp((this.t - 1.2) / 0.9, 0, 1), sw = spaced('THE LAST SIGNAL', W / 2, subY, sk, '#f0e6d0', 1, 5);
     for (const d of [-1, 1]) { ctx.fillStyle = '#c8791a'; const l = Math.round(26 * Ease.outCubic(sk)); ctx.fillRect(Math.round(W / 2 + d * (sw / 2 + 7)) - (d < 0 ? l : 0), subY + 2, l, 1); }
     ctx.globalAlpha = 1;
-    // the main menu: three big mode buttons, then a row of smaller ones; they slide up one after another
-    const evLv = runningEvents().filter(id => EVENTS[id].level), ev1 = evLv.length === 1 ? EVENTS[evLv[0]] : null;
-    const big = [['story', 'STORY', ICON.play, '#4b3a92', () => this.openModal('story')], ['endless', 'ENDLESS', MENU_ICON.endless, '#1f5c7a', () => this.openModal('endless')],
-      ['online', 'ONLINE', MENU_ICON.online, '#1f6b3a', () => ONLINE_READY ? Trans.go(() => Scenes.set(new OnlineScene())) : this.openModal('online')]];
-    const small = [['rush', 'BOSS RUSH', MENU_ICON.rush, '#7a1f24', () => this.openModal('rush')], ['pvp', 'PVP', MENU_ICON.pvp, '#8a1f5c', () => Trans.go(() => Scenes.push(new PvpScene()))], ['locker', 'LOCKER', ICON.locker, '#5c3416', () => Trans.go(() => Scenes.push(new LockerScene({})))],
-      ['shop', 'SHOP', MENU_ICON.shop, '#6b4a16', () => Trans.go(() => Scenes.push(new ShopScene()))], ['quests', 'QUESTS', MENU_ICON.quests, '#3a2a6b', () => Trans.go(() => Scenes.push(new QuestScene()))]];
-    // running events with a level: one button (or one EVENTS button that lists them all)
-    if (evLv.length) small.push(['event', ev1 ? ev1.short || ev1.name : 'EVENTS', null, ev1 ? ev1.btn : '#6b2a6b', () => this.openModal(ev1 ? 'event:' + evLv[0] : 'events')]);
-    const gap = 5, bh1 = 22, bh2 = 16, n2 = small.length;
-    const bw1 = Math.min(112, Math.floor((W - 24 - gap * 2) / 3)), row1 = bw1 * 3 + gap * 2;
-    const bw2 = Math.min(84, Math.floor((W - 24 - gap * (n2 - 1)) / n2)), row2 = bw2 * n2 + gap * (n2 - 1);
-    const by0 = subY + 9;
-    const all = [...big.map((b, i) => [...b, Math.floor(W / 2 - row1 / 2) + i * (bw1 + gap), by0, bw1, bh1, i]),
-      ...small.map((b, i) => [...b, Math.floor(W / 2 - row2 / 2) + i * (bw2 + gap), by0 + bh1 + 5, bw2, bh2, i + 3])];
-    all.forEach(([id, label, icon, col, on, x, y0, bw, bh, i]) => {
-      const k2 = Ease.outBack(clamp((this.t - 1.3 - i * 0.08) / 0.4, 0, 1));
-      const y = y0 + Math.round((1 - k2) * (H - y0));
-      const ui = this.modal ? new UI() : this.ui;
-      const ic = icon && textW(label) + icon.w + 10 <= bw ? icon : null; // no room for the icon: just the word
-      if (id === 'online' && !ONLINE_READY) drawWipButton(ui, id, x, y, bw, bh, label, this.T, on);
-      else if (id === 'online' && this.news && this.news.t < 1.1) { this.onlineXY = [x + bw / 2, y + bh / 2]; this.drawUnveil(x, y, bw, bh, label); }
-      else drawButton(ui, id, x, y, bw, bh, label, { on, icon: ic, col, def: i === 0, tcol: id === 'event' && ev1 ? ev1.tcol : undefined });
-      if (id === 'event') { evLv.forEach((e, j) => drawSprX(EVENTS[e].hat, x + 4 + j * 5, y + 2 + Math.round(Math.sin(this.T * 4 + j)), { ay: 1 })); drawNewTag(x + bw - 10, y, this.T); }
-      if (id === 'locker' && Save.anyNew()) drawNewTag(x + bw - 10, y, this.T);
-      if (id === 'quests') { const n = claimable(); if (n) { pcirc(x + bw - 3, y + 1, 5, C.red); text(String(n), x + bw - 3, y - 1, C.white, 1, 1, null); } }
-    });
-    // corner widgets
-    drawWallet(4, 4, this.T);
-    if (Cloud.isAdmin()) drawButton(this.modal ? new UI() : this.ui, 'admin', 4, 20, 44, 13, 'ADMIN', { on: () => Trans.go(() => Scenes.push(new AdminScene())), col: '#7a2a5c' });
-    iconButton(this.ui, 'snd', W - 17, 4, drawSoundIcon, toggleSound);
-    if (fsSupported()) iconButton(this.ui, 'fs', W - 33, 4, drawFsIcon, toggleFullscreen);
-    iconButton(this.ui, 'set', W - (fsSupported() ? 49 : 33), 4, drawGearIcon, () => this.openModal('settings'));
-    if (GAME_BUILD) text(fmt('UPDATE {0}', GAME_VERSION), W - 4, H - 9, C.gray, 1, 2, null); // which version this is
-    const b = Save.data.best;
-    if (b.e1 || b.e2) text(fmt('BEST ENDLESS  1P {0}  2P {1}', fmtTime(b.e1), fmtTime(b.e2)), W / 2, H - 9, C.white, 1, 1, 'outline');
-    // bonus events running right now (double coins, chest sale...): little banners in the corner
-    runningEvents().filter(id => EVENTS[id].kind === 'bonus').forEach((id, i) => {
-      const ev = EVENTS[id], tw = textW(ev.name) + 8, y = H - 22 - i * 12, col = ev.rainbow ? rarityCol('admin', this.T) : ev.col;
-      panel(4, y, tw, 10, col, OUT, null, false); text(ev.name, 4 + tw / 2, y + 2, OUT, 1, 1, null);
-    });
-    if (this.modal === 'settings') this.drawSettings();
+    this.drawMenu(subY + 10); // menu.js
+    if (this.modal === 'settings') { this.modalUI.begin(); drawSettings(this, this.modalUI, this.modalT, () => { this.modal = null; }, true); }
     else if (this.modal === 'online') this.drawWip();
     else if (this.modal === 'news') this.drawNews();
     else if (this.modal === 'events') this.drawEvents();
@@ -300,32 +264,6 @@ class TitleScene {
     const ui = this.modalUI; ui.begin();
     drawButton(ui, 'wip_back', Math.floor(W / 2 - 30), H - 24, 60, 14, 'OK', { on: () => { this.modal = null; }, def: true });
   }
-  drawSettings() {
-    ctx.fillStyle = 'rgba(15,10,26,0.7)'; ctx.fillRect(0, 0, W, H);
-    const k = Ease.outBack(Math.min(1, this.modalT / 0.3));
-    const rowH = Math.min(18, Math.floor((H - 62) / 9));
-    const pw = Math.min(W - 20, 200), ph = 50 + rowH * 9, px = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 30);
-    panel(px, py, pw, ph, C.uiD, OUT, C.uiL);
-    text('SETTINGS', W / 2, py + 7, C.gold, 2, 1, 'outline');
-    const ui = this.modalUI; ui.begin();
-    const st = Save.data.settings;
-    [['shake', 'SCREEN SHAKE'], ['flash', 'IMPACT FLASH'], ['music', 'MUSIC'], ['vibe', 'VIBRATION'], ['fx', 'VISUAL EFFECTS']].forEach(([key, label], i) => {
-      const on = st[key] !== false;
-      drawButton(ui, 'set_' + key, px + 10, py + 26 + i * rowH, pw - 20, rowH - 3, fmt('{0}: {1}', label, on ? 'ON' : 'OFF'),
-        { def: i === 0, col: on ? C.ui : '#2a2535', tcol: on ? C.white : C.gray,
-          on: () => { st[key] = !st[key]; Save.write(); if (key === 'music' && AU.musicBus) AU.musicBus.gain.value = st.music ? 0.42 : 0; } });
-    });
-    // language: ENGLISH > DEUTSCH > РУССКИЙ > QUACK
-    drawButton(ui, 'set_lang', px + 10, py + 26 + 5 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'LANGUAGE', keep(langName())), {
-      on: () => { const i = LANGS.findIndex(l => l[0] === LANG), next = LANGS[(i + 1) % LANGS.length][0]; st.lang = next; Save.write(); setLang(next); } });
-    drawButton(ui, 'set_name', px + 10, py + 26 + 6 * rowH, pw - 20, rowH - 3, fmt('{0}: {1}  >', 'NAME', keep(Save.data.name + (Save.data.account ? '  (' + Save.data.account.username + ')' : ''))), { on: () => Scenes.push(new NameScene()) });
-    // check for a new build right now (and say what happened)
-    drawButton(ui, 'set_intro', px + 10, py + 26 + 7 * rowH, pw - 20, rowH - 3, 'WATCH THE INTRO', { col: '#5c3416', on: () => { this.modal = null; watchIntro(); } });
-    drawButton(ui, 'set_upd', px + 10, py + 26 + 8 * rowH, pw - 20, rowH - 3, this.updNote === '...' ? 'CHECKING...' : 'CHECK FOR UPDATES', { col: '#1f5c3a',
-      on: () => { if (this.updNote === '...') return; this.updNote = '...'; checkNow(msg => { this.updNote = msg; this.updT = 4; }); } });
-    if (this.updNote && this.updNote !== '...' && (this.updT -= 1 / 60) > 0) text(this.updNote, W / 2, py + ph + 4, C.gold, 1, 1, 'outline');
-    drawButton(ui, 'set_back', Math.floor(W / 2 - 30), py + ph - 20, 60, 13, 'BACK', { on: () => { this.modal = null; } });
-  }
   // several events at once: pick which event level to play
   drawEvents() {
     ctx.fillStyle = 'rgba(15,10,26,0.7)'; ctx.fillRect(0, 0, W, H);
@@ -360,7 +298,7 @@ class TitleScene {
         drawDuck(x + bw / 2 + (n === 2 ? (d ? 9 : -9) : 0), y + 27 + (dn ? 1 : 0) - (f ? Math.abs(Math.sin(this.T * 8 + d)) * 2 : 0), { skin: lo.skin, hat: lo.hat, halo: lo.halo, facing: 'down', t: this.T, frame: f ? Math.floor(this.T * 8) % 2 : 0 });
       }
       text(n === 1 ? '1 DUCK' : '2 DUCKS', x + bw / 2, y + bh - 9 + (dn ? 1 : 0), C.white, 1, 1);
-      ui.add(id, x, y, bw, bh, () => this.start(n), { def: i === 0 });
+      ui.add(id, x, y, bw, bh, () => this.start(n), { def: n === (Save.data.np === 2 ? 2 : 1) });
     });
     drawButton(ui, 'back', W / 2 - 30, py + ph - 20, 60, 13, 'BACK', { on: () => { this.modal = null; } });
     if (this.modal === 'story') text('2 DUCKS = SPLIT SCREEN CO-OP!', W / 2, py + ph + 6, C.white, 1, 1, 'outline');
@@ -917,84 +855,4 @@ class ChestScene {
     }
   }
   done() { Trans.go(() => Scenes.pop()); }
-}
-
-// ================================================================ on-screen keyboard (also takes a real keyboard)
-class Keyboard {
-  constructor({ value = '', max = NAME_MAX, space = true, rand = false, extra = '' } = {}) {
-    this.value = value; this.max = max; this.space = space; this.rand = rand; this.extra = extra;
-    this.rows = ['1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
-    if (extra) this.rows.push(extra);
-  }
-  add(ch) {
-    if (ch === ' ' && (!this.space || !this.value || this.value.endsWith(' '))) return false;
-    if (this.value.length >= this.max) return false;
-    this.value += ch; return true;
-  }
-  del() { this.value = this.value.slice(0, -1); }
-  // a real keyboard types; returns true when it did, so letters don't also move the focus or press buttons
-  typed(acts) {
-    if (!Input.typed.length) return false;
-    for (const ch of Input.typed) { if (ch === '<') this.del(); else if (NAME_CHARS.includes(ch) || ch === ' ' || this.extra.includes(ch)) this.add(ch); }
-    acts.up = acts.down = acts.left = acts.right = acts.ok = acts.back = false;
-    return true;
-  }
-  // draws the keys from y down; returns the y below the last row
-  draw(ui, y, changed = () => {}) {
-    const kw = Math.min(17, Math.floor((W - 12) / 10) - 2), kh = 12;
-    this.rows.forEach((row, r) => {
-      const x0 = Math.floor(W / 2 - (row.length * (kw + 2) - 2) / 2);
-      [...row].forEach((ch, i) => drawButton(ui, 'k' + ch, x0 + i * (kw + 2), y + r * (kh + 2), kw, kh, ch, { on: () => { if (this.add(ch)) changed(); sfx.uiMove(); }, silent: true, def: ch === 'Q' }));
-    });
-    const by = y + this.rows.length * (kh + 2) + 2, n = this.rand ? 3 : this.space ? 2 : 1, bw = Math.min(60, Math.floor((W - 24) / 3));
-    const x0 = Math.floor(W / 2 - (n * bw + (n - 1) * 4) / 2);
-    let k = 0;
-    if (this.space) drawButton(ui, 'space', x0 + (k++) * (bw + 4), by, bw, 13, 'SPACE', { on: () => { if (this.add(' ')) changed(); }, silent: true });
-    drawButton(ui, 'del', x0 + (k++) * (bw + 4), by, bw, 13, 'DEL', { on: () => { this.del(); changed(); }, silent: true });
-    if (this.rand) drawButton(ui, 'rand', x0 + (k++) * (bw + 4), by, bw, 13, 'RANDOM', { on: () => { const pool = NAMES.filter(n => n !== this.value); this.value = pool[Math.floor(Math.random() * pool.length)]; changed(); } });
-    return by + 15;
-  }
-}
-// a text box with a blinking cursor and a letter count
-function drawField(x, y, w, value, max, t, opts = {}) {
-  panel(x, y, w, 16, opts.active === false ? C.uiD : C.ui, opts.error ? C.red : opts.active === false ? OUT : C.gold, null, false);
-  const tw = textW(keep(value));
-  if (value) text(keep(value), x + w / 2, y + 6, C.white, 1, 1, null);
-  else if (opts.hint) text(opts.hint, x + w / 2, y + 6, C.grayD, 1, 1, null);
-  if (opts.active !== false && (t * 2 | 0) % 2 === 0 && (!max || value.length < max)) { ctx.fillStyle = C.gold; ctx.fillRect(Math.round(x + w / 2 + tw / 2 + 2), y + 4, 1, 7); }
-  if (max) text(value.length + '/' + max, x + w + 4, y + 6, C.gray, 1, 0, null);
-}
-
-// ================================================================ name: type your own (shown to friends online)
-class NameScene {
-  constructor() { this.T = 0; this.ui = new UI(); this.kb = new Keyboard({ value: Save.data.name || '', rand: true }); this.note = ''; this.shake = 0; }
-  save() {
-    const n = this.kb.value.replace(/ +/g, ' ').trim();
-    if (n.length < 2) return this.nope('NAME IS TOO SHORT');
-    if (isBadName(n)) return this.nope("THAT NAME ISN'T ALLOWED");
-    Save.data.name = n; Save.write(); sfx.pickup();
-    Scenes.pop();
-  }
-  nope(msg) { this.note = msg; this.shake = 0.35; sfx.uiBack(); }
-  update(dt) {
-    this.T += dt; this.shake = Math.max(0, this.shake - dt);
-    const acts = Input.menu();
-    if (this.kb.typed(acts)) this.note = '';
-    if (Input.anyHit(['Enter', 'NumpadEnter'])) { this.save(); return; }
-    if (Input.anyHit(['Escape']) || acts.back) { sfx.uiBack(); Scenes.pop(); return; }
-    this.ui.update(dt, acts);
-  }
-  draw() {
-    drawChecker();
-    this.ui.begin();
-    text('YOUR NAME', W / 2, 6, C.gold, 2, 1, 'outline');
-    text('SHOWN TO OTHER PLAYERS ONLINE', W / 2, 22, C.gray, 1, 1);
-    const fw = 6 * NAME_MAX + 16, fx = Math.floor(W / 2 - fw / 2) + Math.round(Math.sin(this.shake * 60) * this.shake * 8), fy = 32;
-    drawField(fx, fy, fw, this.kb.value, NAME_MAX, this.T, { error: !!this.note });
-    if (this.note) text(this.note, W / 2, fy + 20, C.red, 1, 1, 'outline');
-    const by = this.kb.draw(this.ui, 62, () => { this.note = ''; });
-    const sy = Math.min(H - 18, by + 5);
-    drawButton(this.ui, 'cancel', Math.floor(W / 2 - 74), sy, 70, 14, 'CANCEL', { on: () => Scenes.pop(), icon: ICON.back });
-    drawButton(this.ui, 'save', Math.floor(W / 2 + 4), sy, 70, 14, 'SAVE', { on: () => this.save(), col: '#3d2f63' });
-  }
 }

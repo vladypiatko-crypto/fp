@@ -139,9 +139,8 @@ const Cloud = {
     }, () => {}));
     // events (Halloween...) the admin has switched on, live for everyone
     this.unsubs.push(this.db.doc('meta/event').onSnapshot(s => {
-      const d = s.exists ? s.data() : {};
-      for (const k of Object.keys(EVENTS)) EVENT_STATE[k] = !!d[k];
-      Save.data.events = Object.assign({}, EVENT_STATE); Save.write(true);
+      applyEvents(s.exists ? s.data() : {});
+      Save.data.events = Object.assign({}, EVENT_DOC); Save.write(true);
     }, () => {}));
     // announcements from the admin: shown once to every player, as a message popup
     this.unsubs.push(this.db.doc('meta/news').onSnapshot(s => {
@@ -158,7 +157,8 @@ const Cloud = {
     }, () => {}));
     this.pushTimer = setInterval(() => this.push(), 5000);
   },
-  setEvent(id, on) { return withTimeout(this.db.doc('meta/event').set({ [id]: !!on }, { merge: true }), 12000); },
+  // (an event with dates that gets stopped stays stopped for this season)
+  setEvent(id, on) { const d = { [id]: !!on }; if (EVENTS[id].dates) d[id + 'Stop'] = on ? 0 : eventSeason(id); return withTimeout(this.db.doc('meta/event').set(d, { merge: true }), 12000).then(() => applyEvents(Object.assign({}, EVENT_DOC, d))); },
   setNews(msg) { return withTimeout(this.db.doc('meta/news').set({ msg, at: Date.now(), by: (this.me && this.me.username) || 'ADMIN', byUid: this.uid }), 12000); },
   setShop(cfg) { return withTimeout(this.db.doc('meta/shop').set(cfg), 12000); },
   // a gift from the admin: apply it to the save straight away, remember it so it can't count twice, delete it
@@ -264,17 +264,22 @@ class BootScene {
 class AccountScene {
   constructor() {
     this.T = 0; this.ui = new UI(); this.note = ''; this.busy = false; this.shake = 0;
-    this.fields = { name: new Keyboard({ value: Save.data.name || '', max: NAME_MAX }), user: new Keyboard({ value: '', max: USERNAME_MAX, space: false }) };
-    this.cur = 'user';
+    this.name = Save.data.name || ''; this.user = ''; this.cur = 'user';
   }
+  edit(k) {
+    if (this.busy) return;
+    this.cur = k; this.note = '';
+    if (k === 'name') TypeBox.open({ title: 'NAME', hint: 'SHOWN TO OTHER PLAYERS', value: this.name, max: NAME_MAX, space: true, done: v => { const err = nameError(v); if (err) return err; this.name = v; } });
+    else TypeBox.open({ title: 'USERNAME', hint: 'ONLY YOURS - CAN NOT BE CHANGED', value: this.user, max: USERNAME_MAX, done: v => { const err = this.userError(v); if (err) return err; this.user = v; } });
+  }
+  userError(v) { return v.length < USERNAME_MIN ? fmt('USERNAME NEEDS {0} TO {1} LETTERS', USERNAME_MIN, USERNAME_MAX) : isBadName(v) ? "THAT NAME ISN'T ALLOWED" : ''; }
   nope(msg) { this.note = msg; this.shake = 0.35; sfx.uiBack(); this.busy = false; }
   async create() {
     if (this.busy) return;
-    const name = this.fields.name.value.replace(/ +/g, ' ').trim(), user = this.fields.user.value.trim();
-    if (name.length < 2) { this.cur = 'name'; return this.nope('NAME IS TOO SHORT'); }
-    if (isBadName(name)) { this.cur = 'name'; return this.nope("THAT NAME ISN'T ALLOWED"); }
-    if (user.length < USERNAME_MIN) { this.cur = 'user'; return this.nope(fmt('USERNAME NEEDS {0} TO {1} LETTERS', USERNAME_MIN, USERNAME_MAX)); }
-    if (isBadName(user)) { this.cur = 'user'; return this.nope("THAT NAME ISN'T ALLOWED"); }
+    const { name, user } = this;
+    if (nameError(name)) { this.cur = 'name'; return this.nope(nameError(name)); }
+    if (!user) return this.edit('user');
+    if (this.userError(user)) { this.cur = 'user'; return this.nope(this.userError(user)); }
     this.busy = true; this.note = '';
     try {
       await Cloud.register(name, user);
@@ -289,25 +294,19 @@ class AccountScene {
     this.T += dt; this.shake = Math.max(0, this.shake - dt);
     const acts = Input.menu();
     if (this.busy) return;
-    if (this.fields[this.cur].typed(acts)) this.note = '';
-    if (Input.anyHit(['Tab'])) this.cur = this.cur === 'name' ? 'user' : 'name';
-    if (Input.anyHit(['Enter', 'NumpadEnter'])) { this.create(); return; }
     this.ui.update(dt, acts);
   }
   draw() {
     drawChecker(); this.ui.begin();
     text('WELCOME, DUCK!', W / 2, 5, C.gold, 2, 1, 'outline');
-    const fw = 6 * NAME_MAX + 16, sx = Math.round(Math.sin(this.shake * 60) * this.shake * 8);
-    const fx = Math.floor(W / 2 - fw / 2), rw = Math.min(W - 12, 240), rx = Math.floor(W / 2 - rw / 2);
-    [['name', 'NAME', 'SHOWN TO OTHER PLAYERS', 22], ['user', 'USERNAME', 'ONLY YOURS - CAN NOT BE CHANGED', 50]].forEach(([k, label, sub, y]) => {
-      const on = this.cur === k;
-      text(label, rx, y, on ? C.gold : C.gray, 1, 0); text(sub, rx + rw, y, C.grayD, 1, 2, null);
-      drawField(fx + (on ? sx : 0), y + 7, fw, this.fields[k].value, this.fields[k].max, this.T, { active: on, error: on && !!this.note });
-      this.ui.add('f' + k, fx, y + 7, fw, 16, () => { this.cur = k; this.note = ''; });
+    const fw = Math.min(W - 24, 230), fx = Math.floor(W / 2 - fw / 2), sx = Math.round(Math.sin(this.shake * 60) * this.shake * 8), y0 = Math.floor(Math.max(30, H / 2 - 66));
+    [['name', 'NAME', 'SHOWN TO OTHER PLAYERS'], ['user', 'USERNAME', 'ONLY YOURS - CAN NOT BE CHANGED']].forEach(([k, label, sub], i) => {
+      const y = y0 + i * 46, on = this.cur === k;
+      text(label, fx, y, C.gold, 1, 0); text(sub, fx + fw, y, C.gray, 1, 2, null);
+      drawField(this.ui, 'f' + k, fx + (on ? sx : 0), y + 9, fw, this[k], 'TAP TO TYPE', () => this.edit(k), { h: 24, error: on && !!this.note, def: k === 'user' });
     });
-    if (this.note) text(this.note, W / 2, 75, C.red, 1, 1, 'outline');
-    const by = this.fields[this.cur].draw(this.ui, 85, () => { this.note = ''; });
-    drawButton(this.ui, 'create', Math.floor(W / 2 - 50), Math.min(H - 17, by + 3), 100, 14, this.busy ? 'CREATING...' : 'CREATE ACCOUNT', { on: () => this.create(), col: '#3d2f63' });
+    if (this.note) text(this.note, W / 2, y0 + 92, C.red, 1, 1, 'outline');
+    drawButton(this.ui, 'create', Math.floor(W / 2 - 70), y0 + 104, 140, 20, this.busy ? 'CREATING...' : 'CREATE ACCOUNT', { on: () => this.create(), col: '#2f7a44' });
   }
 }
 

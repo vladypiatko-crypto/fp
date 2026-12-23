@@ -211,20 +211,20 @@ class QuestScene {
   }
   bar(x, y, w, k, col) { ctx.fillStyle = '#2a2535'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = col; ctx.fillRect(x, y, Math.round(w * clamp(k, 0, 1)), 4); }
   drawDaily(top, q) {
-    const pw = Math.min(W - 16, 320), px = Math.floor(W / 2 - pw / 2), ch = 30;
+    const pw = Math.min(W - 16, 320), px = Math.floor(W / 2 - pw / 2), slim = pw < 280, ch = slim ? 38 : 30, low = slim ? 8 : 0; // a tall screen: the button goes under the words
     q.list.forEach((x, i) => {
       const y = top + i * (ch + 4), done = x.got >= x.goal;
       panel(px, y, pw, ch, x.claimed ? '#1c2a1f' : C.ui, done && !x.claimed ? C.gold : OUT, C.uiL, false);
       text(questText(x), px + 8, y + 5, x.claimed ? C.gray : C.white, 1, 0, null);
-      this.bar(px + 8, y + 17, pw - 140, x.got / x.goal, done ? C.green : '#5ec8ff');
-      text(fmt('{0}/{1}', Math.min(x.got, x.goal), x.goal), px + pw - 90, y + 15, C.gray, 1, 2, null);
-      if (x.claimed) text('DONE!', px + pw - 46, y + 11, C.green, 1, 1, null);
-      else drawButton(this.ui, 'q' + i, px + pw - 84, y + 8, 78, 14, done ? fmt('CLAIM {0}', x.pay) : fmt('+{0} C', x.pay), { disabled: !done, col: done ? '#1f5c3a' : C.ui, tcol: C.gold, def: done,
+      this.bar(px + 8, y + 17 + low, pw - 140, x.got / x.goal, done ? C.green : '#5ec8ff');
+      text(fmt('{0}/{1}', Math.min(x.got, x.goal), x.goal), px + pw - 90, y + 15 + low, C.gray, 1, 2, null);
+      if (x.claimed) text('DONE!', px + pw - 46, y + 11 + low, C.green, 1, 1, null);
+      else drawButton(this.ui, 'q' + i, px + pw - 84, y + 8 + low, 78, 14, done ? fmt('CLAIM {0}', x.pay) : fmt('+{0} C', x.pay), { disabled: !done, col: done ? '#1f5c3a' : C.ui, tcol: C.gold, def: done,
         on: () => { x.claimed = true; questBump('quests'); this.pay(x.pay, 'DAILY QUEST'); } });
     });
     const y = top + 3 * (ch + 4) + 2, all = q.list.every(x => x.claimed);
     panel(px, y, pw, 20, q.bonus ? '#1c2a1f' : '#3b2a10', all && !q.bonus ? C.gold : OUT, null, false);
-    text('FINISH ALL 3 FOR A BONUS', px + 8, y + 7, q.bonus ? C.gray : C.gold, 1, 0, null);
+    const bl = wrapText('FINISH ALL 3 FOR A BONUS', pw - 98); bl.forEach((l, i) => text(l, px + 8, y + (bl.length > 1 ? 3 : 7) + i * 8, q.bonus ? C.gray : C.gold, 1, 0, null));
     if (q.bonus) text('DONE!', px + pw - 46, y + 7, C.green, 1, 1, null);
     else drawButton(this.ui, 'qb', px + pw - 84, y + 3, 78, 14, all ? fmt('CLAIM {0}', QUEST_BONUS) : fmt('+{0} C', QUEST_BONUS), { disabled: !all, col: all ? '#1f5c3a' : C.ui, tcol: C.gold,
       on: () => { q.bonus = true; this.pay(QUEST_BONUS, 'ALL QUESTS DONE'); } });

@@ -82,7 +82,7 @@ The map has a page per chapter. Chapter 2 and 3 cosmetics only come from the sto
 - **Light and weather**: every world has its own light, fog and weather (rain, storms, snow, blizzards, embers, fireflies…), and shots, explosions and lamps light up the ground. Slow phones drop the effects by themselves; VISUAL EFFECTS in the settings turns them off.
 - **Impact frames**: big hits freeze the world for a moment, flash in inverted black and white with speed lines, then a shockwave.
 - **Soundtrack**: every world has its own chiptune song (beach, swamp, sky, space, factory…), plus boss, chapter finale and locker tunes.
-- **All sound is made by the game itself**: music, reverb, thunder, drums and voices are synthesised in the browser, no sound files.
+- **Real sounds**: quacks, honks, explosions, weapons, thunder, wind, sea and fire are real recordings, and an orchestra (strings, flute, horn, harp, timpani) plays every song. All of it is CC0, listed in `sounds/CREDITS.md`, packed into `www/js/soundbank.js` by `scripts/build-sounds.py` and played by `www/js/real.js`. Until a recording has loaded, the game makes the sound itself.
 - **Locker**: customise each duck's **skin, hat, halo, trail and weapon**. Every hat sways, sparkles and has its own little extras (twinkling crown, floating notes, chef steam).
 - **Chests**: spend the coins you earn on Duck Chests, Royal Chests or the **Mega Chest** (900 coins, only epic and legendary items). **Unlocks are shared by both players.** New items get a bouncing red NEW! on their locker tab and a red ! on the item until you tap it.
 - **Shop** (SHOP button in the locker), more things to spend coins on:
@@ -105,13 +105,13 @@ The map has a page per chapter. Chapter 2 and 3 cosmetics only come from the sto
 - **Elite robots**: rare bigger golden robots with a crown, 4x the HP and much better loot
 - **Vibration**: phones buzz a little when you get hurt (switch it off in settings)
 - **Quitting keeps your coins**: leave a run early (pause → QUIT, or LEAVE GAME online) and you still get the coins you picked up (no end-of-run bonus). The pause menu shows the coins so far and your weapon and power-ups.
-- **Settings** (gear icon): turn off screen shake, impact flashes, visual effects or music, watch the intro again, pick your **language** (English, Deutsch, Русский, or QUACK, where every word is QUACK) and set your **name**.
+- **Settings** (gear icon): set how loud music and sounds are, turn off screen shake, impact flashes or visual effects, save battery, watch the intro again, pick your **language** (English, Deutsch, Русский, or QUACK, where every word is QUACK) and set your **name**.
 - **Your own name**: type any name up to 12 letters and numbers. Rude names (English, German and Russian, including l33t spellings) are refused, and the host filters friends' names too.
 - Ducks turn in 4 directions, blink, squash & stretch and leave afterimages when dashing.
 
 ## Downloads
 
-**Updates:** players see a name like UPDATE 4.0 (change `GAME_VERSION` in `www/js/version.js` for every new update); behind it every build has its own hidden number. When the game starts it checks GitHub for a newer build; if there is one, an UPDATE REQUIRED screen comes up and there is no way past it: update or quit. It never cuts off a run (it waits for the results or the next menu), and without internet you can still play. The lamps of Puddle Pond light up one by one as the download goes, and the first start after an update plays a short cutscene. On Android, UPDATE NOW downloads the new APK inside the game and opens the installer (it installs over the old version and keeps your save), then tap Open. On Windows the game downloads the new exe, closes, puts it in place of the old one (no second copy) and starts it again; your save stays. QUIT leaves the game.
+**Updates:** players see a name like UPDATE 4.1 (change `GAME_VERSION` in `www/js/version.js` for every new update); behind it every build has its own hidden number. When the game starts it checks GitHub for a newer build; if there is one, an UPDATE REQUIRED screen comes up and there is no way past it: update or quit. It never cuts off a run (it waits for the results or the next menu), and without internet you can still play. The lamps of Puddle Pond light up one by one as the download goes, and the first start after an update plays a short cutscene. On Android, UPDATE NOW downloads the new APK inside the game and opens the installer (it installs over the old version and keeps your save), then tap Open. On Windows the game downloads the new exe, closes, puts it in place of the old one (no second copy) and starts it again; your save stays. QUIT leaves the game.
 
 Every push builds the apps (GitHub Actions → **Build game apps**) and publishes them on the **Releases** page:
 

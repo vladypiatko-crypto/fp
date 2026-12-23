@@ -297,7 +297,7 @@ function drawChecker(alpha = 1) {
 // ================================================================ online menu: host a lobby or join one with a code
 class OnlineScene {
   constructor(note = '') {
-    this.T = 0; this.ui = new UI(); this.note = note; this.busy = ''; this.joining = false; this.code = '';
+    this.T = 0; this.ui = new UI(); this.note = note; this.busy = ''; this.code = '';
     Music.play('calm');
   }
   onNet(m) {
@@ -313,9 +313,14 @@ class OnlineScene {
     this.busy = 'MAKING A LOBBY'; this.note = '';
     Net.host(Save.data.name, Save.data.loadout[0]).catch(e => { if (!e.message) return; this.busy = ''; this.note = e.message; sfx.uiBack(); }); // no message: cancelled
   }
+  askCode() {
+    if (this.busy) return;
+    this.note = '';
+    TypeBox.open({ title: 'ASK THEM FOR THEIR 4 LETTER CODE', value: this.code, max: 4, chars: CODE_CHARS, code: true, ok: 'JOIN',
+      done: v => { if (v.length < 4) return 'TYPE ALL 4 CODE LETTERS'; this.code = v; this.submitCode(); } });
+  }
   submitCode() {
     if (this.busy) return;
-    if (this.code.length < 4) { this.note = 'TYPE ALL 4 CODE LETTERS'; sfx.uiBack(); return; }
     const code = this.code;
     this.busy = fmt('LOOKING FOR LOBBY {0}', keep(code)); this.note = '';
     Net.join(code, Save.data.name, Save.data.loadout[0]).catch(e => { if (!e.message) return; this.busy = ''; this.note = e.message; sfx.uiBack(); }); // no message: cancelled
@@ -324,22 +329,13 @@ class OnlineScene {
     this.T += dt;
     const acts = Input.menu();
     if (this.busy) { if (acts.back) this.cancel(); else this.ui.update(dt, acts); return; }
-    if (this.joining) {
-      for (const ch of Input.typed) {
-        if (ch === '<') this.code = this.code.slice(0, -1);
-        else if (CODE_CHARS.includes(ch) && this.code.length < 4) this.code += ch;
-      }
-      if (acts.back) { this.joining = false; this.code = ''; sfx.uiBack(); return; }
-      this.ui.update(dt, acts);
-      return;
-    }
     if (acts.back) { sfx.uiBack(); this.leave(); return; }
     this.ui.update(dt, acts);
   }
   draw() {
     drawChecker();
     this.ui.begin();
-    if (this.joining) this.drawJoin(); else this.drawMenu();
+    this.drawMenu();
     if (this.busy) {
       ctx.fillStyle = 'rgba(15,10,26,0.75)'; ctx.fillRect(0, 0, W, H);
       const dots = '.'.repeat(1 + Math.floor(this.T * 3) % 3);
@@ -353,12 +349,12 @@ class OnlineScene {
     text('ONLINE', W / 2, 6, C.gold, 2, 1, 'outline');
     text('PLAY TOGETHER, EACH ON YOUR OWN PHONE OR PC', W / 2, 22, C.white, 1, 1);
     const nameW = Math.min(W - 20, 170);
-    drawButton(this.ui, 'name', Math.floor(W / 2 - nameW / 2), 34, nameW, 14, fmt('YOUR NAME: {0}  >', keep(Save.data.name)), { on: () => Scenes.push(new NameScene()) });
+    drawButton(this.ui, 'name', Math.floor(W / 2 - nameW / 2), 34, nameW, 14, fmt('YOUR NAME: {0}  >', keep(Save.data.name)), { on: editName });
     // the two big choices
     const bw = Math.min(150, Math.floor((W - 30) / 2)), bh = Math.min(64, H - 120), by = 56;
     const x0 = Math.floor(W / 2 - bw - 5), x1 = Math.floor(W / 2 + 5);
     [['host', 'HOST A GAME', 'GET A CODE FOR YOUR FRIENDS', () => this.hostGame()],
-      ['join', 'JOIN A FRIEND', 'TYPE THEIR 4 LETTER CODE', () => { this.joining = true; this.note = ''; }]].forEach(([id, label, sub, on], i) => {
+      ['join', 'JOIN A FRIEND', 'TYPE THEIR 4 LETTER CODE', () => this.askCode()]].forEach(([id, label, sub, on], i) => {
       const x = i ? x1 : x0, f = this.ui.isFocus(id), dn = this.ui.isDown(id), lift = dn ? 1 : f ? -1 : 0;
       panel(x, by + lift, bw, bh, f ? C.uiSel : i ? C.ui : '#3d2f63', f ? C.gold : OUT, C.uiL, !dn);
       for (let d = 0; d < (i ? 2 : 1); d++) {
@@ -372,27 +368,6 @@ class OnlineScene {
     text('NO SERVER NEEDED - DEVICES CONNECT DIRECTLY OVER THE INTERNET', W / 2, by + bh + 8, C.gray, 1, 1, null);
     drawButton(this.ui, 'back', 4, H - 17, 40, 13, 'BACK', { on: () => this.leave(), icon: ICON.back });
     if (this.note) text(this.note, W / 2, H - 30, C.red, 1, 1, 'outline');
-  }
-  drawJoin() {
-    text('JOIN A FRIEND', W / 2, 8, C.gold, 2, 1, 'outline');
-    text('ASK THEM FOR THEIR 4 LETTER CODE', W / 2, 24, C.white, 1, 1);
-    // the code, four slots
-    for (let i = 0; i < 4; i++) {
-      const x = Math.floor(W / 2 - 30 + i * 15), y = 36;
-      panel(x, y, 13, 15, C.ui, i === this.code.length ? C.gold : OUT, null, false);
-      if (this.code[i]) text(this.code[i], x + 7, y + 5, C.white, 1, 1, null);
-    }
-    // keypad: 8 x 4 letters and digits
-    const kw = 17, kh = 12, cols = 8, gx = Math.floor(W / 2 - (cols * (kw + 2)) / 2);
-    [...CODE_CHARS].forEach((ch, i) => {
-      const x = gx + (i % cols) * (kw + 2), y = 56 + Math.floor(i / cols) * (kh + 2);
-      drawButton(this.ui, 'k' + ch, x, y, kw, kh, ch, { on: () => { if (this.code.length < 4) this.code += ch; sfx.uiMove(); }, silent: true });
-    });
-    const yb = 56 + 4 * (kh + 2) + 4;
-    drawButton(this.ui, 'del', gx, yb, 40, 13, 'DEL', { on: () => { this.code = this.code.slice(0, -1); } });
-    drawButton(this.ui, 'go', W / 2 - 20, yb, 40, 13, 'JOIN', { on: () => this.submitCode(), def: true, col: '#3d2f63' });
-    drawButton(this.ui, 'cancel', gx + cols * (kw + 2) - 40, yb, 40, 13, 'CANCEL', { on: () => { this.joining = false; this.code = ''; } });
-    if (this.note) text(this.note, W / 2, yb + 18, C.red, 1, 1, 'outline');
   }
 }
 

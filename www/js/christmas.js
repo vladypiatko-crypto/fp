@@ -1,6 +1,6 @@
 'use strict';
-/* QUACK ATTACK! — the CHRISTMAS event. The admin switches it on and off (admin tab -> EVENTS), and everyone sees it
- * live: a snowy evening title screen with a big tree, snow falling in every level, robots in santa hats, the
+/* QUACK ATTACK! — the CHRISTMAS event. It runs by itself from December 1 to January 6, and the admin can
+ * stop it or start it at any time (admin tab -> EVENTS), live for everyone: snow, a tree and fairy lights on the title's hill, snow falling in every level, robots in santa hats, the
  * SNOWY VILLAGE event level with ROBO SANTA, and the PRESENT CHEST full of LIMITED items. */
 
 // ================================================================ the snowy village
@@ -37,9 +37,9 @@ BOSSES.robosanta = { name: 'ROBO SANTA', hp: 3000, spd: 27, dmg: 24, r: 15, sc: 
 
 const XMAS_LEVEL = { n: 'X', name: 'SNOWY VILLAGE', world: 'xmas', time: 120, diff: 5, boss: 'robosanta', reward: 'elfhat', rewardCat: 'hat', event: 'christmas',
   pool: { bolt: 8, goo: 3, boom: 3, drone: 3, tank: 1 },
-  intro: [['daisy', 'MERRY CHRISTMAS, DUCKS! ...WHY IS SANTA MADE OF METAL?'], ['honk', 'HONK HONK HONK! MY ROBO SANTA WILL TAKE EVERY PRESENT IN THE POND!'],
-    ['duck', 'NOBODY STEALS CHRISTMAS! QUACK!']],
-  outro: [] };
+  intro: [['daisy', 'THE VILLAGE LIT ITS WINDOWS TONIGHT, FOR THE FIRST TIME SINCE THE FACTORY CLOSED.'], ['honk', 'THEN SOMEONE ELSE SAW THEM TOO. I BUILT HIM TO CARRY GIFTS. HE ONLY REMEMBERS HOW TO TAKE.'],
+    ['duck', 'NOT TONIGHT. KEEP THE LIGHTS ON, DAISY.']],
+  outro: [['daisy', 'LISTEN. NO ENGINES. ONLY THE SNOW.'], ['honk', 'THERE IS A GIFT IN HIS SACK WITH MY NAME ON IT. I NEVER GAVE HIM THAT ORDER.'], ['duck', 'MERRY CHRISTMAS, HONK. COME INSIDE, IT IS WARM.']] };
 
 // ================================================================ LIMITED items (Christmas only)
 Object.assign(SKIN_PAL, {
@@ -91,6 +91,13 @@ ART.chest.present = {
 };
 
 // ================================================================ jingle music
+// "Silent Night" (Franz Xaver Gruber, 1818): 12 bars of 6/8, for the title screen
+SONGS.silent = {
+  bpm: 66, lead: 'triangle', drums: null, hold: 5, padVol: 0.016, bright: 700, arp: 1, steps: 144,
+  bass: [46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 41, 0, 0, 41, 0, 0, 46, 0, 0, 46, 0, 0, 39, 0, 0, 39, 0, 0, 46, 0, 0, 46, 0, 0, 39, 0, 0, 39, 0, 0, 46, 0, 0, 46, 0, 0, 41, 0, 0, 41, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 41, 0, 0, 46, 0, 0, 46, 0, 0],
+  mel: [77, 0, 0, 79, 77, 0, 74, 0, 0, 0, 0, 0, 77, 0, 0, 79, 77, 0, 74, 0, 0, 0, 0, 0, 84, 0, 0, 0, 84, 0, 81, 0, 0, 0, 0, 0, 82, 0, 0, 0, 82, 0, 77, 0, 0, 0, 0, 0, 79, 0, 0, 0, 79, 0, 82, 0, 0, 81, 79, 0, 77, 0, 0, 79, 77, 0, 74, 0, 0, 0, 0, 0, 79, 0, 0, 0, 79, 0, 82, 0, 0, 81, 79, 0, 77, 0, 0, 79, 77, 0, 74, 0, 0, 0, 0, 0, 84, 0, 0, 0, 84, 0, 87, 0, 0, 84, 81, 0, 82, 0, 0, 0, 0, 0, 86, 0, 0, 0, 0, 0, 82, 0, 0, 77, 74, 0, 77, 0, 0, 75, 72, 0, 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  pad: [[58, 62, 65, 70], [58, 62, 65, 70], [58, 62, 65, 70], [58, 62, 65, 70], [57, 60, 63, 65], [57, 60, 63, 65], [58, 62, 65, 70], [58, 62, 65, 70], [58, 63, 67, 70], [58, 63, 67, 70], [58, 62, 65, 70], [58, 62, 65, 70], [58, 63, 67, 70], [58, 63, 67, 70], [58, 62, 65, 70], [58, 62, 65, 70], [57, 60, 63, 65], [57, 60, 63, 65], [58, 62, 65, 70], [58, 62, 65, 70], [58, 62, 65, 70], [57, 60, 63, 65], [58, 62, 65, 70], [58, 62, 65, 70]],
+};
 SONGS.jingle = {
   bpm: 150, lead: 'square', drums: 'light',
   bass: [48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 48, 0, 55, 0, 53, 0, 60, 0, 48, 0, 55, 0, 43, 0, 50, 0, 43, 0, 47, 0],
@@ -106,24 +113,49 @@ function drawSnow(x0, y0, w, h, T, n = 40) {
     ctx.fillStyle = i % 3 ? '#ffffff' : '#dfe6fa'; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2);
   }
 }
-// the title screen at Christmas: evening sky, fairy lights, snow, a big tree with presents and a snowman
-function drawXmasTitle(gy, T) {
-  ctx.fillStyle = 'rgba(20,30,80,0.35)'; ctx.fillRect(0, 0, W, gy);
-  ctx.fillStyle = 'rgba(235,245,255,0.55)'; ctx.fillRect(0, gy, W, H - gy); // snow on the meadow
-  // fairy lights hanging across the top
-  const cols = ['#e8343b', '#ffd23f', '#51cf66', '#5ec8ff'];
-  for (let x = 0; x < W; x += 3) { const y = 3 + Math.sin(x / W * Math.PI * 4) * 3 + 3; ctx.fillStyle = '#2f4a2a'; ctx.fillRect(x, Math.round(y), 3, 1); }
-  for (let i = 0, x = 6; x < W; x += 14, i++) {
-    const y = Math.round(3 + Math.sin(x / W * Math.PI * 4) * 3 + 5), on = (Math.floor(T * 3) + i) % 3;
-    ctx.fillStyle = on ? cols[i % 4] : '#3d3a52'; ctx.fillRect(x, y, 2, 3);
-    if (on) pcirc(x + 1, y + 1, 3, 'rgba(255,255,200,0.12)');
-  }
-  drawSprX(DECO_ART.xmastree, W * 0.82, gy + 34, { sc: 3, ay: 1 });
-  if (Math.floor(T * 2) % 2) pcirc(W * 0.82, gy + 34 - 36, 4, 'rgba(255,230,120,0.35)');
-  drawSprX(DECO_ART.present, W * 0.75, gy + 36, { sc: 2, ay: 1 }); drawSprX(DECO_ART.presentB, W * 0.89, gy + 37, { sc: 2, ay: 1 }); drawSprX(DECO_ART.presentG, W * 0.84, gy + 40, { sc: 2, ay: 1 });
-  drawSprX(DECO_ART.snowman, W * 0.38, gy + 26, { sc: 2, ay: 1 });
-  drawSnow(0, 0, W, H, T, 60);
-}
+// the title screen at Christmas: the same night, the same hill and the same fire, but it has snowed, and somebody put up a tree.
+// Out there the big machine still walks. Tonight nobody looks.
+const FAIRY = ['#ff5a4a', '#ffd23f', '#5fe07a', '#6ab8ff'];
+const xmasSpots = () => { const f = campfire(), d = Math.min(W * 0.2, 96); return { tree: [f.x + d, H * 0.9], man: [f.x - d * 1.15, H * 0.885] }; };
+const hillY = x => H * 0.755 + Math.sin(x * 0.021 + 1) * 3 + Math.sin(x * 0.06) * 1.2; // the top of the hill (drawTitleNight)
+const XMAS_NIGHT = {
+  // into the slow layer: snow lying on the hill
+  paint() {
+    for (let x = 0; x < W; x += 2) {
+      const y = Math.round(hillY(x)), d = 2 + Math.round(hash1(x * 0.5) * 2 + Math.sin(x * 0.09) * 1.5 + 1.5);
+      ctx.fillStyle = '#dfe9fb'; ctx.fillRect(x, y - 1, 2, d); ctx.fillStyle = '#a9bbdc'; ctx.fillRect(x, y - 1 + d, 2, 2);
+    }
+    for (let i = 0; i < 26; i++) { const x = hash1(i + 300) * W, y = H * (0.8 + hash1(i + 340) * 0.19), w = 9 + hash1(i + 7) * 26; pellipse(x, y, w, 2 + w * 0.06, '#8fa3c8'); pellipse(x - 1, y - 1, w * 0.9, 1 + w * 0.05, '#dfe9fb'); }
+  },
+  // behind the ducks: the tree, its presents and a snowman, in the firelight
+  behind() {
+    const { tree: [tx, ty], man: [mx, my] } = xmasSpots();
+    shadow(tx, ty - 1, 17); drawSprX(DECO_ART.xmastree, tx, ty, { sc: 3, ay: 1 });
+    ctx.fillStyle = '#eef4ff'; for (const [x, y, w] of [[-3, -33, 6], [-6, -21, 7], [2, -14, 7], [-11, -10, 7]]) ctx.fillRect(Math.round(tx + x), Math.round(ty + y), w, 1); // snow on the branches
+    for (const [s, x, y] of [['present', -19, 1], ['presentB', 18, 2], ['presentG', -10, 4]]) drawSprX(DECO_ART[s], tx + x, ty + y, { sc: 2, ay: 1 });
+    shadow(mx, my, 9); drawSprX(DECO_ART.snowman, mx, my, { sc: 2, ay: 1 });
+  },
+  // after the dark: everything that shines by itself
+  lights(T) {
+    const { tree: [tx, ty] } = xmasSpots(), q = FX.level() > 1;
+    // a string of lights over the hill, from post to post
+    const posts = [W * 0.04, W * 0.28, W * 0.72, W * 0.96], top = x => hillY(x) - 24;
+    ctx.fillStyle = '#120c14'; for (const x of posts) ctx.fillRect(Math.round(x), Math.round(top(x)), 2, 27);
+    let n = 0;
+    for (let k = 0; k < posts.length - 1; k++) {
+      const a = posts[k], b = posts[k + 1], ya = top(a), yb = top(b), num = Math.round((b - a) / 11), sag = (b - a) * 0.09;
+      for (let i = 1; i < num; i++, n++) {
+        const u = i / num, x = Math.round(lerp(a, b, u)), y = Math.round(lerp(ya, yb, u) + Math.sin(u * Math.PI) * sag + Math.sin(T * 0.9 + u * 4) * 0.7), on = (Math.floor(T * 1.4) + n) % 4 !== 0, col = FAIRY[n % 4];
+        ctx.fillStyle = '#120c14'; ctx.fillRect(x - 5, y - 1, 11, 1);
+        ctx.fillStyle = on ? col : shade(col, -0.6); ctx.fillRect(x, y, 2, 2);
+        if (on && q) glow(x + 1, y + 1, 8, col, 0.42);
+      }
+    }
+    // the tree: a star and little lamps going on and off
+    glow(tx, ty - 36, 13 + Math.sin(T * 2.2) * 2, '#ffe28a', 0.75); ctx.fillStyle = '#fff6cf'; ctx.fillRect(Math.round(tx) - 1, Math.round(ty) - 38, 3, 5); ctx.fillRect(Math.round(tx) - 2, Math.round(ty) - 37, 5, 2);
+    [[-4, -27], [4, -22], [-7, -16], [1, -17], [8, -11], [-3, -9], [-11, -7], [5, -6], [12, -7]].forEach(([x, y], i) => { if ((Math.floor(T * 2) + i * 3) % 5 < 2) return; const col = FAIRY[i % 4]; ctx.fillStyle = col; ctx.fillRect(Math.round(tx + x), Math.round(ty + y), 2, 2); if (q) glow(tx + x + 1, ty + y + 1, 7, col, 0.5); });
+  },
+};
 // levels at Christmas: gentle snowfall
 function drawXmasView(v, T) {
   ctx.save(); ctx.beginPath(); ctx.rect(v.x, v.y, v.w, v.h); ctx.clip();
@@ -131,7 +163,7 @@ function drawXmasView(v, T) {
   ctx.restore();
 }
 
-EVENTS.christmas = { name: 'CHRISTMAS', col: '#e8343b', kind: 'holiday', level: XMAS_LEVEL, song: 'jingle', title: drawXmasTitle, view: drawXmasView, hat: DECO_ART.santaS,
+EVENTS.christmas = { name: 'CHRISTMAS', col: '#e8343b', kind: 'holiday', level: XMAS_LEVEL, song: 'jingle', titleSong: 'silent', night: XMAS_NIGHT, dates: { from: [12, 1], to: [1, 6] }, view: drawXmasView, hat: DECO_ART.santaS,
   icon: DECO_ART.xmastree, chest: 'present', boss: 'ROBO SANTA', bg: '#3b1418', btn: '#7a1f24', tcol: '#ffffff' };
 
 // ================================================================ translations
@@ -140,7 +172,10 @@ addPhrases([
   ['PRESENT CHEST', 'GESCHENKTRUHE', 'СУНДУК-ПОДАРОК'], ['GINGERBREAD', 'LEBKUCHEN', 'ПРЯНИК'], ['ELF', 'ELF', 'ЭЛЬФ'], ['ELF HAT', 'ELFENMÜTZE', 'ШАПКА ЭЛЬФА'], ['TREE HAT', 'BAUM-HUT', 'ШАПКА-ЁЛКА'],
   ['SNOWFLAKES', 'SCHNEEFLOCKEN', 'СНЕЖИНКИ'], ['TINSEL', 'LAMETTA', 'МИШУРА'], ['CANDY CANE', 'ZUCKERSTANGE', 'ЛЕДЕНЦОВАЯ ТРОСТЬ'], ['A BIG STRIPY SWING', 'EIN GROSSER GESTREIFTER SCHLAG', 'БОЛЬШОЙ ПОЛОСАТЫЙ УДАР'],
   ['SNOWBALL BLASTER', 'SCHNEEBALL-BLASTER', 'СНЕЖКОМЁТ'], ['SNOWBALLS SLOW ROBOTS DOWN', 'SCHNEEBÄLLE BREMSEN ROBOTER', 'СНЕЖКИ ЗАМЕДЛЯЮТ РОБОТОВ'],
-  ['MERRY CHRISTMAS, DUCKS! ...WHY IS SANTA MADE OF METAL?', 'FROHE WEIHNACHTEN, ENTEN! ...WARUM IST DER WEIHNACHTSMANN AUS METALL?', 'С РОЖДЕСТВОМ, УТКИ! ...ПОЧЕМУ САНТА ИЗ МЕТАЛЛА?'],
-  ['HONK HONK HONK! MY ROBO SANTA WILL TAKE EVERY PRESENT IN THE POND!', 'HONK HONK HONK! MEIN ROBO-WEIHNACHTSMANN HOLT SICH JEDES GESCHENK IM TEICH!', 'ГА-ГА-ГА! МОЙ РОБО-САНТА ЗАБЕРЁТ ВСЕ ПОДАРКИ В ПРУДУ!'],
-  ['NOBODY STEALS CHRISTMAS! QUACK!', 'NIEMAND KLAUT WEIHNACHTEN! QUAK!', 'НИКТО НЕ УКРАДЁТ РОЖДЕСТВО! КРЯ!'],
+  ['THE VILLAGE LIT ITS WINDOWS TONIGHT, FOR THE FIRST TIME SINCE THE FACTORY CLOSED.', 'DAS DORF HAT HEUTE NACHT LICHT GEMACHT, ZUM ERSTEN MAL, SEIT DIE FABRIK STILLSTEHT.', 'СЕГОДНЯ В ДЕРЕВНЕ ЗАЖГЛИ ОКНА. ВПЕРВЫЕ С ТЕХ ПОР, КАК ВСТАЛА ФАБРИКА.'],
+  ['THEN SOMEONE ELSE SAW THEM TOO. I BUILT HIM TO CARRY GIFTS. HE ONLY REMEMBERS HOW TO TAKE.', 'DANN HAT ES NOCH JEMAND GESEHEN. ICH BAUTE IHN, UM GESCHENKE ZU BRINGEN. ER WEISS NUR NOCH, WIE MAN NIMMT.', 'НО ИХ УВИДЕЛ КОЕ-КТО ЕЩЁ. Я СОЗДАЛ ЕГО НОСИТЬ ПОДАРКИ. ОН ПОМНИТ ТОЛЬКО, КАК ОТНИМАТЬ.'],
+  ['NOT TONIGHT. KEEP THE LIGHTS ON, DAISY.', 'NICHT HEUTE NACHT. LASS DAS LICHT AN, DAISY.', 'НЕ СЕГОДНЯ. НЕ ГАСИ СВЕТ, ДЕЙЗИ.'],
+  ['LISTEN. NO ENGINES. ONLY THE SNOW.', 'HÖR MAL. KEINE MOTOREN. NUR DER SCHNEE.', 'СЛЫШИШЬ? НИ ОДНОГО МОТОРА. ТОЛЬКО СНЕГ.'],
+  ['THERE IS A GIFT IN HIS SACK WITH MY NAME ON IT. I NEVER GAVE HIM THAT ORDER.', 'IN SEINEM SACK LIEGT EIN GESCHENK MIT MEINEM NAMEN. DAS HABE ICH IHM NIE BEFOHLEN.', 'В ЕГО МЕШКЕ ПОДАРОК С МОИМ ИМЕНЕМ. Я ЕМУ ТАКОГО НЕ ПРИКАЗЫВАЛ.'],
+  ['MERRY CHRISTMAS, HONK. COME INSIDE, IT IS WARM.', 'FROHE WEIHNACHTEN, HONK. KOMM REIN, HIER IST ES WARM.', 'С РОЖДЕСТВОМ, ХОНК. ЗАХОДИ, ЗДЕСЬ ТЕПЛО.'],
 ]);

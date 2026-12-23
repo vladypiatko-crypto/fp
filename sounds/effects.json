@@ -1,0 +1,451 @@
+{
+ "effects": {
+  "quack": [
+   {
+    "file": "fs/quack__515408.ogg",
+    "dur": 0.42
+   },
+   {
+    "file": "fs/quack__607226.ogg",
+    "dur": 0.42
+   },
+   {
+    "file": "fs/quack__242664.ogg",
+    "dur": 0.5
+   }
+  ],
+  "honk": [
+   {
+    "file": "fs/honk__510945.ogg",
+    "dur": 0.9
+   },
+   {
+    "file": "fs/honk__879227.ogg",
+    "dur": 0.9
+   }
+  ],
+  "thunder": [
+   {
+    "file": "fs/thunder__534023.ogg",
+    "dur": 4.2,
+    "low": 30
+   },
+   {
+    "file": "fs/thunder__477839.ogg",
+    "dur": 4.2,
+    "low": 30
+   }
+  ],
+  "bigboom": [
+   {
+    "file": "fs/bigboom__539968.ogg",
+    "dur": 2.4,
+    "low": 28
+   },
+   {
+    "file": "fs/bigboom__587886.ogg",
+    "dur": 2.2,
+    "low": 28
+   }
+  ],
+  "boom": [
+   {
+    "file": "packs/25-CC0-bang-sfx/cannon_03.ogg",
+    "dur": 0.7
+   },
+   {
+    "file": "packs/25-CC0-bang-sfx/bang_07.ogg",
+    "dur": 0.7
+   },
+   {
+    "file": "packs/25-CC0-bang-sfx/bang_01.ogg",
+    "dur": 0.8
+   }
+  ],
+  "slam": [
+   {
+    "file": "fs/slam__559529.ogg",
+    "dur": 2.0,
+    "low": 28
+   }
+  ],
+  "roar": [
+   {
+    "file": "fs/roar__435149.ogg",
+    "dur": 2.0
+   },
+   {
+    "file": "fs/roar__354182.ogg",
+    "dur": 2.0
+   }
+  ],
+  "metalroar": [
+   {
+    "file": "fs/metalroar__339184.ogg",
+    "dur": 1.1,
+    "at": 1.71
+   },
+   {
+    "file": "fs/metalroar__119468.ogg",
+    "dur": 2.2
+   }
+  ],
+  "hit": [
+   {
+    "file": "packs/100-CC0-SFX_0/hit_03.ogg",
+    "dur": 0.14
+   },
+   {
+    "file": "packs/100-CC0-SFX_0/metal_01.ogg",
+    "dur": 0.14
+   }
+  ],
+  "clank": [
+   {
+    "file": "packs/100-CC0-wood-metal-SFX/metal_hit_04.ogg",
+    "dur": 0.22
+   },
+   {
+    "file": "packs/100-CC0-wood-metal-SFX/metal_open_01.ogg",
+    "dur": 0.35
+   }
+  ],
+  "squish": [
+   {
+    "file": "packs/water-splash-slime-sfx/slime_06.ogg",
+    "dur": 0.35
+   },
+   {
+    "file": "packs/water-splash-slime-sfx/slime_03.ogg",
+    "dur": 0.4
+   },
+   {
+    "file": "packs/water-splash-slime-sfx/slime_08.ogg",
+    "dur": 0.35
+   }
+  ],
+  "coin": [
+   {
+    "file": "fs/glass__562196.ogg",
+    "dur": 0.45,
+    "low": 300
+   }
+  ],
+  "hurt": [
+   {
+    "file": "fs/slam__348245.ogg",
+    "dur": 0.35
+   },
+   {
+    "file": "packs/sfx_breaking_and_falling/bfh1_wood_hit_03.ogg",
+    "dur": 0.3
+   }
+  ],
+  "pistol": [
+   {
+    "file": "packs/25-CC0-bang-sfx/shot_01.ogg",
+    "dur": 0.2
+   },
+   {
+    "file": "packs/sfx_breaking_and_falling/bfh1_hit_06.ogg",
+    "dur": 0.2
+   }
+  ],
+  "shotgun": [
+   {
+    "file": "fs/shotgun__427595.ogg",
+    "dur": 0.7
+   }
+  ],
+  "sniper": [
+   {
+    "file": "fs/shotgun__473846.ogg",
+    "dur": 1.1
+   }
+  ],
+  "cannon": [
+   {
+    "file": "fs/cannon__186950.ogg",
+    "dur": 0.4
+   }
+  ],
+  "minigun": [
+   {
+    "file": "fs/shotgun__163455.ogg",
+    "dur": 0.14
+   }
+  ],
+  "laser": [
+   {
+    "file": "fs/laser__512469.ogg",
+    "dur": 0.35
+   }
+  ],
+  "laser2": [
+   {
+    "file": "packs/sci-fi_sounds/Audio_laserSmall_000.ogg",
+    "dur": 0.24
+   }
+  ],
+  "lance": [
+   {
+    "file": "fs/laser__240944.ogg",
+    "dur": 0.75
+   }
+  ],
+  "zap": [
+   {
+    "file": "fs/zap__861643.ogg",
+    "dur": 0.4,
+    "at": 0.01
+   },
+   {
+    "file": "fs/bees__265247.ogg",
+    "dur": 0.4,
+    "at": 0.23
+   }
+  ],
+  "rocket": [
+   {
+    "file": "fs/rocket__840511.ogg",
+    "dur": 1.1,
+    "out": 0.7
+   }
+  ],
+  "flame": [
+   {
+    "file": "fs/flame__260554.ogg",
+    "dur": 0.7,
+    "out": 0.45,
+    "in": 0.03
+   }
+  ],
+  "ice": [
+   {
+    "file": "packs/sfx_breaking_and_falling/bfh1_glass_hit_01.ogg",
+    "dur": 0.28
+   },
+   {
+    "file": "packs/sfx_breaking_and_falling/bfh1_glass_breaking_04.ogg",
+    "dur": 0.4
+   }
+  ],
+  "swish": [
+   {
+    "file": "fs/whoosh__389590.ogg",
+    "dur": 0.35
+   },
+   {
+    "file": "fs/sword__268226.ogg",
+    "dur": 0.4
+   }
+  ],
+  "whoosh": [
+   {
+    "file": "fs/whoosh__743010.ogg",
+    "dur": 0.9
+   },
+   {
+    "file": "fs/whoosh__719637.ogg",
+    "dur": 0.9
+   },
+   {
+    "file": "fs/whoosh__60004.ogg",
+    "dur": 0.38
+   }
+  ],
+  "sword": [
+   {
+    "file": "fs/sword__547038.ogg",
+    "dur": 0.6
+   }
+  ],
+  "warp": [
+   {
+    "file": "fs/whoosh__877976.ogg",
+    "dur": 0.4
+   }
+  ],
+  "charge": [
+   {
+    "file": "fs/riser__555060.ogg",
+    "dur": 1.4
+   }
+  ],
+  "saw": [
+   {
+    "file": "fs/saw__267636.ogg",
+    "dur": 0.35,
+    "at": 0.15,
+    "in": 0.02
+   }
+  ],
+  "bees": [
+   {
+    "file": "fs/bees__421726.ogg",
+    "dur": 0.7,
+    "at": 1.5,
+    "out": 0.4,
+    "in": 0.08
+   }
+  ],
+  "latch": [
+   {
+    "file": "packs/UI_SFX_Set/switch29.wav",
+    "dur": 0.14
+   }
+  ],
+  "throw": [
+   {
+    "file": "fs/sword__268225.ogg",
+    "dur": 0.35
+   }
+  ],
+  "bubble": [
+   {
+    "file": "fs/bubble__447910.ogg",
+    "dur": 0.12
+   }
+  ],
+  "splash": [
+   {
+    "file": "fs/splash__398039.ogg",
+    "dur": 0.7
+   },
+   {
+    "file": "packs/water-splash-slime-sfx/splash_05.ogg",
+    "dur": 0.7
+   }
+  ],
+  "firework": [
+   {
+    "file": "packs/25-CC0-bang-sfx/fw_05.ogg",
+    "dur": 0.9
+   },
+   {
+    "file": "packs/25-CC0-bang-sfx/fw_01.ogg",
+    "dur": 0.9
+   }
+  ],
+  "heart": [
+   {
+    "file": "fs/heart__22417.ogg",
+    "dur": 0.8,
+    "low": 25
+   }
+  ],
+  "hornblast": [
+   {
+    "file": "fs/hornblast__720204.ogg",
+    "dur": 2.6
+   }
+  ],
+  "chest": [
+   {
+    "file": "fs/chestopen__573654.ogg",
+    "dur": 1.2
+   }
+  ],
+  "rattle": [
+   {
+    "file": "packs/100-CC0-wood-metal-SFX/wood_falling_05.ogg",
+    "dur": 0.4
+   }
+  ],
+  "tick": [
+   {
+    "file": "packs/UI_SFX_Set/switch24.wav",
+    "dur": 0.09
+   }
+  ],
+  "click": [
+   {
+    "file": "packs/UI_SFX_Set/switch32.wav",
+    "dur": 0.12
+   }
+  ],
+  "back": [
+   {
+    "file": "packs/UI_SFX_Set/switch21.wav",
+    "dur": 0.13
+   }
+  ],
+  "step": [
+   {
+    "file": "packs/RPGsounds_Kenney/OGG_footstep04.ogg",
+    "dur": 0.28
+   },
+   {
+    "file": "packs/RPGsounds_Kenney/OGG_footstep06.ogg",
+    "dur": 0.22
+   }
+  ],
+  "crash": [
+   {
+    "file": "packs/100-CC0-wood-metal-SFX/misc_01.ogg",
+    "dur": 0.85
+   },
+   {
+    "file": "packs/sfx_breaking_and_falling/bfh1_metal_falling_01.ogg",
+    "dur": 0.8
+   }
+  ]
+ },
+ "loops": {
+  "fire": {
+   "file": "fs/campfire__434026.ogg",
+   "dur": 8,
+   "at": 2
+  },
+  "wind": {
+   "file": "fs/wind__875997.ogg",
+   "dur": 9,
+   "at": 8
+  },
+  "rain": {
+   "file": "fs/rain__167034.ogg",
+   "dur": 7,
+   "at": 4
+  },
+  "sea": {
+   "file": "fs/sea__388408.ogg",
+   "dur": 9,
+   "at": 3
+  },
+  "cave": {
+   "file": "fs/cave__392668.ogg",
+   "dur": 9,
+   "at": 4
+  },
+  "under": {
+   "file": "fs/underwater__567347.ogg",
+   "dur": 8,
+   "at": 6
+  },
+  "lava": {
+   "file": "packs/water-splash-slime-sfx/loop_bubbles_02.ogg",
+   "dur": 5.8,
+   "at": 0.05
+  },
+  "jungle": {
+   "file": "fs/jungle__653743.ogg",
+   "dur": 9,
+   "at": 10
+  },
+  "machine": {
+   "file": "fs/machine__629673.ogg",
+   "dur": 6,
+   "at": 4.5
+  },
+  "night": {
+   "file": "fs/crickets__85574.ogg",
+   "dur": 9,
+   "at": 20
+  },
+  "city": {
+   "file": "fs/city__494367.ogg",
+   "dur": 9,
+   "at": 5
+  }
+ }
+}

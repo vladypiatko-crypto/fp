@@ -157,7 +157,7 @@ const OPENING_SHOTS = [
 ];
 const OPENING_END = 33;
 // sounds and music, by the clock
-const wind = (d, v = 0.05) => { noise(d, v, 420, 0, null, 'bandpass'); noise(d * 0.8, v * 0.5, 900, atime(d * 0.2), null, 'bandpass'); };
+const wind = (d, v = 0.05) => { if (REAL.wind && REAL.wind(d, v)) return; noise(d, v, 420, 0, null, 'bandpass'); noise(d * 0.8, v * 0.5, 900, atime(d * 0.2), null, 'bandpass'); };
 const OPENING_CUES = [
   [0.05, () => { Music.play(null); AU.noise && wind(4, 0.09); }], [0.9, () => sfx.bell(69)], [1.9, () => sfx.bell(76)], [3.4, () => wind(4, 0.08)],
   [5, () => { Music.play('dread'); wind(5, 0.12); }], [8, () => wind(4, 0.1)],
@@ -234,6 +234,14 @@ function logoWord(word, s, cols) {
   return { img: out, white: fill(mk(small, 0, 0), '#ffffff') };
 }
 const campfire = () => ({ x: Math.round(W * 0.5), y: Math.round(H * 0.9) });
+// The night moves slowly, so it's painted onto a layer 12 times a second (half as often on slow phones) and stamped in between.
+// extra: something to paint into it as well (the snow at Christmas)
+let nightT = -9, nightC = null;
+function titleNight(T, extra) {
+  const gap = FX.level() > 1 ? 1 / 12 : 1 / 6;
+  if (!nightC || nightC.width !== W || nightC.height !== H || Math.abs(T - nightT) >= gap || T < 0.1) { nightC = layer('night'); nightT = T; withCtx(nightC.g, () => { drawTitleNight(T); if (extra) extra(T); }); }
+  ctx.drawImage(nightC, 0, 0);
+}
 function drawTitleNight(T) {
   ditherSky(['#05060f', '#0e1430', '#2a2350', '#6a3350', '#d8643a'], H * 0.72);
   starfield(T, 80, H * 0.45, 0.9, 0.6);
@@ -258,13 +266,19 @@ function drawTitleNight(T) {
   ctx.fillStyle = '#3a2418'; ctx.fillRect(f.x - 9, f.y - 1, 18, 3); ctx.fillRect(f.x - 6, f.y - 3, 13, 2); for (let i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? '#5a5464' : '#46404f'; ctx.fillRect(f.x - 12 + i * 4, f.y + 2, 3, 2); }
 }
 // night over the hill, except round the fire
-function lightTitleNight(T, ducks) {
-  const f = campfire(), L = layer('titleL'), g = L.g, fl = 1 + Math.sin(T * 11) * 0.03 + Math.sin(T * 7.3) * 0.03;
-  const gr = g.createLinearGradient(0, H * 0.66, 0, H); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, '#6a6a8c'); gr.addColorStop(1, '#4a4a70');
-  g.globalCompositeOperation = 'source-over'; g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
-  const r = Math.min(W * 0.42, 190) * fl; g.globalAlpha = 0.95; g.drawImage(lightSprite('#ffb060'), f.x - r, f.y - r * 0.55, r * 2, r * 1.1); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(L, 0, 0); ctx.restore();
+let nightL = null, nightLT = -9;
+function lightTitleNight(T, snow = 0.35) {
+  const f = campfire(), fl = 1 + Math.sin(T * 11) * 0.03 + Math.sin(T * 7.3) * 0.03;
+  if (!nightL || nightL.width !== Math.ceil(W / 2) || nightL.height !== Math.ceil(H / 2) || Math.abs(T - nightLT) >= 1 / 15) { nightL = nightLight(f, fl); nightLT = T; } // the glow flickers 15 times a second
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(nightL, 0, 0, nightL.width * 2, nightL.height * 2); ctx.restore();
   flames(f.x, f.y, 14, 17 * fl, T);
-  weather('embers', 0, 0, W, H, T, 0, 0, 1); weather('snow', 0, 0, W, H, T * 0.7, 0, 0, 0.35);
+  weather('embers', 0, 0, W, H, T, 0, 0, 1); weather('snow', 0, 0, W, H, T * 0.7, 0, 0, snow);
   vignette(0, 0, W, H, 0.5);
+}
+function nightLight(f, fl) { // half size, like the light in the levels
+  const w = Math.ceil(W / 2), h = Math.ceil(H / 2), L = layer('titleL', w, h), g = L.g;
+  const gr = g.createLinearGradient(0, h * 0.66, 0, h); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, '#6a6a8c'); gr.addColorStop(1, '#4a4a70');
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+  const r = Math.min(W * 0.42, 190) * fl / 2; g.globalAlpha = 0.95; g.drawImage(lightSprite('#ffb060'), f.x / 2 - r, f.y / 2 - r * 0.55, r * 2, r * 1.1); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  return L;
 }

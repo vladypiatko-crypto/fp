@@ -38,10 +38,11 @@ function mulberry32(seed) {
 
 // ================================================================ canvas (rendered at ~216px tall, scaled up crisp)
 const cvs = document.getElementById('game');
-let ctx = cvs.getContext('2d'); // swapped for a moment to draw onto a layer (withCtx in cine.js)
+let ctx = cvs.getContext('2d', { alpha: false }); // swapped for a moment to draw onto a layer (withCtx in cine.js)
 let W = 384, H = 216, SCALE = 1, DPR = 1;
 const onResize = [];
 function resize() {
+  if (typeof TypeBox !== 'undefined' && TypeBox.on) return; // the phone's keyboard is up: it closes with a resize of its own
   DPR = window.devicePixelRatio || 1;
   const sw = window.innerWidth, sh = window.innerHeight;
   SCALE = Math.max(1, Math.round(Math.min(sw, sh) * DPR / 216));
@@ -57,7 +58,7 @@ function resize() {
 // ================================================================ palette
 const OUT = '#1b1325';
 const C = {
-  ink: OUT, white: '#fff8e7', cream: '#fff3dc', gray: '#8b8aa0', grayD: '#5a5872',
+  ink: OUT, white: '#fff8e7', cream: '#fff3dc', gray: '#b9b7cc', grayD: '#8f8da8',
   red: '#e8343b', redL: '#ff6b6b', orange: '#ff8c1a', gold: '#ffd23f', goldL: '#fff3b0',
   green: '#51cf66', greenD: '#2f9e44', blue: '#5ec8ff', blueD: '#2f7fe0', pink: '#ff6fae', purple: '#9d5cff',
   ui: '#2a2140', uiL: '#40325f', uiD: '#1f1830', uiSel: '#4b3a72',
@@ -74,46 +75,36 @@ const RARITY = {
 // rarity colour; ADMIN items cycle through the rainbow
 function rarityCol(r, t = performance.now() / 1000) { const R0 = RARITY[r] || RARITY.common; return R0.rainbow ? RAINBOW[Math.floor(t * 8) % RAINBOW.length] : R0.col; }
 
-// ================================================================ bitmap font (5px tall, variable width)
+// ================================================================ bitmap font (6px tall, variable width)
+// Rows from top to bottom. Six rows is a letter; five sit on the line; seven have an accent and a gap on top (German, Russian).
+// The same letters become the font of the typing box: scripts/build-font.py
 const FONT = {
-  A: ['010', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], C: ['011', '100', '100', '100', '011'],
-  D: ['110', '101', '101', '101', '110'], E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'],
-  G: ['011', '100', '101', '101', '011'], H: ['101', '101', '111', '101', '101'], I: ['111', '010', '010', '010', '111'],
-  J: ['001', '001', '001', '101', '010'], K: ['101', '101', '110', '101', '101'], L: ['100', '100', '100', '100', '111'],
-  M: ['10001', '11011', '10101', '10001', '10001'], N: ['1001', '1101', '1011', '1001', '1001'],
-  O: ['010', '101', '101', '101', '010'], P: ['110', '101', '110', '100', '100'], Q: ['010', '101', '101', '110', '011'],
-  R: ['110', '101', '110', '101', '101'], S: ['011', '100', '010', '001', '110'], T: ['111', '010', '010', '010', '010'],
-  U: ['101', '101', '101', '101', '111'], V: ['101', '101', '101', '101', '010'], W: ['10001', '10001', '10101', '11011', '10001'],
-  X: ['101', '101', '010', '101', '101'], Y: ['101', '101', '010', '010', '010'], Z: ['111', '001', '010', '100', '111'],
-  0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['110', '001', '010', '100', '111'],
-  3: ['110', '001', '010', '001', '110'], 4: ['101', '101', '111', '001', '001'], 5: ['111', '100', '110', '001', '110'],
-  6: ['011', '100', '111', '101', '111'], 7: ['111', '001', '010', '010', '010'], 8: ['111', '101', '111', '101', '111'],
-  9: ['111', '101', '111', '001', '110'],
-  '!': ['1', '1', '1', '0', '1'], '.': ['0', '0', '0', '0', '1'], ':': ['0', '1', '0', '1', '0'], ',': ['00', '00', '00', '01', '10'],
-  '-': ['000', '000', '111', '000', '000'], '+': ['000', '010', '111', '010', '000'], '/': ['001', '001', '010', '100', '100'],
-  '%': ['101', '001', '010', '100', '101'], '?': ['110', '001', '010', '000', '010'], "'": ['1', '1', '0', '0', '0'],
-  '(': ['01', '10', '10', '10', '01'], ')': ['10', '01', '01', '01', '10'], '>': ['100', '010', '001', '010', '100'],
-  '<': ['001', '010', '100', '010', '001'], ' ': ['00', '00', '00', '00', '00'], '*': ['000', '101', '010', '101', '000'],
-  '&': ['010', '101', '010', '101', '011'], '"': ['101', '101', '000', '000', '000'], '=': ['000', '111', '000', '111', '000'],
-  '#': ['01010', '11111', '11111', '01110', '00100'], // heart
-  '@': ['00100', '01110', '11111', '01110', '01010'], // star
-  '$': ['01110', '11011', '10101', '11011', '01110'], // coin
-  '^': ['010', '111', '000', '000', '000'],
+  A: '010 101 101 111 101 101', B: '110 101 110 101 101 110', C: '011 100 100 100 100 011', D: '1110 1001 1001 1001 1001 1110', E: '111 100 110 100 100 111',
+  F: '111 100 110 100 100 100', G: '0111 1000 1011 1001 1001 0111', H: '101 101 111 101 101 101', I: '111 010 010 010 010 111', J: '001 001 001 001 101 010',
+  K: '1001 1010 1100 1010 1001 1001', L: '100 100 100 100 100 111', M: '10001 11011 10101 10101 10001 10001', N: '1001 1101 1101 1011 1011 1001', O: '0110 1001 1001 1001 1001 0110',
+  P: '110 101 101 110 100 100', Q: '0110 1001 1001 1001 1010 0101', R: '110 101 101 110 101 101', S: '011 100 110 011 001 110', T: '111 010 010 010 010 010',
+  U: '101 101 101 101 101 111', V: '101 101 101 101 101 010', W: '10001 10001 10101 10101 11011 10001', X: '101 101 010 010 101 101', Y: '101 101 101 010 010 010',
+  Z: '111 001 010 010 100 111', 0: '111 101 101 101 101 111', 1: '010 110 010 010 010 111', 2: '110 001 001 010 100 111', 3: '110 001 010 001 001 110',
+  4: '101 101 101 111 001 001', 5: '111 100 110 001 001 110', 6: '011 100 111 101 101 111', 7: '111 001 001 010 010 010', 8: '111 101 111 101 101 111',
+  9: '111 101 101 111 001 110', '!': '1 1 1 1 0 1', '?': '110 001 001 010 000 010', "'": '1 1 0 0 0 0', '"': '101 101 000 000 000 000',
+  '/': '001 001 010 010 100 100', '(': '01 10 10 10 10 01', ')': '10 01 01 01 01 10', '%': '101 001 010 010 100 101', '&': '010 101 010 101 101 011',
+  '_': '000 000 000 000 000 111',
+  '.': '0 0 0 0 1', ':': '0 1 0 1 0', ',': '00 00 00 01 10', '-': '000 000 111 000 000', '+': '000 010 111 010 000',
+  '>': '100 010 001 010 100', '<': '001 010 100 010 001', ' ': '00 00 00 00 00', '*': '000 101 010 101 000', '=': '000 111 000 111 000',
+  '^': '010 111 000 000 000',
+  '#': '01010 11111 11111 01110 00100', // heart
+  '@': '00100 01110 11111 01110 01010', // star
+  '$': '01110 11011 10101 11011 01110', // coin
+  'Б': '111 100 110 101 101 110', 'Г': '111 100 100 100 100 100', 'Д': '0110 1010 1010 1010 1111 1001', 'Ж': '10101 10101 01110 10101 10101 10101', 'И': '1001 1001 1011 1101 1001 1001',
+  'Л': '011 101 101 101 101 101', 'П': '111 101 101 101 101 101', 'У': '101 101 101 011 001 110', 'Ф': '00100 01110 10101 10101 01110 00100', 'Ц': '1010 1010 1010 1010 1111 0001',
+  'Ш': '10101 10101 10101 10101 10101 11111', 'Щ': '101010 101010 101010 101010 111111 000001', 'Ъ': '1100 0100 0110 0101 0101 0110', 'Ы': '10001 10001 11001 10101 10101 11001', 'Ь': '100 100 110 101 101 110',
+  'Э': '110 001 011 001 001 110', 'Ю': '10010 10101 11101 10101 10101 10010', 'Я': '011 101 101 011 101 101', 'Ä': '101 000 010 101 111 101 101', 'Ö': '1001 0000 0110 1001 1001 1001 0110',
+  'Ü': '101 000 101 101 101 101 111', 'Ё': '101 000 111 100 110 100 111', 'Й': '0110 0000 1001 1011 1101 1001 1001',
 };
-// German and Russian letters. A 6-row glyph has its accent (dots, breve) in the first row, drawn just above the letter.
+for (const ch in FONT) FONT[ch] = FONT[ch].split(' ');
 const SAME = { 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'З': '3', 'Ч': '4' };
 for (const ch in SAME) FONT[ch] = FONT[SAME[ch]];
-Object.assign(FONT, {
-  'Ä': ['101', ...FONT.A], 'Ö': ['101', ...FONT.O], 'Ü': ['101', ...FONT.U], 'Ё': ['101', ...FONT.E],
-  'Б': ['111', '100', '110', '101', '110'], 'Г': ['111', '100', '100', '100', '100'], 'Д': ['0110', '1010', '1010', '1111', '1001'],
-  'Ж': ['10101', '10101', '01110', '10101', '10101'], 'И': ['1001', '1011', '1101', '1001', '1001'],
-  'Й': ['0110', '1001', '1011', '1101', '1001', '1001'], 'Л': ['011', '101', '101', '101', '101'], 'П': ['111', '101', '101', '101', '101'],
-  'У': ['101', '101', '011', '001', '110'], 'Ф': ['01110', '10101', '10101', '01110', '00100'], 'Ц': ['1010', '1010', '1010', '1111', '0001'],
-  'Ш': ['10101', '10101', '10101', '10101', '11111'], 'Щ': ['101010', '101010', '101010', '111111', '000001'],
-  'Ъ': ['1100', '0100', '0110', '0101', '0110'], 'Ы': ['10001', '10001', '11001', '10101', '11001'], 'Ь': ['100', '100', '110', '101', '110'],
-  'Э': ['110', '001', '011', '001', '110'], 'Ю': ['10010', '10101', '11101', '10101', '10010'], 'Я': ['011', '101', '011', '101', '101'],
-});
-// atlas rows: 0 = accents, 1 = gap, 2..6 = the letter
+// atlas rows: 0 = accents, 1..6 = the letter (text() is told where row 2 goes)
 const GLYPH = {};
 let fontAtlasW = 0;
 for (const ch in FONT) { GLYPH[ch] = { x: fontAtlasW, w: FONT[ch][0].length }; fontAtlasW += FONT[ch][0].length + 1; }
@@ -121,7 +112,7 @@ const fontBase = mkCanvas(fontAtlasW, 7);
 {
   const g = fontBase.getContext('2d'); g.fillStyle = '#fff';
   for (const ch in FONT) {
-    const rows = FONT[ch], top = rows.length === 6 ? 0 : 2;
+    const rows = FONT[ch], top = 7 - rows.length;
     rows.forEach((row, i) => { for (let x = 0; x < row.length; x++) if (row[x] === '1') g.fillRect(GLYPH[ch].x + x, top + i, 1, 1); });
   }
 }
@@ -158,12 +149,19 @@ function text(s, x, y, col = C.white, sc = 1, align = 0, style = 'shadow', shado
   const w = textW(RAW + s, sc);
   if (align === 1) x -= w / 2; else if (align === 2) x -= w;
   x = Math.round(x); y = Math.round(y);
+  if (s.length > 1) { // words that stay on screen for a while become a stamp
+    const c = WORDS.get(s + '|' + col + sc + style + shadowCol, Math.ceil(w) + 4 * sc, 12 * sc, () => textRaw(s, 2 * sc, 4 * sc, col, sc, style, shadowCol));
+    if (c) { ctx.drawImage(c, x - 2 * sc, y - 4 * sc); return w; }
+  }
+  textRaw(s, x, y, col, sc, style, shadowCol);
+  return w;
+}
+function textRaw(s, x, y, col, sc, style, shadowCol) {
   if (style === 'outline') {
     for (const [ox, oy] of OUTLINE8) rawText(s, x + ox * sc, y + oy * sc, shadowCol, sc);
     rawText(s, x, y + sc * 2, shadowCol, sc);
-  } else if (style === 'shadow') rawText(s, x + Math.max(1, sc >> 1), y + Math.max(1, sc >> 1), shadowCol, sc);
+  } else if (style === 'shadow') { const d = Math.max(1, sc >> 1); rawText(s, x + d, y, shadowCol, sc); rawText(s, x, y + d, shadowCol, sc); rawText(s, x + d, y + d, shadowCol, sc); } // a solid dark edge, so words stand out on anything
   rawText(s, x, y, col, sc);
-  return w;
 }
 function wrapText(s, maxW, sc = 1) {
   const lines = [];
@@ -249,16 +247,51 @@ function drawSprX(s, x, y, o = {}) {
 }
 
 // ================================================================ drawing primitives
+// Circles, rings and words are many small rectangles. One that keeps coming back is painted once onto its own little
+// canvas and stamped from then on: one command instead of dozens, which is what cheap phones choke on.
+class Stamps {
+  constructor(max, after = 4) { this.max = max; this.after = after; this.hot = new Map(); this.seen = new Map(); }
+  // the stamp for this key, or null while it hasn't been asked for often enough (then the caller draws it by hand)
+  get(key, w, h, paint) {
+    let c = this.hot.get(key); if (c) return c;
+    const n = (this.seen.get(key) || 0) + 1;
+    if (n < this.after) { if (this.seen.size > this.max * 2) this.seen.clear(); this.seen.set(key, n); return null; }
+    if (this.hot.size >= this.max) this.hot.clear();
+    c = mkCanvas(w, h); const old = ctx; ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    try { paint(); } finally { ctx = old; }
+    this.seen.delete(key); this.hot.set(key, c);
+    return c;
+  }
+}
+const SHAPES = new Stamps(360), WORDS = new Stamps(420);
 function pcirc(x, y, r, col) {
-  ctx.fillStyle = col; x = Math.round(x); y = Math.round(y); r = Math.round(r);
+  x = Math.round(x); y = Math.round(y); r = Math.round(r);
+  if (r > 2 && r < 70) { const m = r + 2, c = SHAPES.get('c' + r + col, m * 2 + 1, m * 2 + 1, () => circRows(m, m, r, col)); if (c) { ctx.drawImage(c, x - m, y - m); return; } }
+  circRows(x, y, r, col);
+}
+function circRows(x, y, r, col) {
+  ctx.fillStyle = col;
   for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + r * 0.8)); ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }
 }
 function pellipse(x, y, rx, ry, col) {
-  ctx.fillStyle = col; x = Math.round(x); y = Math.round(y); ry = Math.max(1, Math.round(ry));
+  x = Math.round(x); y = Math.round(y); ry = Math.max(1, Math.round(ry));
+  if (rx < 90 && ry < 70) { rx = Math.round(rx * 2) / 2; const mx = Math.ceil(rx) + 1, c = SHAPES.get('e' + rx + ',' + ry + col, mx * 2 + 1, ry * 2 + 1, () => ellRows(mx, ry, rx, ry, col)); if (c) { ctx.drawImage(c, x - mx, y - ry); return; } }
+  ellRows(x, y, rx, ry, col);
+}
+function ellRows(x, y, rx, ry, col) {
+  ctx.fillStyle = col;
   for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry + 0.5)))); ctx.fillRect(x - w, y + dy, w * 2 + 1, 1); }
 }
 function pring(x, y, r, col, th = 1, ry = null) {
-  ctx.fillStyle = col; x = Math.round(x); y = Math.round(y);
+  x = Math.round(x); y = Math.round(y);
+  if (r > 1 && r < 70) {
+    r = Math.round(r * 2) / 2; if (ry !== null) ry = Math.round(ry * 2) / 2;
+    const m = Math.ceil(Math.max(r, ry || 0)) + 1, c = SHAPES.get('r' + r + ',' + th + ',' + ry + col, m * 2 + 1 + th, m * 2 + 1 + th, () => ringDots(m, m, r, col, th, ry)); if (c) { ctx.drawImage(c, x - m, y - m); return; }
+  }
+  ringDots(x, y, r, col, th, ry);
+}
+function ringDots(x, y, r, col, th, ry) {
+  ctx.fillStyle = col;
   const n = Math.max(12, Math.ceil(TAU * r * 1.2)), k = ry === null ? 1 : ry / r;
   for (let i = 0; i < n; i++) { const a = i / n * TAU; ctx.fillRect(Math.round(x + Math.cos(a) * r), Math.round(y + Math.sin(a) * r * k), th, th); }
 }
@@ -299,7 +332,8 @@ function coinIcon(x, y, t = 0) {
   if (w > 1) { ctx.fillStyle = C.goldL; ctx.fillRect(x + 3 - w + 1, y + 1, 1, 3); }
 }
 
-// ================================================================ audio (WebAudio chiptune, no files)
+// ================================================================ audio
+// Every sound is made in code first (tone, noise...); real.js then plays real recordings instead once they are loaded.
 const AU = { ctx: null, master: null, sfxBus: null, musicBus: null, muted: false, noise: null, last: {} };
 function audioInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended' && !AppState.away) AU.ctx.resume(); return; }
@@ -315,14 +349,18 @@ function audioInit() {
   const conv = a.createConvolver(); conv.buffer = hb;
   AU.hall = a.createGain(); AU.hall.gain.value = 0.5; AU.hall.connect(conv); conv.connect(AU.master);
   const sSend = a.createGain(); sSend.gain.value = 0.1; AU.sfxBus.connect(sSend); sSend.connect(AU.hall);
-  AU.musicBus = a.createGain(); AU.musicBus.gain.value = (Save.data && Save.data.settings && !Save.data.settings.music) ? 0 : 0.42; AU.musicBus.connect(AU.master);
+  AU.musicBus = a.createGain(); AU.musicBus.connect(AU.master);
   const mSend = a.createGain(); mSend.gain.value = 0.34; AU.musicBus.connect(mSend); mSend.connect(AU.hall);
   const len = a.sampleRate * 0.6, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   AU.noise = buf;
+  applyVolume();
   Music.seqT = a.currentTime + 0.1;
   setInterval(() => Music.tick(), 30);
 }
+// how loud: 0 (off) to 10, set in the settings; 8 is the normal mix
+const volOf = k => { const st = Save.data && Save.data.settings; return !st ? 8 : st[k] !== undefined ? clamp(Math.round(st[k]), 0, 10) : k === 'musicVol' && st.music === false ? 0 : 8; };
+function applyVolume() { if (!AU.ctx) return; const g = v => Math.pow(v / 8, 1.6); AU.musicBus.gain.value = 0.42 * g(volOf('musicVol')); AU.sfxBus.gain.value = 0.9 * g(volOf('sfxVol')); }
 function setMuted(m) { AU.muted = m; if (AU.master) AU.master.gain.value = m ? 0 : 1.1; }
 const atime = (dt = 0) => (AU.ctx ? AU.ctx.currentTime + dt : 0);
 function tone(freq, dur, type = 'square', vol = 0.1, slide = 0, when = 0, dest = null) {
@@ -362,7 +400,7 @@ function pad(notes, dur, vol = 0.03, when = 0, dest = null, bright = 900) {
 // a deep drum hit with a skin and a tail
 function taiko(vol = 0.3, when = 0, dest = null, f = 78) { tone(f, 0.55, 'sine', vol, f * 0.42, when, dest); tone(f * 2.1, 0.09, 'triangle', vol * 0.4, f, when, dest); noise(0.07, vol * 0.22, 1400, when, dest); }
 // thunder rolls away for a few seconds (not in `sfx`: every device makes its own)
-function thunder(vol = 0.5) { noise(0.25, vol * 0.5, 2600); for (let i = 0; i < 5; i++) noise(0.55, vol * (0.42 - i * 0.07), 320 - i * 40, atime(0.05 + i * 0.32 + Math.random() * 0.12)); tone(48, 1.6, 'sine', vol * 0.3, 26, atime(0.05)); }
+function thunder(vol = 0.5) { if (REAL.thunder && REAL.thunder(vol)) return; noise(0.25, vol * 0.5, 2600); for (let i = 0; i < 5; i++) noise(0.55, vol * (0.42 - i * 0.07), 320 - i * 40, atime(0.05 + i * 0.32 + Math.random() * 0.12)); tone(48, 1.6, 'sine', vol * 0.3, 26, atime(0.05)); }
 // throttle very frequent sounds
 function every(key, gap) { const t = atime(); if (t - (AU.last[key] || 0) < gap) return false; AU.last[key] = t; return true; }
 // a goose honk: detuned sawtooth with vibrato, pushed through a nasal bandpass
@@ -379,10 +417,12 @@ function honkVoice(f, dur, vol, when = 0) {
 }
 // shooting sounds other files can add: SHOOT_SFX[weapon] = p => { ... } (p: pitch)
 const SHOOT_SFX = {};
+const REAL = {}; // the recorded version of each sound (real.js): true if it played
 const sfx = {
   shoot(kind, pid) {
     if (!every('shoot' + pid, 0.05)) return;
     const p = pid ? 1.15 : 1;
+    if (REAL.shoot && REAL.shoot(kind, p, pid)) return;
     if (SHOOT_SFX[kind]) { SHOOT_SFX[kind](p); return; }
     if (kind === 'shotgun') { noise(0.12, 0.09, 2500); tone(180 * p, 0.1, 'square', 0.05, 70); }
     else if (kind === 'laser') { tone(1400 * p, 0.12, 'sawtooth', 0.035, 300); }
@@ -457,7 +497,7 @@ for (const k of Object.keys(sfx)) {
   const f = sfx[k];
   sfx[k] = (...a) => {
     if (Net.role === 'host') { const key = k + ':' + (typeof a[0] === 'number' || typeof a[0] === 'string' ? a[0] : ''); if (!Net.sfxSent[key]) { Net.sfxSent[key] = 1; Net.evt.push(['sfx', k, ...a]); } }
-    return f(...a);
+    return k !== 'shoot' && REAL[k] && REAL[k](...a) ? undefined : f(...a);
   };
 }
 
@@ -602,37 +642,39 @@ const Music = {
   play(name) { if (this.song === name) return; this.song = name; this.step = 0; if (AU.ctx) this.seqT = AU.ctx.currentTime + 0.08; },
   tick() {
     const a = AU.ctx; if (!a) return;
+    if (REAL.bed) REAL.bed();
     if (this.seqT < a.currentTime - 0.5) this.seqT = a.currentTime + 0.05;
     const song = SONGS[this.song];
     if (!song) { this.seqT = a.currentTime + 0.1; return; }
-    const sd = 60 / song.bpm / 4, bus = AU.musicBus;
+    const sd = 60 / song.bpm / 4, len = song.steps || 64; // steps: how long the song is, in sixteenths
     while (this.seqT < a.currentTime + 0.15) {
-      const s = this.step, t = this.seqT;
-      if (!AU.muted && !this.paused) {
-        const b = s % 2 === 0 ? song.bass[(s >> 1) % 32] : 0;
-        if (b) tone(NOTE(b), sd * 1.8, 'triangle', 0.13, 0, t, bus);
-        const l = song.mel[s % 64];
-        const lv = song.lead === 'triangle' ? 0.07 : song.lead === 'sawtooth' ? 0.025 : 0.035;
-        if (l) { tone(NOTE(l), sd * (song.hold || (song.lead === 'triangle' ? 3 : 1.6)), song.lead, lv, 0, t, bus); if (song.oct) tone(NOTE(l - 12), sd * 2.5, 'triangle', lv * 0.9, 0, t, bus); }
-        // chords: written out in the song, or an open fifth over the bass note of each quarter
-        const pl = 64 / (song.pad ? song.pad.length : 4);
-        if (s % pl === 0) {
-          const ch = song.pad ? song.pad[s / pl] : (r => (r ? [r + 12, r + 19, r + 24] : null))(song.bass.slice(s >> 1, (s >> 1) + 4).find(Boolean));
-          if (ch) pad(ch, sd * pl, (song.padVol || 0.011), t, bus, song.bright || 700);
-        }
-        if (song.arp && s % 2 === 0) { const ch = song.pad[Math.floor(s / pl)]; tone(NOTE(ch[(s >> 1) % ch.length] + 12 * song.arp), sd * 2.2, 'triangle', 0.028, 0, t, bus); }
-        if (song.drums === 'war') { // big slow drums
-          if (s % 16 === 0 || s % 16 === 6 || s % 32 === 28) taiko(s % 16 === 0 ? 0.3 : 0.17, t, bus);
-          if (s % 16 === 8) { taiko(0.2, t, bus, 104); noise(0.12, 0.06, 2400, t, bus); }
-          if (s % 4 === 2) noise(0.03, 0.02, 7000, t, bus);
-        } else if (song.drums === 'pulse') { if (s % 16 === 0) taiko(0.2, t, bus, 62); if (s % 16 === 3) taiko(0.11, t, bus, 62); }
-        else if (song.drums) {
-          if (s % 8 === 0) tone(150, 0.12, 'sine', 0.22, 40, t, bus);
-          if (song.drums === 'full' && s % 8 === 4) noise(0.09, 0.07, 3000, t, bus);
-          if (s % 2 === 1) noise(0.025, song.drums === 'full' ? 0.025 : 0.015, 9000, t, bus);
-        }
-      }
-      this.seqT += sd; this.step = (s + 1) % 64;
+      const s = this.step;
+      if (!AU.muted && !this.paused && !(REAL.music && REAL.music(song, s, this.seqT, sd, len))) this.synth(song, s, this.seqT, sd, len);
+      this.seqT += sd; this.step = (s + 1) % len;
+    }
+  },
+  // the chord that starts at this step: written out in the song, or an open fifth over the bass note of each quarter
+  chord(song, s, len) {
+    const pl = len / (song.pad ? song.pad.length : 4); if (s % pl) return null;
+    if (song.pad) return song.pad[s / pl];
+    const r = song.bass.slice(s >> 1, (s >> 1) + 4).find(Boolean); return r ? [r + 12, r + 19, r + 24] : null;
+  },
+  synth(song, s, t, sd, len) {
+    const bus = AU.musicBus, b = s % 2 === 0 ? song.bass[s >> 1] : 0, l = song.mel[s], pl = len / (song.pad ? song.pad.length : 4);
+    if (b) tone(NOTE(b), sd * 1.8, 'triangle', 0.13, 0, t, bus);
+    const lv = song.lead === 'triangle' ? 0.07 : song.lead === 'sawtooth' ? 0.025 : 0.035;
+    if (l) { tone(NOTE(l), sd * (song.hold || (song.lead === 'triangle' ? 3 : 1.6)), song.lead, lv, 0, t, bus); if (song.oct) tone(NOTE(l - 12), sd * 2.5, 'triangle', lv * 0.9, 0, t, bus); }
+    const ch = this.chord(song, s, len); if (ch) pad(ch, sd * pl, (song.padVol || 0.011), t, bus, song.bright || 700);
+    if (song.arp && s % 2 === 0) { const c = song.pad[Math.floor(s / pl)]; tone(NOTE(c[(s >> 1) % c.length] + 12 * song.arp), sd * 2.2, 'triangle', 0.028, 0, t, bus); }
+    if (song.drums === 'war') { // big slow drums
+      if (s % 16 === 0 || s % 16 === 6 || s % 32 === 28) taiko(s % 16 === 0 ? 0.3 : 0.17, t, bus);
+      if (s % 16 === 8) { taiko(0.2, t, bus, 104); noise(0.12, 0.06, 2400, t, bus); }
+      if (s % 4 === 2) noise(0.03, 0.02, 7000, t, bus);
+    } else if (song.drums === 'pulse') { if (s % 16 === 0) taiko(0.2, t, bus, 62); if (s % 16 === 3) taiko(0.11, t, bus, 62); }
+    else if (song.drums) {
+      if (s % 8 === 0) tone(150, 0.12, 'sine', 0.22, 40, t, bus);
+      if (song.drums === 'full' && s % 8 === 4) noise(0.09, 0.07, 3000, t, bus);
+      if (s % 2 === 1) noise(0.025, song.drums === 'full' ? 0.025 : 0.015, 9000, t, bus);
     }
   },
 };
@@ -647,7 +689,7 @@ const KEYS = {
   },
 };
 const Input = {
-  held: new Set(), hit: new Set(), ptrEv: [], ptrs: new Map(), typed: [],
+  held: new Set(), hit: new Set(), ptrEv: [], ptrs: new Map(),
   mouse: null, mouseDown: false, // where the mouse is (PvP aims at it) and whether its button is held
   pads: [], padPrev: [],
   device: (('ontouchstart' in window) || navigator.maxTouchPoints > 0) ? 'touch' : 'keys',
@@ -677,7 +719,7 @@ const Input = {
       out.push(st); this.padPrev[n] = st;
       if (++n >= 2) break;
     }
-    this.pads = out;
+    this.pads = typeof TypeBox !== 'undefined' && TypeBox.on ? [] : out; // (not while typing)
   },
   // combined menu actions from every keyboard map and pad
   menu() {
@@ -717,7 +759,7 @@ const Input = {
     const pads = np === 1 ? this.pads : (this.pads[pid] ? [this.pads[pid]] : []);
     return pads.some(p => p.e.dash);
   },
-  endFrame() { this.hit.clear(); this.ptrEv.length = 0; this.typed.length = 0; },
+  endFrame() { this.hit.clear(); this.ptrEv.length = 0; },
 };
 const toGame = e => ({ x: e.clientX * DPR / SCALE, y: e.clientY * DPR / SCALE });
 window.addEventListener('keydown', e => {
@@ -726,8 +768,6 @@ window.addEventListener('keydown', e => {
   Input.device = 'keys';
   if (!e.repeat) {
     Input.hit.add(e.code);
-    if (e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey) Input.typed.push(e.key.toUpperCase());
-    if (e.code === 'Backspace') Input.typed.push('<');
   }
   Input.held.add(e.code);
 });

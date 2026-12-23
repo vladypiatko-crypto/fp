@@ -2,7 +2,7 @@
 /* QUACK ATTACK! — boot + main loop. */
 
 Save.load();
-Object.assign(EVENT_STATE, Save.data.events || {}); // the last event state we heard about (works offline too)
+applyEvents(Save.data.events); // the last event state we heard about, and events with dates (works offline too)
 { const ev = new URLSearchParams(location.search).get('event'); if (ev) for (const id of ev.split(',')) EVENT_STATE[id] = true; } // ?event=halloween,christmas for testing
 if (Save.data.storyV !== 2) { Save.data.storyV = 2; for (const c of CHAPTERS) Save.data[c.intro + 'Seen'] = false; } // the story was rewritten: show everyone the new chapter openings
 SHOP_CFG = cleanShopCfg(Save.data.shopCfg); // what the admin last put in the shop (works offline too)
@@ -10,6 +10,8 @@ setLang(Save.data.settings.lang || 'en');
 for (const lo of Save.data.loadout) if (!lo.pet) lo.pet = 'none'; // saves from before pets
 if (Save.data.settings.vibe === undefined) Save.data.settings.vibe = true; // phone vibration starts switched on
 Save.data.name = cleanName(Save.data.name, 'QUACKER');
+FX.restore(); // was this phone too slow for all the effects last time?
+applyVolume();
 onResize.push(() => { for (const s of Scenes.stack) if (s.resize) s.resize(); });
 resize();
 window.addEventListener('resize', resize);
@@ -33,6 +35,8 @@ checkForUpdate(); // is there a newer build? (update.js)
 
 let lastFrame = performance.now();
 function frame(now) {
+  // screens that refresh 120 times a second and more would do all the work twice: 60 is plenty (battery saver: 30)
+  if (now - lastFrame < (Save.data.settings.saver ? 30 : 10)) { requestAnimationFrame(frame); return; }
   const raw = (now - lastFrame) / 1000, dt = clamp(raw, 0, 0.05);
   lastFrame = now;
   try {
@@ -41,7 +45,7 @@ function frame(now) {
     Trans.update(dt);
     const top = Scenes.top();
     if (Trans.phase === 'out') { Input.ptrEv.length = 0; Input.hit.clear(); }
-    if (top) { if (top instanceof GameScene) FX.watch(raw); top.update(dt); }
+    if (top) { if (!Save.data.settings.saver && !AppState.away) FX.watch(raw); top.update(dt); }
     showCloudPopups();
     showUpdatePopup();
     showWhatsNew();
@@ -59,4 +63,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // hook for automated tests
-window.__quack = { Scenes, Save, Input, Net, GameScene, MapScene, LockerScene, ChestScene, TitleScene, CutsceneScene, OnlineScene, RoomScene, NameScene, setLang, tr, bossName: b => BOSSES[b].name, cosmetics: c => COSMETICS[c], Cloud, AccountScene, BannedScene, GiftScene, AdminScene, AdminUserScene, BootScene, MessageScene, trMissing, isBadName, get R() { return R; }, LEVELS, updatePlayer, applyUpgrade, spawnBoss, Impact, rollChoices, eggSpots, fireWeapons, hurtPlayer, impactAt, overCard, UPG: k => UPGRADES.find(u => u.k === k) };
+window.__quack = { Scenes, Save, Input, Net, GameScene, MapScene, LockerScene, ChestScene, TitleScene, CutsceneScene, OnlineScene, RoomScene, TypeBox, editName, setLang, tr, bossName: b => BOSSES[b].name, cosmetics: c => COSMETICS[c], Cloud, AccountScene, BannedScene, GiftScene, AdminScene, AdminUserScene, BootScene, editMessage, trMissing, isBadName, get R() { return R; }, LEVELS, updatePlayer, applyUpgrade, spawnBoss, Impact, rollChoices, eggSpots, fireWeapons, hurtPlayer, impactAt, overCard, UPG: k => UPGRADES.find(u => u.k === k) };
