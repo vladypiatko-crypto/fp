@@ -42,6 +42,7 @@ const clampPY = y => (R.pvp ? clamp(y, WORLD_SIZE / 2 - PVP_HALF, WORLD_SIZE / 2
 const pSpeed = p => 70 * (1 + 0.1 * lvl(p, 'speed')) * (1 + 0.04 * trainLv(p, 'spd'));
 const pMagnet = p => 34 * (1 + 0.45 * lvl(p, 'magnet')) * (1 + 0.12 * trainLv(p, 'mag')) * (1 + petMag(p));
 const reachMul = p => 1 + 0.15 * lvl(p, 'reach');
+const DASH_BUF = 0.22; // pressed a moment too early? the dash still comes as soon as it's ready
 const pDashCd = p => 1.2 * (1 - 0.12 * lvl(p, 'dash'));
 const xpFor = lv => Math.round(3 + lv * 4 + lv * lv * 0.45);
 const alivePlayers = () => R.players.filter(p => !p.down);
@@ -101,7 +102,7 @@ class GameScene {
     this.bossCount = 0; this.boss = null; this.bossSpawned = false; this.kills = 0; this.coins = 0; this.gemCombo = 0; this.gemComboT = 0;
     this.uid = 1; this.hintT = 0; this.slow = 1; this.sticks = [null, null, null, null]; this.ui = new UI(); this.pauseUI = new UI(); this.resUI = new UI();
     this.results = null; this.dialog = null;
-    this.pendDash = false; this.pendOk = false; this.inAcc = 0; this.sndT = 0; this.clientEnemies = new Map();
+    this.inAcc = 0; this.sndT = 0; this.clientEnemies = new Map();
     this.players = [];
     const members = this.net ? this.net.members : null;
     for (let i = 0; i < this.np; i++) this.players.push(this.newPlayer(i, members ? members[i].lo : null, members ? members[i].name : null, members ? members[i].tr : null));
@@ -298,6 +299,7 @@ class GameScene {
       Save.data.story.reached = Math.max(Save.data.story.reached, this.level.n + 1);
       const rw = rewardOf(this.level);
       if (Save.unlock(rw.cat, rw.id)) res.reward = rw;
+      const xw = extraOf(this.level); if (xw && Save.unlock(xw.cat, xw.id)) res.extra = xw; // a weapon on top (arsenal.js)
       winMedal(res); // difficulty: medal, extra coins, the nightmare skin
     }
     if (this.rush) { // boss rush: the record is how many bosses you beat
@@ -428,7 +430,7 @@ class GameScene {
     if (this.results.pvp) { this.drawPvpResults(); return; }
     const r = this.results, k = Math.min(1, this.stateT / 0.4);
     ctx.fillStyle = `rgba(15,10,26,${0.8 * k})`; ctx.fillRect(0, 0, W, H);
-    const pw = Math.min(W - 16, 240), ph = Math.min(H - 12, 172);
+    const pw = Math.min(W - 16, 240), ph = Math.min(H - 12, 172 + (r.reward && r.extra ? 13 : 0));
     const px = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - Ease.outBack(k)) * 40);
     panel(px, py, pw, ph, C.uiD, OUT, C.uiL);
     const title = r.won ? (this.mode === 'story' ? 'LEVEL CLEAR!' : 'VICTORY!') : 'GAME OVER';
@@ -450,11 +452,11 @@ class GameScene {
     coinIcon(Math.floor(W / 2 - textW('+' + Math.floor(r.shown), 2) / 2 - 8), y + 1, this.stateT);
     text('+' + Math.floor(r.shown), W / 2 + 4, y, C.gold, 2, 1);
     y += 15;
-    if (r.reward) {
-      const it = itemOf(r.reward.cat, r.reward.id);
+    for (const rw of [r.reward, r.extra]) if (rw) {
+      const it = itemOf(rw.cat, rw.id);
       ctx.save(); ctx.beginPath(); ctx.rect(px + 8, y - 6, 22, 18); ctx.clip();
-      drawItemIcon(r.reward.cat, r.reward.id, px + 19, y + 3, this.stateT, this.players[0].lo); ctx.restore();
-      text(fmt(r.reward.cat === 'weapon' ? 'NEW WEAPON: {0}!' : 'NEW ITEM: {0}!', it.name), px + 32, y + 1, RARITY[it.rarity].col, 1, 0);
+      drawItemIcon(rw.cat, rw.id, px + 19, y + 3, this.stateT, this.players[0].lo); ctx.restore();
+      text(fmt(rw.cat === 'weapon' ? 'NEW WEAPON: {0}!' : 'NEW ITEM: {0}!', it.name), px + 32, y + 1, RARITY[it.rarity].col, 1, 0);
       y += 13;
     }
     // ducks cheering or crying
@@ -598,7 +600,9 @@ function hurtEnemy(e, dmg, kx, ky, kb, owner) {
   const crit = owner && owner.up && lvl(owner, 'crit') && Math.random() < 0.08 * lvl(owner, 'crit');
   if (crit) dmg *= 2; // lucky shot
   if (owner && owner.train) dmg *= 1 + 0.06 * trainLv(owner, 'dmg'); // sharper beak (shop training)
+  if (owner && owner.up) dmg = cardDamage(e, dmg, owner);
   e.hp -= dmg; e.flash = 0.08;
+  if (owner && owner.up) cardHit(e, owner);
   const res = e.d.heavy || 1;
   e.kx += kx * kb * res; e.ky += ky * kb * res;
   floatText(e.x + rand(-3, 3), e.y - e.r - 6 - e.z, Math.round(dmg) + (crit ? '!' : ''), crit ? '#ff8c1a' : dmg >= 40 ? C.gold : C.white, crit ? 0.6 : 0.45);
@@ -620,6 +624,7 @@ function killEnemy(e, owner, quiet) {
   }
   if (quiet) return;
   if (e.elite) eliteLoot(e);
+  if (owner && owner.up) cardKill(e, owner);
   if (e.d.xp) dropAt(e.x, e.y, 'xp', e.d.xp * xpMul());
   const coinChance = (e.type === 'tank' ? 0.2 : 0.06) * (1 + 0.5 * (owner && owner.up ? lvl(owner, 'greed') : 0)) * luckMul(); // LUCKY DROPS event: x2
   if (owner && owner.up && lvl(owner, 'vamp') && !owner.down) owner.hp = Math.min(owner.maxHp, owner.hp + 0.4 * lvl(owner, 'vamp'));
@@ -683,6 +688,7 @@ function hurtPlayer(p, dmg) {
   sfx.hurt(); shakeFor(p, 4);
   floatText(p.x, p.y - 16, '-' + Math.round(dmg), C.red, 0.7);
   burst(p.x, p.y - 4, ['#fff8e7', PCOL[p.id]], 6, 50, 0.4);
+  cardOuch(p);
   if (p.hp <= 0 && lvl(p, 'phoenix') && !p.phoenixUsed) { // second wind: once per run, straight back up
     p.phoenixUsed = true; p.hp = p.maxHp * 0.5; p.iframes = 1.5;
     R.fx.push({ k: 'ring', x: p.x, y: p.y - 6, r: 50, t: 0, dur: 0.5, col: '#ff8c1a' });
@@ -738,16 +744,22 @@ function updatePlayer(p, dt) {
   if (rg && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + rg * 0.6 * dt);
 
   // dash
-  if (!busy && (p.dashReq || Input.dash(p.id, R.np)) && p.dashCd <= 0 && R.state === 'play') {
-    let dx = mv.x, dy = mv.y, l = Math.hypot(dx, dy);
+  // (a friend's duck already dashed on their own device: it counts here whatever our cooldown says)
+  const far = netRemote(p.id) ? Net.inputs[p.id] : null, fd = far && far.dash;
+  if (far) far.dash = null;
+  if (!far) p.dashBuf = busy || R.state !== 'play' ? 0 : p.dashReq || Input.dash(p.id, R.np) ? DASH_BUF : Math.max(0, (p.dashBuf || 0) - dt);
+  if (!busy && R.state === 'play' && (far ? fd : p.dashBuf > 0 && p.dashCd <= 0)) {
+    p.dashBuf = 0;
+    let dx = fd ? fd[0] : mv.x, dy = fd ? fd[1] : mv.y, l = Math.hypot(dx, dy);
     if (l < 0.1) { dx = p.facing === 'left' ? -1 : p.facing === 'right' ? 1 : 0; dy = p.facing === 'up' ? -1 : p.facing === 'down' ? 1 : 0; l = 1; }
     const sp = pSpeed(p) * 3.6;
     p.dvx = dx / l * sp; p.dvy = dy / l * sp;
-    p.dashT = 0.18; p.dashCd = pDashCd(p); p.iframes = Math.max(p.iframes, 0.28);
+    p.dashT = 0.18; p.dashCd = pDashCd(p); p.iframes = Math.max(p.iframes, far ? 0.36 : 0.28);
     p.dashHit.clear();
-    if (netRemote(p.id)) Net.inputs[p.id].dashUntil = 0;
-    sfx.quack(p.id ? 1.15 : 1);
+    if (far) { Net.role = null; sfx.quack(1.15); Net.role = 'host'; Net.evt.push(['sfxn', p.id, 'quack', 1.15]); } // (they heard their own quack already)
+    else sfx.quack(p.id ? 1.15 : 1);
     floatText(p.x + rand(-4, 4), p.y - 18, 'QUACK!', PCOL[p.id], 0.5);
+    if (far) R.texts[R.texts.length - 1].not = p.id;
     burst(p.x, p.y, ['#e9f5db', '#c9e4a6'], 6, 40, 0.35);
   }
   p.dashReq = false;
@@ -763,8 +775,8 @@ function updatePlayer(p, dt) {
       }
     });
   } else { const sp = pSpeed(p) * (p.slowT > 0 ? 0.55 : 1); vx = mv.x * sp; vy = mv.y * sp; }
-  const ri = netRemote(p.id) && Net.inputs[p.id];
-  if (ri && ri.x !== undefined && !busy) { // a friend's duck: their device moves it (dashes too), we glide it to where they say
+  const ri = far;
+  if (ri && ri.x !== undefined && ri.tp === (p.tp || 0) && !busy) { // a friend's duck: their device moves it (dashes too), we glide it to where they say
     const k = Math.min(1, dt * 20);
     p.x = clampPX(p.x + (ri.x - p.x) * k); p.y = clampPY(p.y + (ri.y - p.y) * k);
   } else {
@@ -821,7 +833,7 @@ function fireWeapons(p, dt, tgt) {
   const wd = WEAPONS[p.weapon];
   p.tm.main -= dt;
   if (p.tm.main <= 0) {
-    if (tgt) { fireMain(p, tgt, wd); p.tm.main = wd.cd * Math.pow(0.84, lvl(p, 'rapid')); }
+    if (tgt) { fireMain(p, tgt, wd); p.tm.main = wd.cd * Math.pow(0.84, lvl(p, 'rapid')); if (!p.tapped && Math.random() < 0.12 * lvl(p, 'doubletap')) { p.tapped = true; p.tm.main = Math.min(p.tm.main, 0.08); } else p.tapped = false; }
     else p.tm.main = 0.05;
   }
   // --- egg orbit: eggs hurt and push robots away, and block bullets
@@ -962,6 +974,7 @@ function fireWeapons(p, dt, tgt) {
   }
   // --- bubble shield: recharges (the block itself happens in hurtPlayer)
   if (lvl(p, 'shield')) p.shieldT = Math.max(0, p.shieldT - dt);
+  firePowers(p, dt); // the newer power-ups (arsenal.js)
 }
 // egg geometry, shared by the game and the drawing
 const eggSpeed = p => (2.6 + lvl(p, 'egg') * 0.25) * (p.over && p.over.egg ? 2.6 : 1);
@@ -985,14 +998,15 @@ function updatePuddles(dt) {
 }
 function drawPuddle(q) {
   const k = q.t / q.dur, a = Math.min(1, q.t * 6) * Math.min(1, (1 - k) * 4), r = q.r * (0.85 + Math.min(1, q.t * 5) * 0.15);
-  ctx.globalAlpha = a * 0.55; pellipse(q.x, q.y, r, r * 0.55, q.lava ? '#ff6b1a' : '#3fa7ff');
+  ctx.globalAlpha = a * 0.55; pellipse(q.x, q.y, r, r * 0.55, q.lava ? '#ff6b1a' : q.paint ? PAINTS[q.paint - 1] : '#3fa7ff');
+  if (q.paint) { ctx.globalAlpha = a * 0.6; pellipse(q.x - r * 0.6, q.y + r * 0.3, r * 0.3, r * 0.18, PAINTS[q.paint - 1]); pellipse(q.x + r * 0.7, q.y - r * 0.25, r * 0.25, r * 0.15, PAINTS[q.paint - 1]); ctx.globalAlpha = 1; return; }
   ctx.globalAlpha = a * 0.7; pellipse(q.x - r * 0.15, q.y - r * 0.1, r * 0.55, r * 0.22, q.lava ? '#ffd23f' : '#9fdcff');
   ctx.globalAlpha = a; const rr = (q.t * 22) % r; pring(q.x, q.y, rr, q.lava ? '#ffd23f' : '#c9ecff', 1, rr * 0.55);
   ctx.globalAlpha = 1;
 }
 function fireMain(p, tgt, wd) {
   const pw = lvl(p, 'power'), multi = lvl(p, 'spread');
-  const dmg = wd.dmg * (1 + 0.35 * pw) * (1 + 0.12 * lvl(p, 'bigshot')) * tScale();
+  const dmg = wd.dmg * (1 + 0.35 * pw) * (1 + 0.12 * lvl(p, 'bigshot')) * (1 + 0.5 * lvl(p, 'master')) * tScale();
   const base = Math.atan2(tgt.y - p.y, tgt.x - p.x);
   const n = wd.n + multi * (p.weapon === 'shotgun' ? 2 : 1);
   const mx = p.x + Math.cos(base) * 7, my = p.y - 5 + Math.sin(base) * 7;
@@ -1000,6 +1014,7 @@ function fireMain(p, tgt, wd) {
   sfx.shoot(p.weapon, p.id);
   p.recoil = 0.08;
   R.fx.push({ k: 'muzzle', x: mx, y: my, t: 0, dur: 0.07, col });
+  if (FIRE_EXTRA[p.weapon]) { FIRE_EXTRA[p.weapon](p, tgt, wd, dmg, n); return; }
   if (p.weapon === 'laser' || p.weapon === 'prism') {
     const rainbow = p.weapon === 'prism';
     for (let i = 0; i < n; i++) {
@@ -1105,7 +1120,7 @@ function fireMain(p, tgt, wd) {
       life: wd.life, max: wd.life, dmg, pierce: lvl(p, 'pierce') + (p.weapon === 'rang' || p.weapon === 'flame' ? 99 : p.weapon === 'goldgun' ? 2 : 0), hit: new Set(), owner: p, r: wd.r + (pw >= 3 && p.weapon === 'blaster' ? 1 : 0), col, kb: wd.kb, aoe: wd.aoe, rot: 0 };
     if (kind === 'rang') { shot.ang = a; shot.sp = sp; shot.back = false; }
     if (kind === 'rocket') { shot.tgt = ht; shot.pierce = 0; }
-    if (kind === 'saw') shot.pierce = wd.bounces + lvl(p, 'pierce');
+    if (kind === 'saw' || (sx && sx.bounce)) shot.pierce = wd.bounces + lvl(p, 'pierce');
     shot.r += lvl(p, 'bigshot'); shot.life *= reachMul(p); shot.max = shot.life; // big bullets, eagle eye
     if (kind === 'candy' || kind === 'star') shot.pierce += 1;
     if (kind === 'harpoon') shot.pierce += 3;
@@ -1123,6 +1138,7 @@ const SHOT_KIND = { shuriken: 'star', bees: 'bee', harpoon: 'harpoon', candycorn
 //   { art: PROJ_ART key, spin: spin speed (or point where it flies), home: homes in, pierce: extra robots, slow: seconds of slow,
 //     boom: explodes on the first robot (with the weapon's aoe), cols: explosion colours }
 const SHOT_EXTRA = {};
+const FIRE_EXTRA = {}; // weapons that do something else altogether when they fire (arsenal.js)
 function rocketSmoke(b) { if (Math.random() < 0.6) R.parts.push({ x: b.x - b.vx * 0.02, y: b.y - b.vy * 0.02, vx: rand(-8, 8), vy: rand(-12, -2), life: 0.35, max: 0.35, col: pick(['#d5dbe6', '#fff8e7', '#ffd23f']), size: 1, grav: 0 }); }
 // shots that do something special when they hit or run out
 function shotEnd(b, hitE) {
@@ -1146,7 +1162,8 @@ function shotEnd(b, hitE) {
     burst(b.x, b.y, ['#9d5cff', '#c9a6ff', '#0c0a1a'], 18, 110, 0.5);
     forNear(b.x, b.y, 42, e => { if (d2(b.x, b.y, e.x, e.y) < (30 + e.r) ** 2) { const a = Math.atan2(e.y - b.y, e.x - b.x); hurtEnemy(e, b.dmg, Math.cos(a), Math.sin(a), 160, b.owner); } });
     shakeAt(b.x, b.y, 3); sfx.boom();
-  } else if (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].boom) {
+  } else if (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].end) SHOT_EXTRA[b.kind].end(b, hitE);
+  else if (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].boom) {
     explode(b.x, b.y, b.aoe || 20, b.dmg, b.owner);
     burst(b.x, b.y, SHOT_EXTRA[b.kind].cols || ['#ffd23f', '#fff8e7'], 14, 120, 0.5, 1, 40);
   } else if (b.kind === 'rocket') { // firework!
@@ -1154,13 +1171,26 @@ function shotEnd(b, hitE) {
     burst(b.x, b.y, pick([['#ff6fae', '#ffd23f'], ['#5ec8ff', '#fff8e7'], ['#51cf66', '#ffd23f'], ['#c06bff', '#ff6fae']]), 16, 140, 0.55, 1, 40);
   }
 }
+// the closest robot this shot hasn't hit yet (once it has hit them all, it starts over)
+function freshTarget(b) {
+  let best = null, bd = 130 * 130, seen = false;
+  for (const e of R.enemies) {
+    if (e.dead || e.spawnT > 0 || e.bs === 'burrow' || e.duck === b.owner) continue;
+    const dd = d2(b.x, b.y, e.x, e.y); if (dd >= bd) { continue; }
+    if (b.hit.has(e.id)) { seen = true; continue; }
+    bd = dd; best = e;
+  }
+  if (!best && seen && SHOT_EXTRA[b.kind].peck) b.hit.clear();
+  return best;
+}
 function updateShots(dt) {
   for (const b of R.shots) {
     b.life -= dt; b.rot += dt * 18;
     if (b.kind === 'bee') { b.vx += rand(-200, 200) * dt; b.vy += rand(-200, 200) * dt; } // bees wobble about
     if (b.kind === 'feather' || (b.kind === 'bee' && b.max - b.life > 0.3) || (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].home && b.max - b.life > 0.12)) { // home in on the target (or the nearest robot once it's gone)
-      if (!b.tgt || b.tgt.dead) b.tgt = nearestEnemy(b.x, b.y, 120, null, b.owner);
-      if (b.tgt) { const dx = b.tgt.x - b.x, dy = b.tgt.y - b.y, dl = Math.hypot(dx, dy) || 1, sp = 170; b.vx += (dx / dl * sp - b.vx) * Math.min(1, dt * 7); b.vy += (dy / dl * sp - b.vy) * Math.min(1, dt * 7); }
+      const hx = SHOT_EXTRA[b.kind];
+      if (!b.tgt || b.tgt.dead) b.tgt = hx && hx.fresh ? freshTarget(b) : nearestEnemy(b.x, b.y, 120, null, b.owner);
+      if (b.tgt) { const dx = b.tgt.x - b.x, dy = b.tgt.y - b.y, dl = Math.hypot(dx, dy) || 1, sp = (hx && hx.sp) || 170; b.vx += (dx / dl * sp - b.vx) * Math.min(1, dt * 7); b.vy += (dy / dl * sp - b.vy) * Math.min(1, dt * 7); }
     }
     if (b.kind === 'rang') {
       // flies out, slows, then homes back to its owner
@@ -1198,6 +1228,7 @@ function updateShots(dt) {
       continue;
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
+    if (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].tick) SHOT_EXTRA[b.kind].tick(b, dt);
     if (b.life <= 0) { shotEnd(b); continue; }
     forNear(b.x, b.y, 18, e => {
       if (b.hit.has(e.id) || e.bs === 'burrow' || e.duck === b.owner) return; // PvP: your own shots fly through you
@@ -1213,10 +1244,11 @@ function updateShots(dt) {
         else if (b.kind === 'flame') { if (Math.random() < 0.3) burst(b.x, b.y, ['#ff8c1a', '#ffd23f'], 1, 30, 0.2); }
         else burst(b.x, b.y, [b.col, '#fff8e7'], 2, 40, 0.2);
         if (b.pierce-- <= 0) { b.life = 0; shotEnd(b, e); return true; }
-        if (b.kind === 'saw') { // bounce on to the closest robot it hasn't cut yet
+        if (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].peck) { b.tgt = freshTarget(b); return true; }
+        if (b.kind === 'saw' || (SHOT_EXTRA[b.kind] && SHOT_EXTRA[b.kind].bounce)) { // bounce on to the closest robot it hasn't cut yet
           let nx = null, nd = 90 * 90;
           for (const o of R.enemies) if (!o.dead && o.spawnT <= 0 && o.bs !== 'burrow' && !b.hit.has(o.id) && o.duck !== b.owner) { const dd = d2(b.x, b.y, o.x, o.y); if (dd < nd) { nd = dd; nx = o; } }
-          if (nx) { const sp = Math.hypot(b.vx, b.vy) || 210, a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.life = Math.max(b.life, 0.5); sfx.clank(); }
+          if (nx) { const sp = Math.hypot(b.vx, b.vy) || 210, a = Math.atan2(nx.y - b.y, nx.x - b.x); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.life = Math.max(b.life, 0.5); if (b.kind === 'saw') sfx.clank(); }
           return true;
         }
       }
@@ -1258,7 +1290,7 @@ function updateBombs(dt) {
   R.bombs = R.bombs.filter(b => !b.done);
 }
 function gainXp(p, v) {
-  p.xp += v * (1 + 0.15 * lvl(p, 'wisdom')) * (1 + 0.05 * trainLv(p, 'xp')) * (eventOn('doublexp') ? 2 : 1);
+  p.xp += v * (1 + 0.15 * lvl(p, 'wisdom')) * (lvl(p, 'headstart') && p.level < 12 ? 1.6 : 1) * (1 + 0.05 * trainLv(p, 'xp')) * (eventOn('doublexp') ? 2 : 1);
   while (p.xp >= p.xpNext) {
     p.xp -= p.xpNext; p.level++; p.xpNext = xpFor(p.level); p.pending++;
     sfx.level(); floatText(p.x, p.y - 20, 'LEVEL UP!', C.gold, 1.2);
@@ -1548,7 +1580,7 @@ const CARD_IN = 0.14, CARD_FLIP = 0.3, CARD_STAGGER = 0.12;
 const CARD_READY = CARD_IN + CARD_STAGGER * 2 + CARD_FLIP; // all three cards are face up
 const CARD_TIME = 12;                                       // auto-pick while the game keeps running
 const CARD_STYLE = { weapon: ['#ff6fae', 'POWER-UP'], main: ['#ffd23f', 'GUN'], stat: ['#5ec8ff', 'DUCK'], snack: ['#51cf66', 'SNACK'], over: ['#ff3b3b', 'OVERCHARGE'] };
-const cardKind = k => (k.startsWith('over:') ? 'over' : SIDE_WEAPONS.includes(k) ? 'weapon' : ['rapid', 'power', 'spread', 'pierce', 'bigshot', 'crit', 'reach'].includes(k) ? 'main' : k === 'snack' ? 'snack' : 'stat');
+const cardKind = k => (k.startsWith('over:') ? 'over' : MASTER_CARDS.has(k) ? 'master' : SIDE_WEAPONS.includes(k) ? 'weapon' : ['rapid', 'power', 'spread', 'pierce', 'bigshot', 'crit', 'reach'].includes(k) ? 'main' : k === 'snack' ? 'snack' : 'stat');
 const picking = p => p.pending > 0 && !p.down && !p.gone;
 function choosing() { return R.state === 'play' && R.players.some(picking); }
 function cardsPauseAll() {
@@ -1561,13 +1593,14 @@ const ownedPowers = p => SIDE_WEAPONS.filter(k => lvl(p, k));
 function rollChoices(p) {
   // three power-up slots: once they're full, only those three keep coming (gun and duck upgrades always can)
   const full = ownedPowers(p).length >= POWER_SLOTS;
-  const pool = UPGRADES.filter(u => lvl(p, u.k) < u.max && !(full && SIDE_WEAPONS.includes(u.k) && !lvl(p, u.k)));
+  const pool = UPGRADES.filter(u => lvl(p, u.k) < u.max && cardOpen(p, u) && !(full && SIDE_WEAPONS.includes(u.k) && !lvl(p, u.k)));
   const opts = [];
   // now and then a maxed power-up offers its overcharge
   const ready = ownedPowers(p).filter(k => lvl(p, k) >= UPGRADES.find(u => u.k === k).max && !p.over[k]);
   if (ready.length && Math.random() < OVER_CHANCE) opts.push(overCard(pick(ready)));
   while (opts.length < 3 && pool.length) {
-    let i = Math.floor(Math.random() * pool.length);
+    let roll = Math.random() * pool.reduce((s, u) => s + cardWeight(p, u), 0), i = 0;
+    while (i < pool.length - 1 && (roll -= cardWeight(p, pool[i])) > 0) i++;
     if (p.level <= 6 && Math.random() < 0.35) { const w = pool.findIndex(u => SIDE_WEAPONS.includes(u.k) && !lvl(p, u.k)); if (w >= 0) i = w; }
     opts.push(pool.splice(i, 1)[0]);
   }
@@ -1615,7 +1648,7 @@ function cardTap(ev) {
   cardRects(v).forEach((r, i) => {
     if (ev.x >= r.x && ev.x < r.x + r.w && ev.y >= r.y && ev.y < r.y + r.h) {
       p.sel = i;
-      if (R.role === 'client') R.pendOk = true; // online: the host applies the pick
+      if (R.role === 'client') R.pickOnline(p, i); // online: the host applies the pick
       else applyUpgrade(p, p.choice[i]);
     }
   });
@@ -1738,7 +1771,7 @@ function drawView(v) {
     else if (b.kind === 'corn') drawSprX(PROJ_ART.corn, b.x, b.y, { rot: b.rot * 0.3 });
     else if (b.kind === 'saw') drawSprX(PROJ_ART.saw, b.x, b.y, { rot: b.rot * 1.5 });
     else if (b.kind === 'candy') drawSprX(PROJ_ART.candycorn, b.x, b.y, { rot: Math.atan2(b.vy, b.vx) });
-    else if (SHOT_EXTRA[b.kind]) { const sx = SHOT_EXTRA[b.kind]; drawSprX(PROJ_ART[sx.art], b.x, b.y, { rot: sx.spin ? b.rot * sx.spin : Math.atan2(b.vy, b.vx) }); }
+    else if (SHOT_EXTRA[b.kind]) { const sx = SHOT_EXTRA[b.kind]; if (sx.draw) sx.draw(b); else drawSprX(PROJ_ART[sx.art], b.x, b.y, { rot: sx.spin ? b.rot * sx.spin : Math.atan2(b.vy, b.vx) }); }
     else if (b.kind === 'star') drawSprX(PROJ_ART.star, b.x, b.y, { rot: b.rot * 2 });
     else if (b.kind === 'bee') { drawSprX(PROJ_ART.bee, b.x, b.y); if ((b.rot * 3 | 0) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(b.x - 1), Math.round(b.y - 2), 3, 1); } }
     else if (b.kind === 'harpoon') { const l = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / l, uy = b.vy / l; pline(b.x - ux * 9, b.y - uy * 9, b.x, b.y, '#a0642d', 2); pline(b.x, b.y, b.x + ux * 3, b.y + uy * 3, '#ffffff', 2); }
@@ -1983,6 +2016,7 @@ function drawHud(v, p, cx, cy) {
   text(Math.ceil(p.hp), x + 9, y + 1, C.white, 1, 0, null);
   if (!R.pvp) { bar(x, y + 9, hpW + 7, 5, p.xp / p.xpNext, PCOL[p.id]); text(fmt('LV{0}', p.level), x + hpW + 11, y + 9, PCOL[p.id], 1, 0); }
   text(fmt('{0} KO', p.kills), x, y + 17, C.white, 1, 0);
+  if (R.role === 'client') drawPing(x + hpW - 22, y + 17);
   // weapons owned
   let ix = v.x + 4;
   const iy = v.y + v.h - 12;
@@ -2194,5 +2228,5 @@ function drawCardFront(x, y, w, h, u, p, i, t, selected, full) {
     }
     ty += 10;
   }
-  for (const ln of wrapText(u.d(l), w - 6)) { if (ty < y + h - 6) text(ln, cx, ty, C.white, 1, 1, null); ty += 7; }
+  for (const ln of wrapText(u.d(l), w - 9)) { if (ty < y + h - 6) text(ln, cx, ty, C.white, 1, 1, null); ty += 7; }
 }

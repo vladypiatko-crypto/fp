@@ -25,7 +25,7 @@ const bossDef = name => Object.assign({ xp: 0, fx: BOSSES[name].fx || 'metal', h
 const worldFromSeed = seed => Object.keys(WORLD_THEME)[seed % Object.keys(WORLD_THEME).length];
 const makeCode = () => { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; };
 const nowS = () => performance.now() / 1000;
-const SNAP_HZ = 15; // host snapshots per second
+const SNAP_HZ = 20; // host snapshots per second
 const NEAR = 300; // only things this close to a duck are sent (nobody can see further)
 const DROP_KINDS = ['xp', 'coin'];
 const ri = v => Math.round(v);
@@ -79,6 +79,10 @@ const Hub = {
   accept(conn) {
     let mem = null;
     conn.last = nowS();
+    conn.fast = NetFast.open(conn, m => { // inputs come on the fast lane (netfast.js)
+      conn.last = nowS();
+      if (mem && this.room && this.room.state === 'game' && m.t === 'in') Net.onMsg({ t: 'relayed', from: mem.id, msg: m });
+    }, 2048);
     conn.on('data', raw => {
       conn.last = nowS();
       if (typeof raw !== 'string' || raw.length > 4096) return;
@@ -90,7 +94,7 @@ const Hub = {
       if (r.state !== 'lobby') { fail('THAT GAME HAS ALREADY STARTED'); return; }
       if (r.members.length >= MAX_PLAYERS) { fail('THAT LOBBY IS FULL'); return; }
       if (m.v !== GAME_BUILD) { fail(m.v > GAME_BUILD ? 'THE HOST NEEDS TO UPDATE THE GAME' : 'UPDATE THE GAME TO JOIN THIS LOBBY'); return; } // different builds don't understand each other
-      mem = { id: 'p' + (this.nextId++), conn, name: cleanName(m.name), user: cleanUser(m.user), lo: cleanLoadout(m.lo), tr: cleanTrain(m.tr), bo: cleanBoost(m.bo), ready: false };
+      mem = { id: 'p' + (this.nextId++), conn, name: cleanName(m.name), user: cleanUser(m.user), lo: cleanLoadout(m.lo), tr: cleanTrain(m.tr), bo: cleanBoost(m.bo), zip: !!m.zip, ready: false };
       r.members.push(mem);
       this.to(mem, { t: 'hello', id: mem.id });
       this.to(mem, { t: 'joined', code: r.code });
@@ -223,6 +227,7 @@ Object.assign(Net, {
         clearTimeout(t);
         if (gen !== this.gen) { rej(new Error('')); return; }
         this.conn = conn; this.open = true; this.last = nowS();
+        conn.fast = NetFast.open(conn, m => { if (this.conn !== conn) return; this.last = nowS(); if (m.t === 'snap') this.onMsg({ t: 'relayed', msg: m }); }, 256 * 1024);
         conn.on('data', raw => {
           this.last = nowS();
           if (typeof raw !== 'string') return;
@@ -230,7 +235,7 @@ Object.assign(Net, {
           if (m && m.t !== 'ka') this.onMsg(m);
         });
         conn.on('close', () => { if (this.conn === conn) this.lost('LOST THE HOST'); });
-        conn.send(JSON.stringify({ t: 'join', v: GAME_BUILD, name, lo, user: myUsername(), tr: Save.data.train, bo: armedBoosters() }));
+        conn.send(JSON.stringify({ t: 'join', v: GAME_BUILD, name, lo, user: myUsername(), tr: Save.data.train, bo: armedBoosters(), zip: NetFast.zipOk }));
         res();
       });
       conn.on('error', () => { clearTimeout(t); rej(new Error("COULDN'T CONNECT TO YOUR FRIEND")); });
@@ -279,7 +284,7 @@ function startOnlineGame(m) {
   if (pid < 0) return;
   Net.role = pid === 0 ? 'host' : 'client';
   Net.idToPid = {}; members.forEach((x, i) => { Net.idToPid[x.id] = i; });
-  Net.inputs = [{}, {}, {}, {}]; Net.evt = []; Net.sfxSent = {}; Net.sndT = 0;
+  Net.inputs = [{}, {}, {}, {}]; Net.evt = []; Net.evOld = []; Net.seq = 0; Net.sfxSent = {}; Net.sndT = 0;
   const level = m.mode === 'story' ? LEVELS[m.level - 1] : null;
   const world = level ? level.world : m.mode === 'pvp' && PVP_ARENAS.includes(m.arena) ? m.arena : worldFromSeed(m.seed);
   const net = { role: Net.role, pid, members: members.map(x => ({ id: x.id, name: x.name, lo: x.lo, tr: x.tr, bo: x.bo })), seed: m.seed };
@@ -425,7 +430,7 @@ class RoomScene {
 // ================================================================ the game, online (host simulates, clients render)
 GameScene.prototype.onNet = function (m) {
   if (m.t === 'relayed') {
-    if (this.role === 'client' && m.msg.t === 'snap') this.applySnapshot(m.msg);
+    if (this.role === 'client' && m.msg.t === 'snap') this.queueSnap(m.msg);
     else if (this.role === 'host' && m.msg.t === 'in') this.applyClientInput(m.from, m.msg);
     return true;
   }
@@ -442,7 +447,7 @@ GameScene.prototype.onlineResultButtons = function () {
   if (this.role === 'host') return [['lobby', 'BACK TO LOBBY', () => Net.send({ t: 'back' })]];
   return [['leave', 'LEAVE', () => this.quitOnline()]];
 };
-GameScene.prototype.dashFor = function (pid) { if (this.role === 'client') { this.pendDash = true; this.wantDash = true; } else this.players[pid].dashReq = true; };
+GameScene.prototype.dashFor = function (pid) { if (this.role === 'client') this.wantDash = true; else this.players[pid].dashReq = true; };
 GameScene.prototype.dropPlayer = function (id) {
   const p = this.players[Net.idToPid[id]];
   if (!p || p.gone) return;
@@ -456,20 +461,22 @@ GameScene.prototype.netPump = function (dt) {
   this.sndT -= dt;
   if (this.sndT > 0) return;
   this.sndT = 1 / SNAP_HZ;
-  Net.relay('all', this.buildSnapshot());
+  Net.sendSnap(this.buildSnapshot());
 };
 // what the host tells everyone: positions, stats and the few visuals that can't be rebuilt locally
 const trimZeros = a => { let n = a.length; while (n > 7 && !a[n - 1]) n--; a.length = n; return a; };
 GameScene.prototype.buildSnapshot = function () {
-  const ev = Net.evt.splice(0, Net.evt.length); Net.sfxSent = {};
+  const q = ++Net.seq, now = performance.now();
+  // sounds and shakes: each batch goes out three times, in case a snapshot gets lost
+  Net.evOld = Net.evOld.filter(b => b[0] > q - 3); if (Net.evt.length) Net.evOld.push([q, Net.evt.splice(0, Net.evt.length)]); Net.sfxSent = {};
   const ps = this.players.filter(p => !p.gone), near = (x, y) => ps.some(p => Math.abs(p.x - x) < NEAR && Math.abs(p.y - y) < NEAR);
   return {
-    t: 'snap', T: r2(this.t), c: this.coins, st: this.state, n: r2(this.stateT), pb: this.pausedBy,
+    t: 'snap', q, h: r1(now), g: this.net.seed, ak: Net.inputs.map(i => (i.c ? r1(i.c + now - i.at) : 0)), T: r2(this.t), c: this.coins, st: this.state, n: r2(this.stateT), pb: this.pausedBy,
     // players: [x, y, face, aim, hp, maxHp, bits, dashT, dashCd, reviveT, level, xp, xpNext, kills, pending, upgrades, choiceKeys, hurtFlash, squash, speed, over]
     p: this.players.map(p => [r1(p.x), r1(p.y), NET_FACE.indexOf(p.facing), r2(p.aim), Math.ceil(p.hp), p.maxHp,
-      (p.down ? 1 : 0) | (p.gone ? 2 : 0) | (p.moving ? 4 : 0) | (p.iframes > 0 ? 8 : 0) | (lvl(p, 'shield') && p.shieldT <= 0 ? 16 : 0),
+      (p.down ? 1 : 0) | (p.gone ? 2 : 0) | (p.moving ? 4 : 0) | (p.iframes > 0 ? 8 : 0) | (lvl(p, 'shield') && p.shieldT <= 0 ? 16 : 0) | (p.slowT > 0 ? 32 : 0),
       r2(p.dashT), r2(p.dashCd), r2(p.reviveT), p.level, Math.floor(p.xp), p.xpNext, p.kills, p.pending, p.up,
-      (p.choice || []).map(c => c.k), r2(p.hurtFlash), r2(p.squash), r2(p.spd), Object.keys(p.over), p.deaths || 0]),
+      (p.choice || []).map(c => c.k), r2(p.hurtFlash), r2(p.squash), r2(p.spd), Object.keys(p.over), p.deaths || 0, p.tp || 0, r1(p.kbx || 0), r1(p.kby || 0)]),
     // enemies: [id, type, x, y, hp, maxHp, bits, z, state, flash, fuse, rot]
     // (trailing zeros are left off: most robots end after bits)
     e: this.enemies.filter(e => !e.dead && !e.duck && (e.boss || near(e.x, e.y))).map(e => trimZeros([e.id, NET_TYPES.indexOf(e.type), ri(e.x), ri(e.y), Math.ceil(e.hp), Math.ceil(e.maxHp),
@@ -481,36 +488,27 @@ GameScene.prototype.buildSnapshot = function () {
       if (b.kind === 'rang') a.push(r1(b.rot), r2(b.ang || 0), b.back ? 1 : 0, ri(b.sp || 0));
       return a;
     }),
-    es: this.eshots.filter(b => near(b.x, b.y)).map(b => [ri(b.x), ri(b.y), ri(b.vx), ri(b.vy), r2(b.life), r2(b.wait || 0), b.sk || 'seed', b.r || 2]),
+    es: this.eshots.filter(b => near(b.x, b.y)).map(b => [ri(b.x), ri(b.y), ri(b.vx), ri(b.vy), r2(b.life), r2(b.wait || 0), b.sk || 'seed', b.r || 2, r2(this.t - (b.born === undefined ? b.born = this.t : b.born))]),
     // drops: [kind, x, y, z, value]
     dr: this.drops.filter(g => near(g.x, g.y)).map(g => [DROP_KINDS.indexOf(g.k), ri(g.x), ri(g.y), ri(g.z || 0), g.v]),
     it: this.items.map(k => [k.k, ri(k.x), ri(k.y), r1(k.t)]),
     bm: this.bombs.map(b => [ri(b.x0), ri(b.y0), ri(b.x1), ri(b.y1), r2(b.t), b.dur, b.r, b.egg ? 1 : b.meteor ? 2 : 0]),
     mk: this.marks.filter(m => !m.done).map(m => [ri(m.x), ri(m.y), m.r, r2(m.t), m.dur, m.friendly ? 1 : m.quake ? 2 : 0]),
-    pd: this.puddles.map(q => [ri(q.x), ri(q.y), ri(q.r), r2(q.t), q.dur, q.lava ? 1 : 0]),
+    pd: this.puddles.map(q => [ri(q.x), ri(q.y), ri(q.r), r2(q.t), q.dur, q.lava ? 1 : q.paint ? 1 + q.paint : 0]),
     fx: this.fx.filter(f => f.x === undefined || near(f.x, f.y)).map(f => {
       const o = {}; for (const k in f) { const v = f[k]; o[k] = typeof v === 'number' ? r1(v) : k === 'pts' ? v.map(q => [ri(q[0]), ri(q[1])]) : v; }
       return o;
     }),
     // floating texts, each sent once (friends float them up themselves): [x, y, str, col, life, max, sc, vy]
-    tx: this.texts.filter(t => !t.sent && (t.sent = true) && near(t.x, t.y)).map(t => [ri(t.x), ri(t.y), t.str, t.col, r2(t.life), t.max, t.sc, ri(t.vy)]),
+    tx: this.texts.filter(t => !t.sent && (t.sent = true) && near(t.x, t.y)).map(t => [ri(t.x), ri(t.y), t.str, t.col, r2(t.life), t.max, t.sc, ri(t.vy), t.not === undefined ? -1 : t.not]),
     ban: this.banners.map(b => ({ str: b.str, col: b.col, t: r2(b.t), dur: b.dur, sub: b.sub })),
     bi: this.bossIntro ? { t: r2(this.bossIntro.t), name: this.bossIntro.name } : null,
     res: this.results,
-    ev,
+    ev: Net.evOld,
   };
 };
-GameScene.prototype.applySnapshot = function (s) {
+GameScene.prototype.applySnapshot = function (s, lag) { // lag: seconds since this moment on the host's clock (see netfast.js)
   this.t = s.T; this.stateT = s.n; this.coins = s.c || 0;
-  // how often snapshots really arrive: everything glides from where it is to the new spot over that long
-  const now = nowS();
-  if (this.snapAt) this.snapDt = clamp((this.snapDt || 1 / SNAP_HZ) * 0.8 + (now - this.snapAt) * 0.2, 1 / 40, 0.3);
-  this.snapAt = now;
-  const glide = (o, x, y, far) => {
-    if (o.tx === undefined || Math.abs(x - o.x) > far || Math.abs(y - o.y) > far) { o.x = x; o.y = y; o.gx = x; o.gy = y; }
-    else { o.gx = o.x; o.gy = o.y; }
-    o.tx = x; o.ty = y; o.gk = 0;
-  };
   const entering = s.st === 'results' && this.state !== 'results';
   // a pause asked for on this device holds for a moment, until the host has heard about it
   const want = s.st === 'results' || s.st === 'dying' || s.st === 'clear' || s.st === 'paused' ? s.st : 'play';
@@ -520,31 +518,39 @@ GameScene.prototype.applySnapshot = function (s) {
     this.state = want;
   }
   this.pausedBy = s.pb;
-  if (s.st === 'results') this.results = s.res;
+  if (entering) this.results = s.res; // (once: from here on it's ours)
   if (entering) this.resultsReached(s.res);
   // players
   s.p.forEach((a, i) => {
     const p = this.players[i]; if (!p) return;
     const bits = a[6];
-    p.down = !!(bits & 1); p.gone = !!(bits & 2); p.moving = !!(bits & 4); p.iframes = bits & 8 ? 0.3 : 0; p.shieldT = bits & 16 ? 0 : 1;
+    p.down = !!(bits & 1); p.gone = !!(bits & 2); if (i !== this.localPid) p.moving = !!(bits & 4); p.iframes = bits & 8 ? 0.3 : 0; p.shieldT = bits & 16 ? 0 : 1;
     p.over = {}; for (const k of a[20] || []) p.over[k] = true;
     p.hp = a[4]; p.maxHp = a[5]; p.reviveT = a[9];
     if (i !== this.localPid) { p.dashT = a[7]; p.dashCd = a[8]; } // our own dash runs on this device
     p.deaths = a[21] || 0;
     p.level = a[10]; p.xp = a[11]; p.xpNext = a[12]; p.kills = a[13]; p.pending = a[14]; p.up = a[15];
-    p.aim = a[3]; p.facing = NET_FACE[a[2]] || p.facing; p.spd = a[19];
+    p.aim = a[3]; p.spd = a[19]; p.slowT = bits & 32 ? 0.2 : 0;
+    if (i !== this.localPid || !p.moving) p.facing = NET_FACE[a[2]] || p.facing; // walking: we know best where we look
     p.hurtFlash = a[17]; p.squash = a[18];
-    const sig = a[16].join();
+    let sig = a[16].join();
+    if (p.askSig) { // we already picked: the host just hasn't heard yet
+      if (sig === p.askSig && nowSec() - p.askT < 1.5) { p.pending = Math.max(0, p.pending - 1); a[16] = []; sig = p.choiceSig; }
+      else { p.askSig = null; p.choiceSig = ''; }
+    }
     if (sig !== p.choiceSig) {
       if (p.choice && !a[16].length) p.picked = { choice: p.choice, sel: p.sel, t: 0 }; // the host took our pick: play the pick animation
       p.choiceSig = sig; p.choice = a[16].length ? a[16].map(findUpgrade) : null; p.choiceT = 0; p.sel = 1; p.cardSnd = 0;
     }
     if (i === this.localPid) {
       // our own duck moves on this device (the host follows us); only when we're down does the host's spot count
-      const dx = a[0] - p.x, dy = a[1] - p.y;
-      if (p.down || p.gone || dx * dx + dy * dy > 90 * 90) { p.x = a[0]; p.y = a[1]; p.dashT = 0; }
+      const tp = a[22] || 0, far = d2(a[0], a[1], p.x, p.y) > 260 * 260;
+      p.farN = far ? (p.farN || 0) + 1 : 0;
+      if (p.down || p.gone || tp !== (p.tp || 0) || p.farN > SNAP_HZ) { p.x = a[0]; p.y = a[1]; p.dashT = 0; p.farN = 0; } // the host put us somewhere (a respawn)
+      else if (p.kbx !== undefined) { p.x = clampPX(p.x + a[23] - p.kbx); p.y = clampPY(p.y + a[24] - p.kby); } // PvP: hits push us
+      p.tp = tp; p.kbx = a[23] || 0; p.kby = a[24] || 0;
       this.myOff = [p.x - a[0], p.y - a[1]]; // the host sees us a little behind: our own shots get moved up to us
-    } else glide(p, a[0], a[1], 120);
+    } else netSpot(p, a[0], a[1]);
   });
   // enemies: keep the same objects (so they glide between snapshots)
   const prev = this.clientEnemies, next = new Map(), list = [];
@@ -555,7 +561,7 @@ GameScene.prototype.applySnapshot = function (s) {
       const name = NET_TYPES[a[1]], d = ENEMIES[name] || bossDef(name);
       e = { id, type: name, d, boss: !!(a[6] & 2), elite: !!(a[6] & 64), x: a[2], y: a[3], r: a[6] & 64 ? Math.round(d.r * 1.4) : d.r, anim: rand(0, 10), kx: 0, ky: 0, eggCd: 0, dead: false, flash: 0 };
     }
-    glide(e, a[2], a[3], 120);
+    netSpot(e, a[2], a[3]);
     e.hp = a[4]; e.maxHp = a[5]; e.flip = !!(a[6] & 1); e.spawnT = a[6] & 4 ? 0.3 : 0;
     e.fuse = a[10] > 0 ? a[10] : -1; e.phase = a[6] & 16 ? 2 : 1; e.slowT = a[6] & 32 ? 1 : 0;
     e.z = a[7] || 0; e.bs = e.st = NET_STATES[((a[8] || 0) + NET_STATES.length - 1) % NET_STATES.length] || ''; e.flash = Math.max(e.flash, a[9] || 0); e.rot = a[11] || 0;
@@ -567,30 +573,45 @@ GameScene.prototype.applySnapshot = function (s) {
   this.boss = list.find(e => e.boss) || null;
   this.shots = s.s.map(a => ({ kind: a[0], x: a[1], y: a[2], vx: a[3], vy: a[4], life: a[5], max: a[6], r: a[7], col: a[8] || '#fff8e7', owner: { id: a[9], weapon: a[10] }, rot: a[11] || 0, ang: a[12] || 0, back: !!a[13], sp: a[14] || 0 }));
   const off = this.myOff;
-  if (off) for (const b of this.shots) if (b.owner.id === this.localPid) { b.x += off[0]; b.y += off[1]; }
-  this.eshots = s.es.map(a => ({ x: a[0], y: a[1], vx: a[2], vy: a[3], life: a[4], wait: a[5], s: PROJ_ART[a[6]] || PROJ_ART.seed, sk: a[6], r: a[7] }));
+  for (const b of this.shots) {
+    b.x += b.vx * lag; b.y += b.vy * lag; b.life -= lag; b.cx = b.cy = 0;
+    const left = 1 - (b.max - b.life) / 0.25; // our own shots leave from where we stand, then join their real path
+    if (off && left > 0 && b.owner.id === this.localPid) { b.x += off[0] * left; b.y += off[1] * left; b.cx = -off[0] / 0.25; b.cy = -off[1] / 0.25; }
+  }
+  const lead = netLead(this.netT);
+  this.eshots = s.es.map(a => { const go = a[5] > 0 ? 0 : lag + lead * Math.min(1, (a[8] || 0) / 0.35); return { x: a[0] + a[2] * go, y: a[1] + a[3] * go, vx: a[2], vy: a[3], life: a[4] - go, wait: a[5], s: PROJ_ART[a[6]] || PROJ_ART.seed, sk: a[6], r: a[7] }; });
   this.drops = s.dr.map(a => ({ k: DROP_KINDS[a[0]] || 'xp', x: a[1], y: a[2], z: a[3], v: a[4], bob: this.t + (a[1] * 7 + a[2] * 3) % 10, tgt: null }));
   this.items = s.it.map(a => ({ k: a[0], x: a[1], y: a[2], t: a[3] }));
   this.bombs = s.bm.map(a => ({ x0: a[0], y0: a[1], x1: a[2], y1: a[3], t: a[4], dur: a[5], r: a[6], egg: a[7] === 1, meteor: a[7] === 2 }));
   this.marks = s.mk.map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], friendly: a[5] === 1, quake: a[5] === 2 }));
-  this.puddles = (s.pd || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], lava: !!a[5] }));
+  this.puddles = (s.pd || []).map(a => ({ x: a[0], y: a[1], r: a[2], t: a[3], dur: a[4], lava: a[5] === 1, paint: a[5] > 1 ? a[5] - 1 : 0 }));
   this.fx = s.fx;
-  for (const a of s.tx) this.texts.push({ x: a[0], y: a[1], str: a[2], col: a[3], life: a[4], max: a[5], sc: a[6], vy: a[7] });
+  for (const a of s.tx) if (a[8] !== this.localPid) this.texts.push({ x: a[0], y: a[1], str: a[2], col: a[3], life: a[4], max: a[5], sc: a[6], vy: a[7] });
   if (this.texts.length > 90) this.texts.splice(0, this.texts.length - 90);
   this.banners = s.ban;
   this.bossIntro = s.bi ? { t: s.bi.t, name: s.bi.name } : null;
   // one-off things the host did: sounds, impact frames, screen shake
-  for (const ev of s.ev) {
+  for (const [q, evs] of s.ev) if (q > this.netT.evq) { this.netT.evq = q; if (lag < 0.6) for (const ev of evs) { // (not after the game was in the background)
     if (ev[0] === 'sfx') { const f = sfx[ev[1]]; if (f) f(...ev.slice(2)); }
+    else if (ev[0] === 'sfxn') { if (ev[1] !== this.localPid) sfx[ev[2]](...ev.slice(3)); } // a sound that friend already made themselves
     else if (ev[0] === 'imp') Impact.trigger(ev[1]);
     else if (ev[0] === 'shk' || ev[0] === 'shkp') { // only shake for things near us
       const me = this.players[this.localPid];
       if (ev[0] === 'shkp' ? ev[2] === this.localPid : !me || ev[2] === undefined || d2(me.x, me.y, ev[2], ev[3]) < 170 * 170) for (const v of this.views) v.shake = Math.max(v.shake, ev[1]);
     }
-  }
+  } }
 };
 GameScene.prototype.resultsReached = function (res) {
   if (!res) return;
+  res.reward = res.extra = null; // that was the host's: ours are worked out here
+  if (res.won && this.mode === 'story' && this.level && (this.level.event || this.level.n <= Save.data.story.reached)) { // a level we could play ourselves counts for us too
+    const rw = rewardOf(this.level), xw = extraOf(this.level), st = Save.data.story;
+    if (!this.level.event) { st.cleared[this.level.n] = true; st.reached = Math.max(st.reached, this.level.n + 1); }
+    if (Save.unlock(rw.cat, rw.id)) res.reward = rw;
+    if (xw && Save.unlock(xw.cat, xw.id)) res.extra = xw;
+    if (!this.level.event) { const b = res.bonus; winMedal(res); res.bonus = b; } // (the host already counted the difficulty's extra coins)
+    Save.write();
+  }
   res.perk = payRun(res, true); // our own shop bonus, on our own device
   if (this.mode === 'endless') { const k = 'e' + this.np; if (res.t > (Save.data.best[k] || 0)) Save.data.best[k] = res.t; Save.write(); }
   if (res.won) { sfx.win(); Music.play('dawn'); } else { sfx.over(); Music.play('elegy'); }
@@ -600,16 +621,22 @@ GameScene.prototype.applyClientInput = function (from, msg) {
   const pid = Net.idToPid[from];
   if (pid === undefined || pid === 0) return;
   const r = Net.inputs[pid];
+  if (msg.q) { if (msg.q <= (r.q || 0)) return; r.q = msg.q; } // an older one that took a detour
   r.mx = clamp(Number(msg.mx) || 0, -1, 1); r.my = clamp(Number(msg.my) || 0, -1, 1);
-  if (Number.isFinite(msg.x) && Number.isFinite(msg.y)) { r.x = clamp(msg.x, 8, WORLD_SIZE - 8); r.y = clamp(msg.y, 10, WORLD_SIZE - 6); }
-  if (msg.dash) r.dashUntil = nowS() + 0.35;
+  if (Number.isFinite(msg.x) && Number.isFinite(msg.y)) { r.x = clamp(msg.x, 8, WORLD_SIZE - 8); r.y = clamp(msg.y, 10, WORLD_SIZE - 6); r.tp = msg.tp || 0; }
+  if (Number.isFinite(msg.c)) { r.c = msg.c; r.at = performance.now(); }
+  if (msg.dn > (r.dn || 0)) { r.dn = msg.dn; r.dash = [clamp(Number(msg.dx) || 0, -1, 1), clamp(Number(msg.dy) || 0, -1, 1)]; } // they dashed: every message says how many times so far
   if (Number.isFinite(msg.aim)) r.aim = msg.aim; // PvP: where they aim, and whether they shoot
   r.fire = !!msg.fire; r.dist = clamp(Number(msg.dist) || 0, 0, 400);
-  if (msg.ok) r.ok = true;
   if (msg.pause && this.state === 'play') this.pause(pid);
   if (msg.resume && this.state === 'paused') this.resume();
   const p = this.players[pid];
-  if (p && !p.gone && Number.isInteger(msg.sel)) p.sel = clamp(msg.sel, 0, 2);
+  if (!p || p.gone) return;
+  if (Number.isInteger(msg.sel) && !r.ok) p.sel = clamp(msg.sel, 0, 2);
+  if (msg.pn > (r.pn || 0)) { // they picked a card (which one, out of which three)
+    r.pn = msg.pn;
+    if (p.choice && p.choice.map(c => c.k).join() === msg.ps) { p.sel = clamp(msg.pi | 0, 0, 2); r.ok = true; }
+  }
 };
 GameScene.prototype.localMove = function () {
   const mv = Input.move(0, this.pvp ? 2 : 1); // PvP: the arrow keys aim, so only WASD walks
@@ -622,6 +649,7 @@ GameScene.prototype.localMove = function () {
 // friend's device: show our own screen, send our inputs to the host, keep everything moving in between snapshots
 GameScene.prototype.clientUpdate = function (dt) {
   const acts = Input.menu();
+  this.stepSnaps();
   if (this.state === 'results') { this.updateResults(dt, acts); this.clientTick(dt); return; }
   if (this.state === 'paused') { this.updatePause(dt, acts); this.updateCameras(dt); return; }
   if (acts.start) { this.pause(); return; }
@@ -632,46 +660,49 @@ GameScene.prototype.clientUpdate = function (dt) {
   const me = this.players[this.localPid];
   // a dash from the keyboard, a pad or the touch button (handlePointers sets wantDash)
   const dashHit = Input.dash(0, 1) || this.wantDash; this.wantDash = false;
-  this.pendDash = this.pendDash || dashHit;
   if (me) me.dashCd = Math.max(0, (me.dashCd || 0) - dt);
   if (me && !me.down && this.state === 'play' && !picking(me) && !inCine()) {
     // our duck moves right here on our screen (dashes too), the host just follows
-    if (dashHit && me.dashCd <= 0) {
+    me.dashBuf = dashHit ? DASH_BUF : Math.max(0, (me.dashBuf || 0) - dt);
+    if (me.dashBuf > 0 && me.dashCd <= 0) {
+      me.dashBuf = 0;
       let dx = mv.x, dy = mv.y, l = Math.hypot(dx, dy);
       if (l < 0.1) { dx = me.facing === 'left' ? -1 : me.facing === 'right' ? 1 : 0; dy = me.facing === 'up' ? -1 : me.facing === 'down' ? 1 : 0; l = 1; }
       const sp = pSpeed(me) * 3.6;
+      this.dashN = (this.dashN || 0) + 1; this.dashDir = [r2(dx / l), r2(dy / l)]; this.inAcc = 1; // tell the host at once
+      sfx.quack(1.15); floatText(me.x + rand(-4, 4), me.y - 18, 'QUACK!', PCOL[me.id], 0.5);
       me.dvx = dx / l * sp; me.dvy = dy / l * sp; me.dashT = 0.18; me.dashCd = pDashCd(me);
       burst(me.x, me.y, ['#e9f5db', '#c9e4a6'], 6, 40, 0.35);
     }
     let vx, vy;
     if (me.dashT > 0) { me.dashT -= dt; vx = me.dvx; vy = me.dvy; me.ghosts.push({ x: me.x, y: me.y, t: 0.18, facing: me.facing }); }
-    else { const sp = pSpeed(me); vx = mv.x * sp; vy = mv.y * sp; }
+    else { const sp = pSpeed(me) * (me.slowT > 0 ? 0.55 : 1); vx = mv.x * sp; vy = mv.y * sp; }
     me.x = clampPX(me.x + vx * dt); me.y = clampPY(me.y + vy * dt);
     me.moving = Math.hypot(mv.x, mv.y) > 0.1; me.mvx = mv.x; me.mvy = mv.y;
-    if (me.moving) me.moved = true;
-  } else if (me) me.dashT = 0;
+    if (me.moving) {
+      me.moved = true;
+      const ax = Math.abs(mv.x), ay = Math.abs(mv.y);
+      if (!this.pvp && (ax > ay * 1.15 || ay > ax * 1.15)) { const nf = ax > ay ? (mv.x < 0 ? 'left' : 'right') : mv.y < 0 ? 'up' : 'down'; if (nf !== me.facing) { me.facing = nf; me.turnT = 0.14; } }
+    }
+  } else if (me) { me.dashT = me.dashBuf = 0; me.moving = false; }
   if (me && me.pending > 0 && me.choice) { // level-up cards: move the highlight here, the host applies the pick
     const menu = Input.menuFor(0, 1);
     if (menu.left) { me.sel = (me.sel + 2) % 3; sfx.uiMove(); }
     if (menu.right) { me.sel = (me.sel + 1) % 3; sfx.uiMove(); }
-    if (menu.ok && me.choiceT > CARD_READY) this.pendOk = true;
+    if (menu.ok && me.choiceT > CARD_READY) this.pickOnline(me, me.sel);
   }
   let aim = null; // PvP: aim here, the host shoots for us
   if (this.pvp && me) { aim = me.down || this.state !== 'play' ? { ang: null, fire: false, dist: 0 } : localAim(me, mv, true); if (aim.ang !== null) me.aim = aim.ang; me.firing = aim.fire; }
   this.inAcc += dt;
   if (this.inAcc >= 1 / 30) {
     this.inAcc = 0;
-    const m = { t: 'in', mx: r2(mv.x), my: r2(mv.y), x: me ? r1(me.x) : undefined, y: me ? r1(me.y) : undefined, dash: this.pendDash, ok: this.pendOk, sel: me ? me.sel : 1 };
+    const m = { t: 'in', q: this.inQ = (this.inQ || 0) + 1, c: r1(performance.now()), mx: r2(mv.x), my: r2(mv.y), sel: me ? me.sel : 1 };
+    if (me && this.netT && this.netT.cur) { m.x = r1(me.x); m.y = r1(me.y); m.tp = me.tp || 0; }
+    if (this.dashN) { m.dn = this.dashN; m.dx = this.dashDir[0]; m.dy = this.dashDir[1]; }
+    if (this.pickN) { m.pn = this.pickN; m.ps = this.pickSig; m.pi = this.pickI; }
     if (aim) { m.aim = r2(me.aim); m.fire = aim.fire ? 1 : 0; m.dist = ri(aim.dist); }
-    Net.relay('host', m);
-    this.pendDash = false; this.pendOk = false;
+    Net.sendIn(m);
   }
-};
-// move from where it was shown to the latest snapshot's spot at an even speed, so it arrives as the next one comes
-GameScene.prototype.glideStep = function (o, dt) {
-  if (o.tx === undefined) return;
-  o.gk = Math.min(1.2, o.gk + dt / (this.snapDt || 1 / SNAP_HZ));
-  o.x = o.gx + (o.tx - o.gx) * o.gk; o.y = o.gy + (o.ty - o.gy) * o.gk;
 };
 // the cosmetic side of the simulation, so the friend's screen looks alive between snapshots
 GameScene.prototype.clientTick = function (dt) {
@@ -683,7 +714,6 @@ GameScene.prototype.clientTick = function (dt) {
     p.hurtFlash = Math.max(0, p.hurtFlash - dt); p.squash = Math.max(0, p.squash - dt); p.turnT = Math.max(0, p.turnT - dt);
     if (p.choice) p.choiceT += dt;
     if (p.id !== this.localPid) {
-      this.glideStep(p, dt);
       if (p.dashT > 0) { p.dashT -= dt; p.ghosts.push({ x: p.x, y: p.y, t: 0.18, facing: p.facing }); } // a friend's dash: leave afterimages
     }
     if (p.mvx === undefined) { p.mvx = 0; p.mvy = 0; }
@@ -693,13 +723,13 @@ GameScene.prototype.clientTick = function (dt) {
   }
   for (const e of this.enemies) {
     e.anim += dt; e.flash = Math.max(0, e.flash - dt);
-    this.glideStep(e, dt);
   }
   for (const b of this.shots) {
     if (b.kind === 'flame') { const k = Math.pow(0.08, dt); b.vx *= k; b.vy *= k; b.r = 2 + (1 - b.life / b.max) * 4; }
     else if (b.kind === 'rocket') rocketSmoke(b);
     else if (b.kind === 'vortex') { const k = Math.pow(0.35, dt); b.vx *= k; b.vy *= k; }
-    b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; b.rot += dt * 18;
+    b.x += (b.vx + (b.cx || 0)) * dt; b.y += (b.vy + (b.cy || 0)) * dt; b.life -= dt; b.rot += dt * 18;
+    if (b.cx !== undefined && b.max - b.life > 0.25) b.cx = b.cy = 0;
   }
   this.shots = this.shots.filter(b => b.life > 0);
   for (const b of this.eshots) { if (b.wait > 0) b.wait -= dt; else { b.x += b.vx * dt; b.y += b.vy * dt; } b.life -= dt; }

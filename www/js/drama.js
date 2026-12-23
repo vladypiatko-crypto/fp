@@ -21,7 +21,7 @@ function winMedal(res) {
 
 // ================================================================ the level card
 function drawLevelCard() {
-  const c = R.card; if (!c || c.t > 3.6) return;
+  const c = R.card; if (!c || c.t > 3.6 || R.viewPids.some(i => picking(R.players[i]))) return; // cards to pick come first
   const t = c.t, k = Ease.outCubic(clamp(t / 0.5, 0, 1)) * (1 - Ease.inCubic(clamp((t - 3) / 0.6, 0, 1))), out = clamp((t - 2.7) / 0.5, 0, 1);
   letterbox(k, Math.round(H * 0.13));
   ctx.globalAlpha = 0.35 * k; const g = ctx.createLinearGradient(0, H * 0.24, 0, H * 0.56); g.addColorStop(0, 'rgba(5,4,10,0)'); g.addColorStop(0.5, 'rgba(5,4,10,1)'); g.addColorStop(1, 'rgba(5,4,10,0)'); ctx.fillStyle = g; ctx.fillRect(0, H * 0.24, W, H * 0.32); ctx.globalAlpha = 1;
@@ -91,7 +91,7 @@ function drawBossDie(f) {
 }
 
 // ================================================================ what's new
-const NEWS_VERSION = 3;
+const NEWS_VERSION = 4;
 class WhatsNewScene {
   constructor() { this.T = 0; this.ui = new UI(); this.page = 0; }
   update(dt) {
@@ -105,7 +105,7 @@ class WhatsNewScene {
     this.ui.begin(); fadeTo('#05040a', 0.8 * clamp(this.T / 0.3, 0, 1));
     const k = Ease.outCubic(clamp(this.T / 0.5, 0, 1)), pw = Math.min(W - 14, 330), rows = NEWS_ROWS, rh = H > W ? 24 : 18, ph = 52 + rows.length * rh, px0 = Math.floor(W / 2 - pw / 2), py = Math.floor(H / 2 - ph / 2 + (1 - k) * 24);
     panel(px0, py, pw, ph, '#120e1c', '#c8923a', '#2a2140');
-    spaced('SILENT NIGHT', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text(fmt('UPDATE {0} IS HERE', GAME_VERSION), W / 2, py + 22, '#a89fc0', 1, 1);
+    spaced('FULL ARSENAL', W / 2, py + 8, clamp((this.T - 0.2) / 0.6, 0, 1), '#ffd98a', pw > 260 ? 2 : 1, 3); text(fmt('UPDATE {0} IS HERE', GAME_VERSION), W / 2, py + 22, '#a89fc0', 1, 1);
     rows.forEach(([icon, title, sub], i) => {
       const a = clamp((this.T - 0.4 - i * 0.12) / 0.3, 0, 1), y = py + 33 + i * rh; if (a <= 0) return; ctx.globalAlpha = a;
       icon(px0 + 17, y + 6, this.T); text(title, px0 + 32, y, '#fff3dc', 1, 0); wrapText(sub, pw - 40).slice(0, 2).forEach((l, j) => text(l, px0 + 32, y + 8 + j * 7, '#8f88a6', 1, 0, null)); ctx.globalAlpha = 1;
@@ -116,19 +116,25 @@ class WhatsNewScene {
 }
 function watchIntro() { Trans.go(() => Scenes.set(new OpeningScene(() => Scenes.set(new TitleScene(false))))); }
 const NEWS_ROWS = [
-  [(x, y, T) => { drawSprX(DECO_ART.xmastree, x, y + 7, { ay: 1 }); if (Math.sin(T * 5) > 0) glow(x, y, 9, '#ffd23f', 0.5); }, 'CHRISTMAS AT THE POND', 'THE CHRISTMAS LEVEL, CHEST AND PRESENTS ARE BACK, UNTIL JANUARY 6'],
-  [(x, y) => { for (const [i, h] of [3, 8, 5, 10, 4].entries()) { ctx.fillStyle = '#ffb060'; ctx.fillRect(x - 7 + i * 3, y - (h >> 1), 2, h); } }, 'REAL SOUNDS', 'REAL RECORDINGS, AN ORCHESTRA, AND EVERY WORLD CAN BE HEARD'],
-  [(x, y) => { ctx.fillStyle = '#c8592a'; ctx.fillRect(x - 8, y - 5, 16, 6); ctx.fillStyle = '#2f6f9f'; ctx.fillRect(x - 8, y + 2, 7, 4); ctx.fillStyle = '#2f7d3a'; ctx.fillRect(x + 1, y + 2, 7, 4); }, 'A NEW MAIN MENU', 'BIGGER BUTTONS, AND ONE TAP TAKES YOU BACK INTO THE STORY'],
-  [(x, y) => { ctx.fillStyle = OUT; ctx.fillRect(x - 5, y - 8, 10, 16); ctx.fillStyle = '#5ec8ff'; ctx.fillRect(x - 4, y - 6, 8, 11); }, 'SMOOTHER ON PHONES', 'LESS WORK FOR YOUR PHONE, AND A BATTERY SAVER IN THE SETTINGS'],
-  [(x, y) => text('Aa', x, y - 4, '#fff3dc', 2, 1), 'EASIER TO READ', "CLEARER LETTERS, AND YOU TYPE WITH YOUR PHONE'S OWN KEYBOARD"],
+  [(x, y) => drawSprX(GUN_ART.plasma, x, y, { ax: 0.5, sx: 2, sy: 2 }), '10 NEW WEAPONS', 'STORY LEVELS GIVE A WEAPON ON TOP. ALREADY BEATEN? IT IS IN YOUR LOCKER'],
+  [(x, y) => { for (const [i, c] of ['#5ec8ff', '#ff6fae', '#ff9d3b'].entries()) { ctx.fillStyle = OUT; ctx.fillRect(x - 9 + i * 5, y - 6 + (i === 1 ? -1 : 0), 8, 12); ctx.fillStyle = c; ctx.fillRect(x - 8 + i * 5, y - 5 + (i === 1 ? -1 : 0), 6, 10); } }, '14 NEW CARDS', 'SOME ONLY COME EARLY, AND MASTER CARDS ONLY LATE IN A RUN'],
+  [(x, y) => drawSprX(PROJ_ART.duckling, x, y, { sx: 2, sy: 2 }), 'DUCKLINGS, STARS AND MINES', 'THREE NEW POWER-UPS, EACH WITH AN OVERCHARGE'],
+  [(x, y) => { for (let i = 0; i < 3; i++) { ctx.fillStyle = '#51cf66'; ctx.fillRect(x - 7 + i * 5, y + 3 - i * 4, 4, 4 + i * 4); } }, 'ONLINE WITHOUT THE LAG', 'EVERYTHING MOVES SMOOTHLY, AND SIGNAL BARS SHOW YOUR CONNECTION'],
+  [(x, y, T) => { for (let i = 2; i >= 0; i--) { ctx.globalAlpha = [1, 0.5, 0.25][i]; drawSprX(PROJ_ART.duckling, x + 4 - i * 5, y, { sx: 1.6, sy: 1.6 }); } ctx.globalAlpha = 1; }, 'DASHING WORKS ONLINE', 'YOUR DASH IS NEVER PULLED BACK ANY MORE'],
 ];
 function showWhatsNew() { // once, on the title screen, for players who have been here before
   const top = Scenes.top();
+  if (top instanceof TitleScene && !Trans.busy() && top.t > 1.5 && Math.floor(top.t) !== top.giftT) { top.giftT = Math.floor(top.t); arsenalGifts(); } // new weapons for levels beaten before
   if (Trans.busy() || !(top instanceof TitleScene) || top.modal || top.t < 2.6 || Save.data.whatsNew === NEWS_VERSION) return;
   if (!Save.data.introSeen && Save.data.story.reached <= 1) { Save.data.whatsNew = NEWS_VERSION; return; }
   Scenes.push(new WhatsNewScene());
 }
 addPhrases([
+  ['FULL ARSENAL', 'VOLLES ARSENAL', 'ПОЛНЫЙ АРСЕНАЛ'], ['10 NEW WEAPONS', '10 NEUE WAFFEN', '10 НОВЫХ ОРУЖИЙ'], ['STORY LEVELS GIVE A WEAPON ON TOP. ALREADY BEATEN? IT IS IN YOUR LOCKER', 'STORY-LEVEL GEBEN EXTRA-WAFFEN. SCHON GESCHAFFT? SIE LIEGT IM SPIND', 'УРОВНИ ДАЮТ ЕЩЁ И ОРУЖИЕ. УЖЕ ПРОЙДЕНЫ? ОНО В ШКАФЧИКЕ'],
+  ['14 NEW CARDS', '14 NEUE KARTEN', '14 НОВЫХ КАРТ'], ['SOME ONLY COME EARLY, AND MASTER CARDS ONLY LATE IN A RUN', 'MANCHE KOMMEN NUR FRÜH, MEISTERKARTEN NUR SPÄT IN EINER RUNDE', 'ОДНИ ТОЛЬКО В НАЧАЛЕ, А КАРТЫ МАСТЕРА ТОЛЬКО В КОНЦЕ'],
+  ['DUCKLINGS, STARS AND MINES', 'KÜKEN, STERNE UND MINEN', 'УТЯТА, ЗВЁЗДЫ И МИНЫ'], ['THREE NEW POWER-UPS, EACH WITH AN OVERCHARGE', 'DREI NEUE POWER-UPS, JEDES MIT ÜBERLADUNG', 'ТРИ НОВЫХ УСИЛЕНИЯ, У КАЖДОГО ЕСТЬ ПЕРЕГРУЗКА'],
+  ['ONLINE WITHOUT THE LAG', 'ONLINE OHNE RUCKELN', 'ОНЛАЙН БЕЗ ЛАГОВ'], ['EVERYTHING MOVES SMOOTHLY, AND SIGNAL BARS SHOW YOUR CONNECTION', 'ALLES LÄUFT FLÜSSIG, UND BALKEN ZEIGEN DEINE VERBINDUNG', 'ВСЁ ДВИЖЕТСЯ ПЛАВНО, А ПОЛОСКИ ПОКАЗЫВАЮТ СВЯЗЬ'],
+  ['DASHING WORKS ONLINE', 'SPRINTEN KLAPPT ONLINE', 'РЫВОК РАБОТАЕТ ОНЛАЙН'], ['YOUR DASH IS NEVER PULLED BACK ANY MORE', 'DEIN SPRINT WIRD NIE MEHR ZURÜCKGEZOGEN', 'РЫВОК БОЛЬШЕ НЕ ОТБРАСЫВАЕТ НАЗАД'],
   ['NORMAL', 'NORMAL', 'НОРМА'], ['HARD', 'SCHWER', 'СЛОЖНО'], ['NIGHTMARE', 'ALBTRAUM', 'КОШМАР'], ['NEW SKIN: NIGHTFALL', 'NEUER SKIN: NACHTFALL', 'НОВЫЙ СКИН: СУМРАК'], ['FINISH THE STORY ON NIGHTMARE TO GET IT', 'BEENDE DIE GESCHICHTE AUF ALBTRAUM', 'ПРОЙДИ ИСТОРИЮ НА КОШМАРЕ'],
   ['EVENT', 'EVENT', 'ИВЕНТ'], ['SURVIVE', 'ÜBERLEBE', 'ВЫЖИВИ'], ['UPDATE {0} IS HERE', 'UPDATE {0} IST DA', 'ОБНОВЛЕНИЕ {0} УЖЕ ЗДЕСЬ'], ["LET'S GO", "LOS GEHT'S", 'ВПЕРЁД'], ['WATCH THE INTRO', 'INTRO ANSEHEN', 'СМОТРЕТЬ ИНТРО'],
   ['SILENT NIGHT', 'STILLE NACHT', 'ТИХАЯ НОЧЬ'], ['CHRISTMAS AT THE POND', 'WEIHNACHTEN AM TEICH', 'РОЖДЕСТВО НА ПРУДУ'], ['THE CHRISTMAS LEVEL, CHEST AND PRESENTS ARE BACK, UNTIL JANUARY 6', 'WEIHNACHTSLEVEL, TRUHE UND GESCHENKE SIND ZURÜCK, BIS 6. JANUAR', 'УРОВЕНЬ, СУНДУК И ПОДАРКИ СНОВА ЗДЕСЬ, ДО 6 ЯНВАРЯ'],

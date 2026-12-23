@@ -477,6 +477,10 @@ class MapScene {
         drawItemIcon(rwd.cat, rwd.id, px + 22 + rw, py + 27, T, Save.data.loadout[0]); ctx.restore();
         text(it.name, px + 34 + rw, py + 24, RARITY[it.rarity].col, 1, 0);
       } else text(cleared ? 'CLEARED! @' : 'REWARD ALREADY UNLOCKED', px + 8, py + 24, cleared ? C.gold : C.gray, 1, 0);
+      const xw = extraOf(lv);
+      if (xw && !Save.has(xw.cat, xw.id)) { // a weapon on top
+        const xi = itemOf(xw.cat, xw.id); drawSprX(GUN_ART[xw.id], px + 14, py + 37, { ax: 0.5 }); text(fmt('+ {0}', xi.name), px + 23, py + 34, RARITY[xi.rarity].col, 1, 0);
+      }
       drawButton(this.ui, 'play', px + pw - 58, py + 6, 50, 16, 'PLAY', { on: () => this.play(), icon: ICON.play, col: '#3d2f63' });
     }
     drawButton(this.ui, 'locker', px + pw - 58, py + 25, 50, 13, 'LOCKER', { on: () => Trans.go(() => Scenes.push(new LockerScene({}))) });

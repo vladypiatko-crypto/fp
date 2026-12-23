@@ -46,17 +46,23 @@ function pvpBegin() {
 function pvpSync() {
   for (const e of R.proxies || []) {
     const p = e.duck;
-    if (e.sx !== undefined && !p.down) { p.x = clampPX(p.x + (e.x - e.sx) * 0.6); p.y = clampPY(p.y + (e.y - e.sy) * 0.6); }
+    if (e.sx !== undefined && !p.down) pvpPush(p, (e.x - e.sx) * 0.6, (e.y - e.sy) * 0.6);
     if (e.slowT > 0) { p.slowT = Math.max(p.slowT || 0, e.slowT); e.slowT = 0; }
     e.x = e.sx = p.x; e.y = e.sy = p.y - 5;
     e.spawnT = p.down || p.gone || p.dashT > 0 || p.iframes > 0 ? 1 : 0; // dashing or just respawned: shots fly through
   }
 }
+// push a duck (online the total is sent along, so a friend's device moves it too)
+function pvpPush(p, dx, dy) {
+  if (!dx && !dy) return;
+  const x = p.x, y = p.y; p.x = clampPX(x + dx); p.y = clampPY(y + dy);
+  p.kbx = (p.kbx || 0) + p.x - x; p.kby = (p.kby || 0) + p.y - y;
+}
 function pvpHit(p, dmg, kx, ky, kb, att) {
   if (!att || att === p || !att.lo || p.down || p.gone || R.state !== 'play' || p.iframes > 0 || p.dashT > 0) return;
   dmg *= pvpMul(att.weapon);
   p.hp -= dmg; p.hurtFlash = 0.2; p.squash = 0.15;
-  if (kb) { p.x = clampPX(p.x + kx * kb * 0.05); p.y = clampPY(p.y + ky * kb * 0.05); }
+  if (kb) pvpPush(p, kx * kb * 0.05, ky * kb * 0.05);
   floatText(p.x + rand(-3, 3), p.y - 18, Math.max(1, Math.round(dmg)), dmg >= 25 ? C.gold : C.white, 0.45);
   if (R.t - (p.hurtSnd || -1) > 0.09) { p.hurtSnd = R.t; sfx.hurt(); }
   shakeFor(p, 2);
@@ -84,7 +90,7 @@ function pvpRespawn(p) {
     const d = others.length ? Math.min(...others.map(o => d2(x, y, o.x, o.y))) : 1;
     if (d > bd) { bd = d; best = [x, y]; }
   }
-  p.x = best[0]; p.y = best[1]; p.hp = p.maxHp; p.down = false; p.reviveT = 0; p.iframes = 1.5; p.dashT = 0; p.slowT = 0; p.squash = 0.3;
+  p.tp = (p.tp || 0) + 1; p.x = best[0]; p.y = best[1]; p.hp = p.maxHp; p.down = false; p.reviveT = 0; p.iframes = 1.5; p.dashT = 0; p.slowT = 0; p.squash = 0.3;
   R.fx.push({ k: 'ring', x: p.x, y: p.y - 4, r: 20, t: 0, dur: 0.35, col: PCOL[p.id] });
   burst(p.x, p.y - 4, ['#fff8e7', PCOL[p.id]], 14, 70, 0.5); sfx.revive();
 }

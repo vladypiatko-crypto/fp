@@ -59,11 +59,12 @@ const REAL_SHOT = {
   rocket: ['rocket', 0.34, 1], tesla: ['zap', 0.26, 1, 0.16], flame: ['flame', 0.16, 1, 0.22], eggnade: ['cannon', 0.3, 1.15, 0.25], sawblade: ['saw', 0.18, 1], sniper: ['sniper', 0.45, 0.95], vortex: ['warp', 0.34, 0.5], mine: ['latch', 0.3, 0.8],
   shuriken: ['swish', 0.22, 1.5], bees: ['bees', 0.3, 1], harpoon: ['throw', 0.3, 0.75], meteor: ['rocket', 0.26, 0.7], scythe: ['swish', 0.32, 0.7], candycorn: ['bubble', 0.26, 1.7], sword: ['sword', 0.28, 1.05], prism: ['laser2', 0.18, 1.5], banhammer: ['slam', 0.5, 1.1, 0.7],
   goldgun: ['coin', 0.2, 1.2, 0.12], scrapgun: ['pistol', 0.32, 0.7], lastlight: ['laser2', 0.24, 0.8], candycane: ['swish', 0.24, 1.2], snowball: ['step', 0.3, 1.3], carrot: ['throw', 0.24, 1.3], cupidbow: ['throw', 0.26, 1.1], watergun: ['splash', 0.14, 1.5, 0.12], firecracker: ['firework', 0.2, 1.4, 0.4], goldpot: ['coin', 0.24, 1],
+  slingshot: ['throw', 0.24, 1.5], peashooter: ['bubble', 0.2, 1.9], baguette: ['swish', 0.3, 0.85], paintgun: ['squish', 0.3, 1.1], leafblower: ['flame', 0.13, 1.5, 0.2], crystal: ['ice', 0.2, 1.1, 0.3], stormstaff: ['lance', 0.26, 1.2, 0.6], quake: ['slam', 0.36, 1.25, 0.6], winterorb: ['ice', 0.24, 0.75, 0.4], plasma: ['warp', 0.26, 0.8],
 };
 Object.assign(REAL, {
   shoot(kind, p, pid) {
     const s = REAL_SHOT[kind] || ['pistol', 0.2, 1.35, 0.1]; if (!Bank.alt[s[0]]) return false;
-    if (s[3] && !every('rs' + pid, kind === 'flame' || kind === 'watergun' ? 0.09 : 0.06)) return true;
+    if (s[3] && !every('rs' + pid, kind === 'flame' || kind === 'watergun' || kind === 'leafblower' ? 0.09 : 0.06)) return true;
     return play(s[0], s[1] * 0.52, s[2] * p, 0, s[3] || 0);
   },
   thunder: vol => play('thunder', Math.min(0.9, vol * 1.1), 1),

@@ -753,7 +753,7 @@ const Input = {
     return { x, y };
   },
   dash(pid, np) {
-    if (netRemote(pid)) return nowSec() < (Net.inputs[pid].dashUntil || 0); // a friend's dash waits a moment for the cooldown
+    if (netRemote(pid)) return false; // a friend's dash comes with their messages (game.js)
     const maps = np === 1 ? [KEYS.p1, KEYS.p2] : [pid ? KEYS.p2 : KEYS.p1];
     for (const m of maps) if (this.anyHit(m.dash)) return true;
     const pads = np === 1 ? this.pads : (this.pads[pid] ? [this.pads[pid]] : []);
